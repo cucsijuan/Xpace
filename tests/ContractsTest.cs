@@ -17,7 +17,14 @@ namespace Xpace.Tests;
 ///   - a giver let down often enough offers that pilot nothing more;
 ///   - the story's second step: the wreck of a freighter the story names for this pilot, the giver's cargo scooped there
 ///     consigned to the taker (to anyone else, stolen), handed over a part at a time; the third: reporting the callsign
-///     of a Drydock freighter, the one the story settled, at the giver's station, any way it is typed.
+///     of a Drydock freighter, the one the story settled, at the giver's station, any way it is typed; the fourth: the
+///     hangar and pad Alpha's logbook shows for it, where the story's pirate keeps docking under it; the fifth: a hunt
+///     whose reward is a price on the pirate's head; the sixth: the black box to one of two givers, the other withdrawn;
+///   - a free trader takes a delivery off the board it is docked at, fetches the goods where it heard they are sold and
+///     hands them over, paid as a pilot would be;
+///   - owners' prices on heads are on their stations' boards as hunts anyone may take, each taker with a copy, at the price
+///     offered now; the quarry isn't offered its own; gone once the price is paid or taken; a free hunter takes the one
+///     for the quarry it goes after.
 ///
 /// Run: Godot --headless --path . res://tests/contracts_test.tscn
 /// Exits with 0 if every check passed.
@@ -30,6 +37,8 @@ public partial class ContractsTest : Node
     {
         Story();
         Board();
+        Deliveries();
+        Hunts();
         GD.Print(_failures == 0 ? "ALL PASSED" : $"{_failures} FAILED");
         GC.Collect();
         GC.WaitForPendingFinalizers();
@@ -260,6 +269,86 @@ public partial class ContractsTest : Node
         Contracts.Abandon(state, again.Id, trader.Id, trader.Ship, Account);
         Check($"let down twice, the giver offers that pilot nothing ({Memories.Feeling((IRemembers)miltec, trader.Id, state.Clock):0.0})",
             !Contracts.Offers(state, "ALPHA", trader.Id, Account).Any() && Contracts.Offers(state, "ALPHA", "fresh", Account).Any());
+    }
+
+    private void Deliveries()
+    {
+        (UniverseState state, StationBook book, Func<string, IAccount> Account) = World();
+        Contracts.Story = Array.Empty<StoryChain>();
+        foreach (StationBook.Gate gate in book.Gates)
+            Account(gate.Owner);
+        StationBook.Station alpha = book.Find("ALPHA"), drydock = book.Find("DRYDOCK");
+        var freighter = GD.Load<ShipModel>("res://assets/ship/models/freighter.tres");
+        var line = new PeopleLine { Livelihood = Livelihood.Trader, Model = freighter, Savings = 200_000 };
+        PersonRecord trader = People.Make(state, null, line, -1, alpha, book, Account);
+        CargoShipRecord ship = state.CargoShips[People.OwnShip(trader)];
+        MarketNews.See(trader, drydock, state, Account);
+        IAccount miltec = Account("miltec");
+        ContractRecord ask = Contracts.Post(state, new ContractRecord
+        {
+            Kind = ContractRecord.Deliver, Giver = "miltec", Station = "ALPHA", Good = "food", Tonnes = 10, To = "ALPHA", Reward = 40_000, Allowed = 12 * 3600,
+            Title = "Deliver 10 t of Food",
+        }, miltec);
+        bool planned = People.Plan(ship, freighter, trader, null, state, book, Account);
+        Check($"a free trader takes a delivery off the board it is docked at ({ask.State}, going to {ship.Going})",
+              planned && ask.State == ContractRecord.Taken && ask.TakenBy == trader.Id && ship.Contract == ask.Id && ship.Going == "DRYDOCK" && ship.Good == "food");
+        long credits = trader.Credits;
+        for (double t = state.Clock; t < state.Clock + 12 * 3600 && ask.State == ContractRecord.Taken; t += 10)
+        {
+            state.Clock = t;
+            CargoShips.Tick(state, book, Account);
+        }
+        Check($"fetches the food and hands it over, paid ({ask.State}, {ask.Delivered} t, {trader.Credits - credits:+#;-#;0} cr after buying)",
+              ask.State == ContractRecord.Done && ask.Delivered == 10 && trader.Credits > credits);
+    }
+
+    private void Hunts()
+    {
+        (UniverseState state, StationBook book, Func<string, IAccount> Account) = World();
+        Contracts.Story = Array.Empty<StoryChain>();
+        StationBook.Station alpha = book.Find("ALPHA");
+        var fighter = GD.Load<ShipModel>("res://assets/ship/models/free_fighter.tres");
+        PersonRecord pirate = People.Make(state, null, new PeopleLine { Livelihood = Livelihood.Pirate, Model = fighter }, -1, book.Find("REDHOLD"), book, Account);
+        var miltec = (OrganisationRecord)Account("miltec");
+        miltec.Bounties[pirate.Id] = 1000;
+        Contracts.Work(state, book, Account);
+        ContractRecord notice = Contracts.Offers(state, "ALPHA", "hunter", Account).FirstOrDefault(c => c.Kind == ContractRecord.Hunt && c.Target == pirate.Id);
+        Check($"a price on a head is on the owner's board as a hunt anyone may take ({notice?.Title}, {notice?.Reward} cr)",
+              notice != null && notice.For == "" && notice.Reward == 1000 && notice.Escrow == 0 && notice.Title.Contains(pirate.Name));
+        Check("on every station of that owner's", book.Stations.Where(st => st.Owner == "miltec").All(st => state.Contracts.Values.Any(c => c.Open && c.Station == st.Id && c.Target == pirate.Id)));
+        Check("the quarry isn't offered its own", !Contracts.Offers(state, "ALPHA", pirate.Id, Account).Any(c => c.Target == pirate.Id));
+        Check("posted once", state.Contracts.Values.Count(c => c.Open && c.Station == "ALPHA" && c.Target == pirate.Id) == 1);
+        PilotRecord hunter = state.Pilot("hunter", "Hunter");
+        Check("taken, it stays on the board for others", Contracts.Take(state, notice.Id, hunter.Id, "ALPHA", Account) == null && notice.State == ContractRecord.Offered);
+        ContractRecord mine = Contracts.Taken(state, hunter.Id).FirstOrDefault();
+        Check("the taker has a copy", mine is { Kind: ContractRecord.Hunt, Notice: var n } && n == notice.Id && mine.Target == pirate.Id);
+        Check("taken once", Contracts.Take(state, notice.Id, hunter.Id, "ALPHA", Account) != null);
+        miltec.Bounties[pirate.Id] = 1500;
+        Contracts.Work(state, book, Account);
+        Check("a bigger price shows on the board and in the copy", notice.Reward == 1500 && mine.Reward == 1500);
+
+        // A free hunter after the same quarry takes it too
+        var hunterLine = new PeopleLine { Livelihood = Livelihood.Hunter, Model = fighter, Savings = 50_000 };
+        PersonRecord free = People.Make(state, null, hunterLine, -1, alpha, book, Account);
+        People.Seen(state, pirate.Id, "sector_03", Vector3.Zero);
+        People.Plan(state.CargoShips[People.OwnShip(free)], fighter, free, null, state, book, Account);
+        Check($"a free hunter going after the quarry takes the hunt ({free.Quarry})", free.Quarry == pirate.Id && Contracts.Taken(state, free.Id).Any(c => c.Target == pirate.Id));
+
+        Contracts.Killed(state, pirate.Id, free.Id, Account);
+        Check("brought down by the free hunter: theirs done, the pilot's missed, the notice gone",
+              Contracts.Taken(state, free.Id).Count() == 0 && state.Contracts.Values.Any(c => c.TakenBy == free.Id && c.State == ContractRecord.Done) &&
+              mine.State == ContractRecord.Missed && notice.State == ContractRecord.Withdrawn);
+
+        // A price taken back: off the boards and out of hands
+        PilotRecord outlaw = state.Pilot("outlaw", "Outlaw");
+        miltec.Bounties[outlaw.Id] = 2000;
+        Contracts.Work(state, book, Account);
+        ContractRecord onOutlaw = Contracts.Offers(state, "ALPHA", hunter.Id, Account).First(c => c.Target == outlaw.Id);
+        Contracts.Take(state, onOutlaw.Id, hunter.Id, "ALPHA", Account);
+        Reactions.Settle(miltec, outlaw.Id, new PilotRecord { Credits = 10_000 });
+        Contracts.Work(state, book, Account);
+        Check("a price paid off is gone from the board and the hands of those who took it",
+              onOutlaw.State == ContractRecord.Withdrawn && !Contracts.Taken(state, hunter.Id).Any());
     }
 
     private void Check(string what, bool ok)

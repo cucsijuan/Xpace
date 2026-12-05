@@ -13,7 +13,7 @@ namespace Xpace.Tests;
 ///   - the hold keeps its stolen tonnes apart, a part of the cargo; taking tonnes away takes the pilot's own first;
 ///   - a pod knows whose it was: taking back one's own is no theft, anyone else's (or what was stolen already) is;
 ///   - a hold spilled into space leaves a pod for its own tonnes and another for its stolen ones of each good;
-///   - a lawful market buys the pilot's own tonnes and no stolen ones; a fence buys them too, for its share of the price;
+///   - a lawful market buys the pilot's own tonnes and no stolen ones; a fence buys them too, for its nature's share of the price, less the more it already has stolen on hand, which goes first as its stock is sold or used;
 ///   - a ship released from the pound gets back what the courtesy ship carried, stolen or not as it was.
 ///
 /// Run: Godot --headless --path . res://tests/stolen_cargo_test.tscn
@@ -89,10 +89,25 @@ public partial class StolenCargoTest : Node
 
         long next = Market.SellPrice(station, line);
         var owner = new OrganisationRecord { Id = "fence", Credits = 1_000_000 };
-        result = Market.Sell(station, line, pilot, 1, out sold, out earned, owner, 0.6);
-        Check($"a fence buys stolen tonnes for its share of the price ({earned} of {next})",
+        var nature = new Personality { FenceShare = 0.6, FenceRoom = 0.5 };
+        result = Market.Sell(station, line, pilot, 1, out sold, out earned, owner, nature);
+        Check($"a fence with none stolen on hand pays its nature's share of the price ({earned} of {next})",
               result == Market.Result.Done && sold == 1 && earned == Market.Fenced(next, 0.6) && earned < next &&
-              owner.Credits == 1_000_000 - earned && pilot.Ship.StolenOf("food") == 1);
+              owner.Credits == 1_000_000 - earned && pilot.Ship.StolenOf("food") == 1 && Market.StolenOnHand(station, "food") == 1);
+
+        // The more stolen it has to pass on, the less it pays: half at FenceRoom of what the market wants
+        station.Fenced["food"] = 50;
+        station.Stock["food"] = 100;
+        double share = Market.FenceShare(station, line, nature);
+        Check($"with 50 t stolen on hand (room 50 t) it pays half the share ({share:0.00})", Math.Abs(share - 0.3) < 1e-9);
+        var shadier = new Personality { FenceShare = 0.8, FenceRoom = 0.5 };
+        Check("a shadier nature pays more for the same", Market.FenceShare(station, line, shadier) > share);
+        Check("a lawful one buys none", Market.FenceShare(station, line, null) < 0 && Market.Fenced(next, Market.FenceShare(station, line, null)) < 0);
+        int taken = Market.Take(station, line, new OrganisationRecord { Id = "buyer", Credits = 10_000_000 }, 30, owner);
+        Check($"sold on, the stolen tonnes go first ({taken} t sold, {Market.StolenOnHand(station, "food")} t stolen left)", taken == 30 && Market.StolenOnHand(station, "food") == 20);
+        var freshLine = new MarketGood { Good = GoodsCatalog.Find("food"), Stock = 100, Uses = 10 };
+        Market.Advance(station, new[] { freshLine }, station.UpdatedAt + 3 * 3600);
+        Check($"and used up too ({Market.StolenOnHand(station, "food")} t left after 3 h of use)", Math.Abs(Market.StolenOnHand(station, "food") - 0) < 1e-6 || Market.StolenOnHand(station, "food") < 20);
     }
 
     private void Release()

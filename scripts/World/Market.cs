@@ -72,6 +72,7 @@ public static class Market
                 {
                     double had = station.Stock[line.Good.Id];
                     station.Stock[line.Good.Id] = Math.Clamp(had - line.Uses * step, 0, most[line.Good.Id]);
+                    PassOn(station, line.Good.Id, had - station.Stock[line.Good.Id]);
                     income += Math.Max(0, had - station.Stock[line.Good.Id]) * Price(line, had);
                 }
             if (cash != null)
@@ -142,7 +143,10 @@ public static class Market
                 runs = Math.Min(runs, station.Stock.GetValueOrDefault(Recipe.IdOf(part.Item)) / part.Amount);
         foreach (RecipePart part in recipe.Inputs)
             if (part?.Amount > 0)
+            {
                 station.Stock[Recipe.IdOf(part.Item)] -= runs * part.Amount;
+                PassOn(station, Recipe.IdOf(part.Item), runs * part.Amount);
+            }
         station.Stock[made] = stock + runs * recipe.OutputAmount;
     }
 
@@ -270,7 +274,39 @@ public static class Market
     public enum Result { Done, NoStock, MarketFull, NoMoney, HoldFull, NotHeld, NotTraded, RackFull, NoCash, Stolen, Consigned }
 
     /// <summary>What stolen goods fetch where they are bought: <paramref name="share"/> of the market's price.</summary>
-    public static long Fenced(long price, double share) => price < 0 ? price : (long)(price * share);
+    public static long Fenced(long price, double share) => price < 0 || share < 0 ? -1 : (long)(price * share);
+
+    /// <summary>Tonnes of a good the station bought stolen and still has: what it passed on (sold, used) goes first.</summary>
+    public static double StolenOnHand(StationRecord station, string good) =>
+        Math.Min(station.Fenced.GetValueOrDefault(good), station.Stock.GetValueOrDefault(good));
+
+    /// <summary>
+    /// The share of its market's price an owner of <paramref name="fence"/>'s nature pays for a tonne of this good stolen
+    /// (below 0: it buys none): its <see cref="Personality.FenceShare"/>, halved by <see cref="Personality.FenceRoom"/> of
+    /// the market's wanted stock already bought stolen, and so on. The same for pilots and free people.
+    /// </summary>
+    public static double FenceShare(StationRecord station, MarketGood line, Personality fence)
+    {
+        if (fence == null)
+            return -1;
+        double room = fence.FenceRoom * line.Stock;
+        return room <= 0 ? fence.FenceShare : fence.FenceShare / (1 + StolenOnHand(station, line.Good.Id) / room);
+    }
+
+    // Tonnes of a good going out of the stock (sold, used): what was bought stolen goes first
+    private static void PassOn(StationRecord station, string good, double tonnes)
+    {
+        if (tonnes <= 0 || !station.Fenced.TryGetValue(good, out double held))
+            return;
+        if (held - tonnes > 1e-6)
+            station.Fenced[good] = held - tonnes;
+        else
+            station.Fenced.Remove(good);
+    }
+
+    /// <summary>A tonne bought stolen goes into the stock, and into what the station has to pass on.</summary>
+    private static void Fence(StationRecord station, string good) =>
+        station.Fenced[good] = StolenOnHand(station, good) + 1;
 
     /// <summary>
     /// The pilot buys one piece of equipment (a laser, a turret: <see cref="Xpace.Ship.Fittings.IsPiece"/>), put in
@@ -402,6 +438,7 @@ public static class Market
                 return Result.NoMoney;
             Receive(cash, price);
             station.Stock[id] = stock - 1;
+            PassOn(station, id, 1);
             pilot.Ship.Load(id, 1);
             bought++;
             paid += price;
@@ -412,9 +449,9 @@ public static class Market
     /// <summary>
     /// The pilot sells <paramref name="tonnes"/> of the good from the hold, as many as the hold has and the market takes:
     /// the pilot's own tonnes first, then stolen ones where the owner buys them (<paramref name="fence"/> is the share of
-    /// the price it pays for them, <see cref="PopulationSpec.FenceShare"/>; below 0, it buys none).
+    /// what its owner's nature pays for them, <see cref="FenceShare"/>; null, it buys none).
     /// </summary>
-    public static Result Sell(StationRecord station, MarketGood line, PilotRecord pilot, int tonnes, out int sold, out long earned, IAccount cash = null, double fence = -1)
+    public static Result Sell(StationRecord station, MarketGood line, PilotRecord pilot, int tonnes, out int sold, out long earned, IAccount cash = null, Personality fence = null)
     {
         sold = 0;
         earned = 0;
@@ -426,16 +463,18 @@ public static class Market
             bool stolen = pilot.Ship.Clean(id) < 1;
             if (stolen && pilot.Ship.StolenOf(id) < 1)
                 return Result.Consigned;                // what is left is someone else's, carried under a contract
-            if (stolen && fence < 0)
+            if (stolen && fence == null)
                 return Result.Stolen;
             double stock = station.Stock.TryGetValue(id, out double s) ? s : 0;
             long price = SellPrice(station, line);
             if (price < 0)
                 return Result.MarketFull;
             if (stolen)
-                price = Fenced(price, fence);
+                price = Fenced(price, FenceShare(station, line, fence));
             if (!Pay(cash, price))
                 return Result.NoCash;
+            if (stolen)
+                Fence(station, id);
             station.Stock[id] = stock + 1;
             pilot.Ship.Load(id, -1);
             pilot.Credits += price;
@@ -459,29 +498,41 @@ public static class Market
             buyer.Credits -= price;
             Receive(cash, price);
             station.Stock[id] = stock - 1;
+            PassOn(station, id, 1);
             taken++;
         }
         return taken;
     }
 
     /// <summary>A ship of <paramref name="seller"/>'s hands over tonnes: its own station's for nothing, another's at the market's prices. What there is no room or money for is lost.</summary>
-    public static void Hand(StationRecord station, MarketGood line, int tonnes, IAccount seller, IAccount cash)
+    public static void Hand(StationRecord station, MarketGood line, int tonnes, IAccount seller, IAccount cash) => Hand(station, line, tonnes, seller, cash, null);
+
+    /// <summary>
+    /// As <see cref="Hand(StationRecord, MarketGood, int, IAccount, IAccount)"/>, the tonnes stolen, to an owner of
+    /// <paramref name="fence"/>'s nature (<see cref="FenceShare"/>, null: they are not stolen). Returns the tonnes taken.
+    /// </summary>
+    public static int Hand(StationRecord station, MarketGood line, int tonnes, IAccount seller, IAccount cash, Personality fence)
     {
         string id = line.Good.Id;
         for (int i = 0; i < tonnes; i++)
         {
             double stock = station.Stock.GetValueOrDefault(id);
             long price = SellPrice(station, line);
+            if (fence != null)
+                price = Fenced(price, FenceShare(station, line, fence));
             if (price < 0)
-                return;
+                return i;
             if (!ReferenceEquals(seller, cash))
             {
                 if (!Pay(cash, price))
-                    return;
+                    return i;
                 Receive(seller, price);
             }
+            if (fence != null)
+                Fence(station, id);
             station.Stock[id] = stock + 1;
         }
+        return tonnes;
     }
 
     // A pilot's money goes to the station's owner, and its owner pays for what it buys, if it has the money

@@ -76,6 +76,8 @@ public sealed class ContractRecord
     public string AnswerLog { get; set; } = "";
     /// <summary>A hunt's quarry: an actor's id.</summary>
     public string Target { get; set; } = "";
+    /// <summary>A hunt someone took from the board: the board's notice it was taken from (empty: none).</summary>
+    public string Notice { get; set; } = "";
     /// <summary>A give's thing, by name.</summary>
     public string Gives { get; set; } = "";
     /// <summary>An owner who takes it badly when it is done, and how badly.</summary>
@@ -133,15 +135,19 @@ public static class Contracts
     // --- Posting ---
 
     /// <summary>Posts a contract, setting its reward aside from the giver's money. Null if the giver hasn't it.</summary>
-    public static ContractRecord Post(UniverseState state, ContractRecord contract, IAccount giver)
+    public static ContractRecord Post(UniverseState state, ContractRecord contract, IAccount giver, bool escrow = true)
     {
-        if (giver == null || contract.Reward < 0 || giver.Credits < contract.Reward)
-            return null;
-        giver.Credits -= contract.Reward;
-        contract.Escrow = contract.Reward;
+        if (escrow)
+        {
+            if (giver == null || contract.Reward < 0 || giver.Credits < contract.Reward)
+                return null;
+            giver.Credits -= contract.Reward;
+            contract.Escrow = contract.Reward;
+        }
         contract.Id = $"C{++state.ContractsEver}";
         contract.Posted = state.Clock;
-        contract.State = ContractRecord.Offered;
+        if (contract.State != ContractRecord.Taken)
+            contract.State = ContractRecord.Offered;
         state.Contracts[contract.Id] = contract;
         if (contract.For != "")
             Touched.Add(contract.For);
@@ -150,7 +156,8 @@ public static class Contracts
 
     /// <summary>What the board at <paramref name="station"/> offers <paramref name="actor"/>.</summary>
     public static IEnumerable<ContractRecord> Offers(UniverseState state, string station, string actor, Func<string, IAccount> account) =>
-        state.Contracts.Values.Where(c => c.State == ContractRecord.Offered && c.Station == station && (c.For == "" || c.For == actor) && !Refuses(account(c.Giver), actor, state.Clock))
+        state.Contracts.Values.Where(c => c.State == ContractRecord.Offered && c.Station == station && (c.For == "" || c.For == actor) && c.Target != actor && !Refuses(account(c.Giver), actor, state.Clock)
+                                  && !(c.Kind == ContractRecord.Hunt && c.For == "" && state.Contracts.Values.Any(s => s.Open && s.Story != "" && s.For == actor && s.Kind == ContractRecord.Hunt && s.Target == c.Target)))
             .OrderByDescending(c => c.For == actor).ThenBy(c => c.Posted);
 
     /// <summary>What the actor has taken and not finished.</summary>
@@ -169,6 +176,19 @@ public static class Contracts
             return "That offer is no longer on the board.";
         if (dockedAt != c.Station)
             return "Take it at the station that offers it, docked there.";
+        if (c.Kind == ContractRecord.Hunt && c.For == "")
+        {
+            // A price on a head is for whoever gets there: the notice stays on the board, the taker keeps a copy
+            if (Taken(state, actor).Any(t => t.Notice == c.Id))
+                return "You have taken it already.";
+            Post(state, new ContractRecord
+            {
+                Kind = c.Kind, Giver = c.Giver, Station = c.Station, For = actor, Title = c.Title, Briefing = c.Briefing, Target = c.Target, Reward = c.Reward,
+                Notice = c.Id, State = ContractRecord.Taken, TakenBy = actor, TakenAt = state.Clock,
+            }, null, escrow: false);
+            Touched.Add(actor);
+            return null;
+        }
         c.State = ContractRecord.Taken;
         c.TakenBy = actor;
         c.TakenAt = state.Clock;
@@ -233,6 +253,25 @@ public static class Contracts
     }
 
     /// <summary>
+    /// A ship of the actor's, at <paramref name="at"/>, brings tonnes of a good of its own for a delivery the actor took:
+    /// handed over as far as the contract still wants them, paid as a pilot's would be. The tonnes taken (0: the contract
+    /// is gone, done, or not for this).
+    /// </summary>
+    public static int Supply(UniverseState state, StationBook book, string id, string actor, string good, int tonnes, string at, Func<string, IAccount> account)
+    {
+        if (!state.Contracts.TryGetValue(id ?? "", out ContractRecord c) || c.State != ContractRecord.Taken || c.TakenBy != actor || c.Kind != ContractRecord.Deliver
+            || c.Good != good || c.To != at || tonnes <= 0)
+            return 0;
+        int giving = Math.Min(tonnes, c.Tonnes - c.Delivered);
+        if (book.Find(c.To) is StationBook.Station to && to.Goods.FirstOrDefault(g => g.Good.Id == c.Good) is MarketGood line)
+            Market.Hand(state.Station(to.Id), line, giving, account(c.Giver), account(CargoShips.OwnerOf(state, to)));
+        c.Delivered += giving;
+        if (c.Delivered >= c.Tonnes)
+            Finish(state, c, account(actor), account);
+        return giving;
+    }
+
+    /// <summary>
     /// The actor scooped tonnes of a good that were <paramref name="owner"/>'s out of space: as much of it as the actor
     /// is recovering for that owner is consigned (<see cref="Recover"/>); what of it that is, the rest being stolen.
     /// </summary>
@@ -294,6 +333,11 @@ public static class Contracts
     {
         foreach (ContractRecord c in state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && c.Target == killed).ToList())
         {
+            if (c.For == "")
+            {
+                Withdraw(state, c, account);            // the board's notice: the head has been taken
+                continue;
+            }
             string hunter = c.TakenBy != "" ? c.TakenBy : c.For;
             if (!string.IsNullOrEmpty(killer) && killer == hunter)
             {
@@ -313,7 +357,8 @@ public static class Contracts
         string pilot = c.TakenBy != "" ? c.TakenBy : c.For;
         if (c.Story != "" && state.Pilots.TryGetValue(pilot, out PilotRecord record))
             record.Story[c.Story] = Math.Max(record.Story.GetValueOrDefault(c.Story), c.Step + 1);
-        Touched.Add(pilot);
+        if (pilot != "")
+            Touched.Add(pilot);
     }
 
     private static string Plain(string s) => new((s ?? "").ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
@@ -342,6 +387,11 @@ public static class Contracts
             Touched.Add(actor);
             return null;
         }
+        if (c.Kind == ContractRecord.Hunt)
+        {
+            Withdraw(state, c, account);                // nobody is let down: the price is still there for whoever gets them
+            return null;
+        }
         if (hold != null && c.Carried)
             hold.Keep(c.Good, c.Loaded - c.Delivered);
         Fail(state, c, account);
@@ -364,13 +414,7 @@ public static class Contracts
             pilot.Story[c.Story] = Math.Max(pilot.Story.GetValueOrDefault(c.Story), c.Step + 1);
             // The other offers of the same choice are gone, their money back to their givers
             foreach (ContractRecord other in state.Contracts.Values.Where(o => o != c && o.Open && o.Story == c.Story && o.For == c.For && o.Step == c.Step).ToList())
-            {
-                other.State = ContractRecord.Withdrawn;
-                other.Ended = state.Clock;
-                if (account(other.Giver) is IAccount giver)
-                    giver.Credits += other.Escrow;
-                other.Escrow = 0;
-            }
+                Withdraw(state, other, account);
         }
         Touched.Add(c.TakenBy);
     }
@@ -426,8 +470,9 @@ public static class Contracts
         foreach (StationBook.Station station in book.Stations)
             Ask(state, book, station, account);
         // A hunt whose quarry is gone some other way: nobody earned it here
-        foreach (ContractRecord c in state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && !state.People.ContainsKey(c.Target)).ToList())
+        foreach (ContractRecord c in state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && c.Target.StartsWith(PersonRecord.OwnerPrefix) && !state.People.ContainsKey(c.Target)).ToList())
             Miss(state, c);
+        Wanted(state, book, account);
         foreach (PilotRecord pilot in state.Pilots.Values)
             foreach (StoryChain chain in Story)
             {
@@ -437,6 +482,49 @@ public static class Contracts
         // Finished work is kept a while, for the journals
         foreach (ContractRecord c in state.Contracts.Values.Where(c => !c.Open && state.Clock - c.Ended > 48 * 3600).ToList())
             state.Contracts.Remove(c.Id);
+    }
+
+    // Off the board, or out of the taker's hands, with nobody to blame: its money back to its giver
+    private static void Withdraw(UniverseState state, ContractRecord c, Func<string, IAccount> account)
+    {
+        c.State = ContractRecord.Withdrawn;
+        c.Ended = state.Clock;
+        if (account(c.Giver) is IAccount giver)
+            giver.Credits += c.Escrow;
+        c.Escrow = 0;
+        if (c.TakenBy != "")
+            Touched.Add(c.TakenBy);
+    }
+
+    // The prices owners have on heads, on the boards of their stations as hunts anyone may take, each at what is offered
+    // now; gone from the boards, and from the hands of those who took them, once the price is paid or taken back. A story's
+    // own hunt (Bounty) is on its pilot's board already
+    private static void Wanted(UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        var posted = state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && c.Story == "").ToList();
+        foreach (ContractRecord c in posted)
+            if (account(c.Giver) is not OrganisationRecord owner || owner.Bounties.GetValueOrDefault(c.Target) < Rules.LeastBounty)
+                Withdraw(state, c, account);
+            else
+                c.Reward = owner.Bounties[c.Target];
+        foreach (StationBook.Station station in book.Stations)
+        {
+            string owner = CargoShips.OwnerOf(state, station);
+            if (account(owner) is not OrganisationRecord company || state.Station(station.Id).Abandoned)
+                continue;
+            foreach ((string target, long price) in company.Bounties.Where(b => b.Value >= Rules.LeastBounty).OrderBy(b => b.Key, StringComparer.Ordinal))
+            {
+                if (state.Contracts.Values.Any(c => c.Open && c.Kind == ContractRecord.Hunt && c.Target == target && c.Station == station.Id && c.For == ""))
+                    continue;
+                string name = (target.StartsWith(PersonRecord.OwnerPrefix) ? state.People.GetValueOrDefault(target)?.Name : state.Pilots.GetValueOrDefault(target)?.Name) ?? target;
+                Post(state, new ContractRecord
+                {
+                    Kind = ContractRecord.Hunt, Giver = owner, Station = station.Id, Target = target, Reward = price,
+                    Title = $"Wanted: {name}",
+                    Briefing = $"{company.Name} pays {price} cr to whoever destroys the ship of {name}. The price is on their head: you need not take this to be paid, only to keep it in your journal.",
+                }, company, escrow: false);
+            }
+        }
     }
 
     // A story step that went wrong waits on the board again: the story never moves on without the pilot

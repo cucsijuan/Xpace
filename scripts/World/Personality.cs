@@ -74,6 +74,18 @@ public partial class Personality : Resource
     [Export(PropertyHint.Range, "0,1,0.05")] public double SaleFloor = 0.3;
     [Export] public double SaleFallHours = 72;
 
+    [ExportGroup("Fencing")]
+    /// <summary>
+    /// What an owner who buys stolen goods (<see cref="Shadiness"/> far enough, <see cref="People.Fences"/>) pays for them,
+    /// as a share of its market's price, while it has none of that good stolen on hand.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,1,0.05")] public double FenceShare = 0.6;
+    /// <summary>
+    /// How much stolen stock of a good halves that, as a share of what the market wants of it: the more it already has
+    /// to pass on, the less it pays (<see cref="Market.FenceShare"/>).
+    /// </summary>
+    [Export(PropertyHint.Range, "0.05,4,0.05")] public double FenceRoom = 0.5;
+
     [ExportGroup("Going for ships")]
     /// <summary>A pirate goes for a ship only with this much aboard, as its scanner reads it.</summary>
     [Export] public int PrizeTonnes = 1;

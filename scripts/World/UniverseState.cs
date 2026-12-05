@@ -160,6 +160,8 @@ public sealed class CargoShipRecord
     public bool Dry { get; set; }
     /// <summary>How much its crew reckoned worth buying on this trip (0: as much as there is room for).</summary>
     public int Planned { get; set; }
+    /// <summary>A contract its owner took that this trip is for (empty: none): what it brings home goes to it first.</summary>
+    public string Contract { get; set; } = "";
     /// <summary>Who flies it, for those who hear them, if someone in particular does.</summary>
     public string Pilot { get; set; } = "";
     /// <summary>How much of its hull is left, 0 to 1.</summary>
@@ -545,6 +547,11 @@ public sealed class StationRecord
 
     /// <summary>Tonnes of each good its market has (by the good's id), as of <see cref="UpdatedAt"/>.</summary>
     public Dictionary<string, double> Stock { get; set; } = new();
+    /// <summary>
+    /// Of that stock, tonnes bought stolen and not passed on yet (by the good's id): never more than the stock, they go
+    /// as it goes (<see cref="Market.StolenOnHand"/>).
+    /// </summary>
+    public Dictionary<string, double> Fenced { get; set; } = new();
 
     /// <summary>Each pilot's locker here (by the pilot's id): what they left at this station.</summary>
     public Dictionary<string, List<ItemRecord>> Lockers { get; set; } = new();

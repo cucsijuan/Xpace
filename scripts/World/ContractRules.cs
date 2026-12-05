@@ -36,4 +36,7 @@ public partial class ContractRules : Resource
 
     /// <summary>Someone the giver feels this badly about (<see cref="Memories.Feeling"/>) is offered nothing.</summary>
     [Export] public float RefuseBelow = -1f;
+
+    /// <summary>The least price on a head an owner puts on its boards as a hunt (smaller ones are still paid, only not posted).</summary>
+    [Export] public long LeastBounty = 500;
 }

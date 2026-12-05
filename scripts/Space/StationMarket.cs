@@ -414,7 +414,7 @@ public partial class StationMarket : Node
             }
             else if (request.Do == MarketRequest.Sell)
             {
-                Market.Result result = Market.Sell(station, line, pilot, request.Tonnes, out int sold, out long earned, Radio.Cash, FenceShare(universe));
+                Market.Result result = Market.Sell(station, line, pilot, request.Tonnes, out int sold, out long earned, Radio.Cash, Fencer(universe));
                 message = sold == 0 ? Why(result)
                     : string.Format(SoldText, sold, line.Good.Name, earned) + (result == Market.Result.Done ? "" : " " + Why(result));
                 changed = sold > 0;
@@ -450,7 +450,7 @@ public partial class StationMarket : Node
                     {
                         Title = universe.NameOf(id), Name = line.Good.Name, Hours = (state.Clock - news.AsOf) / 3600, Stock = (int)good.Stock, Buy = good.Buy, Sell = good.Sell,
                     });
-        double fence = FenceShare(universe);
+        Personality fence = Fencer(universe);
         foreach (MarketGood line in Goods.Where(g => g?.Good is { Traded: true }))
         {
             double stock = station.Stock.GetValueOrDefault(line.Good.Id);
@@ -458,7 +458,7 @@ public partial class StationMarket : Node
             {
                 Good = line.Good.Id, Name = line.Good.Name, Buy = Market.BuyPrice(station, line), Sell = Market.SellPrice(station, line),
                 Stock = (int)stock, Held = pilot.Ship.Holds(line.Good.Id), Stolen = pilot.Ship.StolenOf(line.Good.Id),
-                Fenced = fence < 0 ? -1 : Market.Fenced(Market.SellPrice(station, line), fence),
+                Fenced = Market.Fenced(Market.SellPrice(station, line), Market.FenceShare(station, line, fence)),
             });
         }
         return view;
@@ -651,21 +651,21 @@ public partial class StationMarket : Node
     private long Seize(ShipRecord ship)
     {
         StationRecord station = Universe.Current.State.Station(Radio.Id);
-        double fence = FenceShare(Universe.Current);
+        Personality fence = Fencer(Universe.Current);
         var holder = new PilotRecord { Ship = ship };
         foreach ((string id, int tonnes) in ship.Cargo.ToList())
             if (Goods.FirstOrDefault(g => g?.Good?.Id == id) is MarketGood line)
                 Market.Sell(station, line, holder, tonnes, out _, out _, Radio.Cash, fence);
         foreach ((string id, int tonnes) in ship.Cargo)
-            holder.Credits += (fence < 0 ? ship.Clean(id) : tonnes) * (GoodsCatalog.Find(id)?.BasePrice ?? 0) / 2;
+            holder.Credits += (fence == null ? ship.Clean(id) : tonnes) * (GoodsCatalog.Find(id)?.BasePrice ?? 0) / 2;
         ship.Empty();
         return holder.Credits;
     }
 
-    /// <summary>What the owner here pays for stolen goods, as a share of the market's price; below 0, it buys none (<see cref="People.Fences"/>).</summary>
-    private double FenceShare(Universe universe) =>
+    /// <summary>The nature of the owner here if it buys stolen goods (<see cref="People.Fences"/>; what it pays: <see cref="Market.FenceShare"/>), else null.</summary>
+    private Personality Fencer(Universe universe) =>
         universe?.Book?.Find(Radio.Id) is StationBook.Station here && People.Fences(here, universe.Population, universe.State, universe.Account)
-            ? universe.Population?.FenceShare ?? 1 : -1;
+            ? universe.Account(CargoShips.OwnerOf(universe.State, here))?.Nature : null;
 
     // Money paid to the station goes to its owner
     private void Receive(long credits)

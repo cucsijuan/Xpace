@@ -122,7 +122,12 @@ public static class People
         bool hunts = person.Livelihood == nameof(Livelihood.Hunter);
         person.Quarry = "";
         if (hunts && Worthwhile(person, spec, owner, state, account) is string quarry)
+        {
             person.Quarry = quarry;
+            // The board here has the price as a hunt: they take it, as a pilot would, to keep it
+            if (Contracts.Offers(state, here.Id, person.Id, account).FirstOrDefault(c => c.Kind == ContractRecord.Hunt && c.Target == quarry) is ContractRecord notice)
+                Contracts.Take(state, notice.Id, person.Id, here.Id, account);
+        }
         else
         {
             // Anyone goes after who wronged them, if their nature says so and the grudge is big enough
@@ -130,6 +135,9 @@ public static class People
             if (actor != "" && -feeling * (character?.Aggression ?? 0.5) >= (spec?.GrudgeToHunt ?? 1))
                 person.Quarry = actor;
         }
+        // Hunts they took for someone they are no longer after they drop
+        foreach (ContractRecord hunt in Contracts.Taken(state, person.Id).Where(c => c.Kind == ContractRecord.Hunt && c.Target != person.Quarry).ToList())
+            Contracts.Abandon(state, hunt.Id, person.Id, null, account);
         // With stolen goods aboard and no buyer for them here, to the nearest station that takes them and can be paid the way to
         if (ship.Loot.Count > 0 && NearestFence(here, model, person, spec, state, book, account) is StationBook.Station fence)
             return CargoShips.Hop(ship, model, fence, state, book, account);
@@ -143,6 +151,8 @@ public static class People
         }
         if (person.Livelihood == nameof(Livelihood.Pirate))
             return Roam(ship, model, here, person, state, book, account);
+        if (Deliveries(ship, model, here, person, state, book, account))
+            return true;
         return Trade(ship, model, here, person, state, book, account) || Roam(ship, model, here, person, state, book, account);
     }
 
@@ -197,7 +207,7 @@ public static class People
     public static bool Fences(StationBook.Station station, PopulationSpec spec, UniverseState state, Func<string, IAccount> account) =>
         account(CargoShips.OwnerOf(state, station))?.Nature is Personality nature && nature.Shadiness >= (spec?.FenceShadiness ?? 0.5);
 
-    // What it stole goes for less than a market pays, and only where the owner asks no questions: the rest stays with the owner
+    // What it stole goes for less than a market pays (Market.FenceShare: the owner's nature, and how much it has to pass on already), and only where the owner asks no questions
     private static void Fence(CargoShipRecord ship, StationBook.Station here, PersonRecord person, PopulationSpec spec, UniverseState state, Func<string, IAccount> account)
     {
         if (ship.Loot.Count == 0 || !Fences(here, spec, state, account))
@@ -207,14 +217,11 @@ public static class People
         foreach ((string good, int tonnes) in ship.Loot.ToList())
             if (here.Goods.FirstOrDefault(g => g.Good.Id == good) is MarketGood line)
             {
-                long had = person.Credits;
-                Market.Hand(record, line, tonnes, person, cash);
-                long got = person.Credits - had;
-                long kept = got - Market.Fenced(got, spec?.FenceShare ?? 1);
-                person.Credits -= kept;
-                if (cash != null)
-                    cash.Credits += kept;
-                ship.Loot.Remove(good);
+                int sold = Market.Hand(record, line, tonnes, person, cash, cash?.Nature);
+                if (sold >= tonnes)
+                    ship.Loot.Remove(good);
+                else
+                    ship.Loot[good] = tonnes - sold;
             }
     }
 
@@ -325,6 +332,52 @@ public static class People
         ship.Planned = best.Tonnes;
         return CargoShips.FetchFor(ship, model, best.Good, best.From, state, book, account);
     }
+
+    // A delivery on this station's board that pays more than its goods cost where they last heard they are sold, with the
+    // tolls and the fuel both ways, and can be done in time: taken here, the goods fetched, and handed over on coming back
+    // (CargoShips.Unload, Contracts.Supply). The same board a pilot reads at the terminal
+    private static bool Deliveries(CargoShipRecord ship, ShipModel model, StationBook.Station here, PersonRecord person, UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        int hold = (int)model.Hull.CargoCapacity;
+        // A delivery it came back from short (the goods weren't there after all) it gives up, as a pilot would, and the giver remembers
+        foreach (ContractRecord stale in Contracts.Taken(state, person.Id).Where(c => c.Kind == ContractRecord.Deliver && ship.Contract != c.Id).ToList())
+            Contracts.Abandon(state, stale.Id, person.Id, null, account);
+        if (hold <= 0 || Contracts.Taken(state, person.Id).Any())
+            return false;
+        double since = state.Clock - model.NewsHours * 3600;
+        (ContractRecord Contract, StationBook.Station From, long Gain) best = default;
+        foreach (ContractRecord c in Contracts.Offers(state, here.Id, person.Id, account).Where(c => c.Kind == ContractRecord.Deliver && c.To == here.Id && c.Tonnes - c.Delivered <= hold))
+        {
+            int tonnes = c.Tonnes - c.Delivered;
+            foreach ((string fromId, StationNews news) in person.Known.Where(k => k.Key != here.Id && k.Value.AsOf >= since).OrderBy(k => k.Key, StringComparer.Ordinal))
+            {
+                if (book.Find(fromId) is not StationBook.Station from || !from.Pads.Any(p => book.Fits(p, model)) || !CargoShips.Welcomes(from, ship.Owner, state, account)
+                    || !news.Goods.TryGetValue(c.Good, out GoodNews sold) || sold.Buy <= 0 || sold.Stock < tonnes
+                    || from.Goods.FirstOrDefault(g => g.Good.Id == c.Good) is not MarketGood line)
+                    continue;
+                double seconds = book.Seconds(here, from, model, 0) + book.Seconds(from, here, model, tonnes);
+                if (c.Allowed > 0 && seconds > c.Allowed * DeliveryTimeShare)
+                    continue;
+                long cost = CargoShips.TollsBetween(book, here, from) * 2 + FuelCost(model, book, here, from, here, person);
+                double stock = sold.Stock;
+                for (int t = 0; t < tonnes; t++, stock--)
+                    cost += Math.Max((long)Math.Floor(Market.BuyPrice(line, stock) * news.Share), sold.Buy);
+                if (cost > person.Credits)
+                    continue;
+                long gain = c.Reward - cost;
+                if (gain > best.Gain)
+                    best = (c, from, gain);
+            }
+        }
+        if (best.Contract == null || Contracts.Take(state, best.Contract.Id, person.Id, here.Id, account) != null)
+            return false;
+        ship.Home = here.Id;
+        ship.Planned = best.Contract.Tonnes - best.Contract.Delivered;
+        return CargoShips.FetchFor(ship, model, best.Contract.Good, best.From, state, book, account, best.Contract.Id);
+    }
+
+    /// <summary>A delivery is only taken if the trip takes no more than this share of the time it allows.</summary>
+    public const double DeliveryTimeShare = 0.7;
 
     // How much of a good is worth carrying and what that would leave: every tonne bought makes the next dearer and every
     // tonne sold makes the next cheaper, so it stops where a tonne would no longer pay for itself; each station deals as

@@ -76,8 +76,9 @@ public static class CargoShips
     }
 
     /// <summary>It goes to fetch a good, for its <see cref="CargoShipRecord.Home"/>, as a working ship does.</summary>
-    public static bool FetchFor(CargoShipRecord ship, ShipModel model, string good, StationBook.Station from, UniverseState state, StationBook book, Func<string, IAccount> account)
+    public static bool FetchFor(CargoShipRecord ship, ShipModel model, string good, StationBook.Station from, UniverseState state, StationBook book, Func<string, IAccount> account, string contract = "")
     {
+        ship.Contract = contract;
         Fetch(ship, model, good, from, state, book, account);
         return true;
     }
@@ -967,9 +968,10 @@ public static class CargoShips
         MarketGood wanted = home.Goods.FirstOrDefault(g => g.Good.Id == ship.Good);
         // The news was old, or it went to look: what it finds may not be worth buying
         long price = line != null ? Market.BuyPrice(record, line) : -1;
-        if (wanted != null && price >= 0 && price <= Market.Price(wanted, homeRecord.Stock.GetValueOrDefault(ship.Good)))
+        bool contracted = ship.Contract != "";        // worked out before setting off: the contract pays, not the market at home
+        if (wanted != null && price >= 0 && (contracted || price <= Market.Price(wanted, homeRecord.Stock.GetValueOrDefault(ship.Good))))
         {
-            double room = Market.Full * wanted.Stock - homeRecord.Stock.GetValueOrDefault(ship.Good);
+            double room = contracted ? ship.Planned : Market.Full * wanted.Stock - homeRecord.Stock.GetValueOrDefault(ship.Good);
             int tonnes = (int)Math.Min(Math.Min(model.Hull.CargoCapacity, room), record.Stock.GetValueOrDefault(ship.Good) * model.TakeShare);
             if (ship.Planned > 0)
                 tonnes = Math.Min(tonnes, ship.Planned);
@@ -980,6 +982,9 @@ public static class CargoShips
 
     private static void Unload(CargoShipRecord ship, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
+        if (ship.Contract != "" && ship.Tonnes > 0)
+            ship.Tonnes -= Contracts.Supply(state, book, ship.Contract, ship.Owner, ship.Good, ship.Tonnes, ship.Home, account);
+        ship.Contract = "";
         if (book.Find(ship.Home) is StationBook.Station home && home.Goods.FirstOrDefault(g => g.Good.Id == ship.Good) is MarketGood line)
         {
             StationRecord record = Bring(state, home, account);
