@@ -782,16 +782,16 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Cargo Scanner<span>240h &middot; type 22</span></h2>
-<p>Reads the hold of the ship the radar has locked. The lock must stay on that ship for the scanner's whole reading time (15 seconds on the CS-1, 8 on the CS-2), within its range: a lock lost, or pulled off by a deceiving jammer, starts it over. It draws on the systems capacitor, and with too little power it takes longer. Scanning a ship is no crime.</p>
+<p>Reads the hold of the ship the radar has locked, or what a locked cargo pod holds and whose seal is on it. The lock must stay on it for the scanner's whole reading time (15 seconds on the CS-1, 8 on the CS-2), within its range: a lock lost, or pulled off by a deceiving jammer, starts it over. It draws on the systems capacitor, and with too little power it takes longer. Scanning a ship is no crime.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
-<tr><td>+2</td><td>Status: bit 0 reading, bit 1 a reading is in the window, bit 2 a ship locked, bit 3 the last reading was broken off, bit 4 out of range</td></tr>
+<tr><td>+2</td><td>Status: bit 0 reading, bit 1 a reading is in the window, bit 2 a ship or pod locked, bit 3 the last reading was broken off, bit 4 out of range</td></tr>
 <tr><td>+3</td><td>Progress, 0 to 255</td></tr>
 <tr><td>+4</td><td>Write 1 to start, 0 to stop</td></tr>
 <tr><td>+6</td><td>Seconds left (word)</td></tr>
 <tr><td>+8, +10</td><td>Segment and offset of the window</td></tr>
 </table>
-<p>The window: +0 the ship's callsign (8 characters), +8 its capacity in tonnes, +10 what it carries, +12 the kinds of good, +14 the stolen tonnes of all goods, +16 up to eight entries laid out as the hold's list, stolen tonnes included. Stolen goods are those taken out of space that were not the crew's own; a scanner tells them by their pods' seals, so stolen tonnes stay stolen whoever holds them. Version 2.</p>
+<p>The window: +0 the ship's callsign (8 characters), +8 its capacity in tonnes, +10 what it carries, +12 the kinds of good, +14 the stolen tonnes of all goods, +16 up to eight entries laid out as the hold's list, stolen tonnes included, +144 a pod's seal (8 characters, blank for a ship). Stolen goods are those taken out of space that were not the crew's own; a scanner tells them by their pods' seals, so stolen tonnes stay stolen whoever holds them. A pod opened and sealed again carries the seal of whoever opened it, and what is in it is stolen. A pod's callsign and capacity read blank and 0. Version 3.</p>
 
 </section>
 
@@ -858,7 +858,7 @@ COOL resident.
 <p>An application is any resident program that keeps to TSR.H. It calls <code>join_desk</code> with a mark of its own, its name and a 32 by 32 icon of 2 bits a pixel, and draws only while the screen's lending byte (+9 in the card's table) holds its mark. The desktop writes the mark to open it; the application writes 0 to go back. Up to six can join. SCANNER.C is a short example, and the speaker on ports 42h, 43h and 61h is free for any program.</p>
 
 <h2 class="cmd">SCANNER<span>Cargo scanner</span></h2>
-<p>An application of the desktop, also in Small-C. With a ship locked on the radar, SELECT starts a reading and stops it. It shows the lock, how far the reading has gone, then the ship, what its hold carries and what it can carry, and how much of it is stolen. BACK returns to the desktop.</p>
+<p>An application of the desktop, also in Small-C. With a ship or a cargo pod locked on the radar, SELECT starts a reading and stops it. It shows the lock, how far the reading has gone, then the ship, what its hold carries and what it can carry, and how much of it is stolen; for a pod, its seal and what is in it. BACK returns to the desktop.</p>
 
 <h2 class="cmd">COMMS<span>Radio contacts</span></h2>
 <p>An application of the desktop: BACK on the list returns to it. Works the radio from the COMMS screen and its keys. It lists the contacts: callsign, station or ship, range in kilometres, and LAWS beside the station whose laws the radio holds (DOCK if it cleared the ship to a dock). UP and DOWN move the cursor, SELECT gives the contact's options (a station: request docking, request laws, request launch; a gate: request transit, request laws; a beacon: request data; any of them, ships too: set course) and SELECT again sends the one under the cursor; BACK returns to the list. Below, the last message heard and the hangar the ship is cleared to. The bottom line gives the speed limit where the ship is and whose it is, PROTECTED ZONE inside a zone but outside its speed limit, OPEN SPACE outside the zone of the laws held, NO LAWS RECEIVED with none.</p>
@@ -876,7 +876,7 @@ COOL resident.
 <tr><td>POWER</td><td>XPPW11</td></tr>
 <tr><td>COMMS</td><td>XPCM18</td></tr>
 <tr><td>DESK</td><td>XPDK10</td></tr>
-<tr><td>SCANNER</td><td>XPSC11</td></tr>
+<tr><td>SCANNER</td><td>XPSC12</td></tr>
 <tr><td>TUNE</td><td>XPTU10</td></tr>
 </table>
 <p>The last two characters are the version. Change them when you change a program, so that a new version is not taken for the old one; a program that finds another version of itself on the chain does not take it out.</p>

@@ -14,12 +14,15 @@ namespace Xpace.World;
 /// giver's cargo at one station, the giver buying it there, and hand it over at another; carried, it is consigned:
 /// not the taker's to sell, <see cref="ShipRecord.Consigned"/>), <see cref="Visit"/> (be at a place), <see cref="Recover"/>
 /// (scoop the giver's lost cargo out of space at a wreck, <see cref="Wreck"/>, and hand it over: scooped by the taker it
-/// is consigned, not stolen), <see cref="Report"/> (tell the giver, at its terminal, what was found out: <see cref="Answer"/>).
+/// is consigned, not stolen), <see cref="Report"/> (tell the giver, at its terminal, what was found out: <see cref="Answer"/>),
+/// <see cref="Hunt"/> (a price on <see cref="Target"/>'s head: whoever destroys them has it; the reward is the bounty, not
+/// set aside), <see cref="Give"/> (hand the giver a thing one carries, <see cref="Gives"/>).
 /// </summary>
 public sealed class ContractRecord
 {
-    public const string Deliver = "deliver", Haul = "haul", Visit = "visit", Recover = "recover", Report = "report";
-    public const string Offered = "offered", Taken = "taken", Done = "done", Failed = "failed", Expired = "expired";
+    public const string Deliver = "deliver", Haul = "haul", Visit = "visit", Recover = "recover", Report = "report", Hunt = "hunt", Give = "give";
+    /// <summary>States; <see cref="Missed"/>: someone else did it first (a hunt), <see cref="Withdrawn"/>: another offer of the same choice was taken up.</summary>
+    public const string Offered = "offered", Taken = "taken", Done = "done", Failed = "failed", Expired = "expired", Missed = "missed", Withdrawn = "withdrawn";
 
     public string Id { get; set; } = "";
     public string Kind { get; set; } = Deliver;
@@ -66,6 +69,18 @@ public sealed class ContractRecord
     public ItemRecord Item { get; set; }
     /// <summary>A report's answer.</summary>
     public string Answer { get; set; } = "";
+    /// <summary>Pods at the wreck opened and sealed again by this owner (<see cref="StoryStep.OpenedBy"/>), and how many.</summary>
+    public string OpenedBy { get; set; } = "";
+    public int OpenedPods { get; set; }
+    /// <summary>A report answered from this station's logbook (<see cref="StoryStep.AnswerLog"/>; empty: none).</summary>
+    public string AnswerLog { get; set; } = "";
+    /// <summary>A hunt's quarry: an actor's id.</summary>
+    public string Target { get; set; } = "";
+    /// <summary>A give's thing, by name.</summary>
+    public string Gives { get; set; } = "";
+    /// <summary>An owner who takes it badly when it is done, and how badly.</summary>
+    public string Spites { get; set; } = "";
+    public double SpiteFeeling { get; set; }
 
     /// <summary>Cargo of it is carried for the giver, consigned.</summary>
     public bool Carried => Kind is Haul or Recover;
@@ -113,7 +128,7 @@ public static class Contracts
     public static readonly HashSet<string> Touched = new();
 
     private const int JournalDone = 12;
-    public const string DidMyWork = "did my work", LetMeDown = "let me down";
+    public const string DidMyWork = "did my work", LetMeDown = "let me down", SoldUsOut = "sold us out";
 
     // --- Posting ---
 
@@ -243,10 +258,62 @@ public static class Contracts
             return "There is nothing to report for that.";
         if (at != c.Station)
             return $"Report it at {NameOf(state, null, c.Station)}.";
-        if (Plain(text) != Plain(c.Answer))
+        if (c.AnswerLog != "" ? !Logged(state, c, text) : Plain(text) != Plain(c.Answer))
             return "That doesn't match anything we know. Look again.";
         Finish(state, c, taker, account);
         return null;
+    }
+
+    // A docking in the station's logbook under the callsign the report names, at the hangar and pad typed
+    private static bool Logged(UniverseState state, ContractRecord c, string text)
+    {
+        string digits = new((text ?? "").Where(char.IsDigit).ToArray());
+        return state.Station(c.AnswerLog).Logbook.Any(e => Plain(e.Callsign) == Plain(c.Answer) && digits == $"{e.Dock}{e.Pad}");
+    }
+
+    /// <summary>The taker, present at the giver's station, hands over the thing a give asks for, out of what they carry. Why not, or null.</summary>
+    public static string Present(UniverseState state, string id, PilotRecord taker, string at, Func<string, IAccount> account)
+    {
+        if (!state.Contracts.TryGetValue(id, out ContractRecord c) || c.State != ContractRecord.Taken || c.TakenBy != taker.Id || c.Kind != ContractRecord.Give)
+            return "There is nothing to hand over for that.";
+        if (at != c.Station)
+            return $"It is handed over at {NameOf(state, null, c.Station)}.";
+        int index = taker.Items.FindIndex(i => i.Name == c.Gives);
+        if (index < 0)
+            return $"You don't have {c.Gives} with you.";
+        taker.Items.RemoveAt(index);
+        Finish(state, c, taker, account);
+        return null;
+    }
+
+    /// <summary>
+    /// <paramref name="killed"/> was destroyed by <paramref name="killer"/> (empty: nobody known): hunts for them are
+    /// over, done for whoever had them on their board if it was them (the bounty itself is paid by <see cref="Reactions.Collect"/>), missed by everyone else.
+    /// </summary>
+    public static void Killed(UniverseState state, string killed, string killer, Func<string, IAccount> account)
+    {
+        foreach (ContractRecord c in state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && c.Target == killed).ToList())
+        {
+            string hunter = c.TakenBy != "" ? c.TakenBy : c.For;
+            if (!string.IsNullOrEmpty(killer) && killer == hunter)
+            {
+                c.TakenBy = hunter;
+                Finish(state, c, null, account);
+            }
+            else
+                Miss(state, c);
+        }
+    }
+
+    // Someone else got there first: nothing paid, nobody let down, and a story goes on all the same
+    private static void Miss(UniverseState state, ContractRecord c)
+    {
+        c.State = ContractRecord.Missed;
+        c.Ended = state.Clock;
+        string pilot = c.TakenBy != "" ? c.TakenBy : c.For;
+        if (c.Story != "" && state.Pilots.TryGetValue(pilot, out PilotRecord record))
+            record.Story[c.Story] = Math.Max(record.Story.GetValueOrDefault(c.Story), c.Step + 1);
+        Touched.Add(pilot);
     }
 
     private static string Plain(string s) => new((s ?? "").ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
@@ -290,8 +357,21 @@ public static class Contracts
         c.Escrow = 0;
         if (account(c.Giver) is IRemembers memory)
             Memories.Note(memory, c.TakenBy, DidMyWork, 0.5, state.Clock);
+        if (c.Spites != "" && account(c.Spites) is IRemembers spited)
+            Memories.Note(spited, c.TakenBy, SoldUsOut, c.SpiteFeeling, state.Clock);
         if (c.Story != "" && state.Pilots.TryGetValue(c.TakenBy, out PilotRecord pilot))
+        {
             pilot.Story[c.Story] = Math.Max(pilot.Story.GetValueOrDefault(c.Story), c.Step + 1);
+            // The other offers of the same choice are gone, their money back to their givers
+            foreach (ContractRecord other in state.Contracts.Values.Where(o => o != c && o.Open && o.Story == c.Story && o.For == c.For && o.Step == c.Step).ToList())
+            {
+                other.State = ContractRecord.Withdrawn;
+                other.Ended = state.Clock;
+                if (account(other.Giver) is IAccount giver)
+                    giver.Credits += other.Escrow;
+                other.Escrow = 0;
+            }
+        }
         Touched.Add(c.TakenBy);
     }
 
@@ -345,9 +425,15 @@ public static class Contracts
         }
         foreach (StationBook.Station station in book.Stations)
             Ask(state, book, station, account);
+        // A hunt whose quarry is gone some other way: nobody earned it here
+        foreach (ContractRecord c in state.Contracts.Values.Where(c => c.Open && c.Kind == ContractRecord.Hunt && !state.People.ContainsKey(c.Target)).ToList())
+            Miss(state, c);
         foreach (PilotRecord pilot in state.Pilots.Values)
             foreach (StoryChain chain in Story)
+            {
+                Cast(state, book, chain, pilot, account);
                 OfferStep(state, chain, pilot, account);
+            }
         // Finished work is kept a while, for the journals
         foreach (ContractRecord c in state.Contracts.Values.Where(c => !c.Open && state.Clock - c.Ended > 48 * 3600).ToList())
             state.Contracts.Remove(c.Id);
@@ -404,26 +490,92 @@ public static class Contracts
         }
     }
 
-    // The pilot's next step of a story, offered on its station's board, once the one before is done
+    // The pilot's next step of a story, offered on its station's board (with the other offers of a choice), once the one before is done
     private static void OfferStep(UniverseState state, StoryChain chain, PilotRecord pilot, Func<string, IAccount> account)
     {
         int step = pilot.Story.GetValueOrDefault(chain.Id);
-        if (step >= chain.Steps.Length || chain.Steps[step] is not StoryStep s)
+        if (step >= chain.Steps.Length || chain.Steps[step] is not StoryStep first)
             return;
         if (state.Contracts.Values.Any(c => c.Story == chain.Id && c.For == pilot.Id && c.Step == step && c.Open))
             return;
+        foreach (StoryStep s in first.Alternatives.Prepend(first).Where(s => s != null))
+            Offer(state, chain, pilot, step, s, account);
+    }
+
+    private static void Offer(UniverseState state, StoryChain chain, PilotRecord pilot, int step, StoryStep s, Func<string, IAccount> account)
+    {
         string Say(string text) => Facts(state, chain, pilot, text);
-        Post(state, new ContractRecord
+        string target = s.Target == "" ? "" : pilot.Facts.GetValueOrDefault($"{chain.Id}.{s.Target}", "");
+        if (s.Kind == ContractRecord.Hunt && !state.People.ContainsKey(target))
+            return;                                     // nobody to hunt yet: the role is made with the story's work
+        ContractRecord c = Post(state, new ContractRecord
         {
             Kind = s.Kind, Giver = s.Giver, Station = s.Station, For = pilot.Id, Title = Say(s.Title), Briefing = Say(s.Briefing),
             Good = s.Good?.Id ?? "", Tonnes = s.Tonnes, From = s.From, To = s.To, Sector = s.Sector, X = s.Point.X, Y = s.Point.Y, Z = s.Point.Z,
             Radius = s.Radius, Reward = s.Reward, Allowed = s.Hours * 3600, Story = chain.Id, Step = step, Lead = Say(s.Lead), Guide = Say(s.Guide),
-            Wreck = Say(s.Wreck), Answer = Say(s.Answer),
+            Wreck = Say(s.Wreck), Answer = Say(s.Answer), AnswerLog = s.AnswerLog, OpenedBy = s.OpenedBy, OpenedPods = s.OpenedBy == "" ? 0 : s.OpenedPods,
+            Target = target, Gives = Say(s.Gives), Spites = s.Spites, SpiteFeeling = s.SpiteFeeling,
             Item = s.ItemName == "" ? null : new ItemRecord
             {
                 Kind = ItemRecord.Diskette, Name = Say(s.ItemName), Files = new Dictionary<string, string> { [s.ItemFile] = Say(s.ItemText) },
             },
         }, account(s.Giver));
+        if (c != null && c.Kind == ContractRecord.Hunt && account(c.Giver) is IAccount giver)
+            Bounty(c, giver);
+    }
+
+    // A hunt's reward goes on the quarry's head, the giver's like any bounty: whoever destroys them has it (Reactions.Collect)
+    private static void Bounty(ContractRecord c, IAccount giver)
+    {
+        giver.Credits += c.Escrow;
+        c.Escrow = 0;
+        if (giver is OrganisationRecord company)
+            company.Bounties[c.Target] = company.Bounties.GetValueOrDefault(c.Target) + c.Reward;
+    }
+
+    /// <summary>
+    /// The story's people for this pilot (<see cref="StoryChain.Roles"/>): while a step they belong to is open, each is
+    /// out there (made again if they died), flying as the role says; after it, they live on as anyone of their kind.
+    /// </summary>
+    private static void Cast(UniverseState state, StationBook book, StoryChain chain, PilotRecord pilot, Func<string, IAccount> account)
+    {
+        int step = pilot.Story.GetValueOrDefault(chain.Id);
+        foreach (StoryRole role in chain.Roles.Where(r => r?.Line?.Model != null))
+        {
+            string key = $"{chain.Id}.{role.Name}";
+            PersonRecord person = state.People.GetValueOrDefault(pilot.Facts.GetValueOrDefault(key, ""));
+            bool lasts = step >= role.FromStep && step <= role.ToStep;
+            if (!lasts)
+            {
+                if (person != null && person.Haunt == role.Haunt)
+                    person.Haunt = person.HauntAs = "";
+                continue;
+            }
+            if (person == null)
+            {
+                // A hunt step that was offered waits for its quarry: once the quarry is gone the step is over, not recast
+                if (state.Contracts.Values.Any(c => c.Story == chain.Id && c.For == pilot.Id && c.Step == step && c.Kind == ContractRecord.Hunt && c.Target == pilot.Facts.GetValueOrDefault(key, "")))
+                    continue;
+                if (book.Find(role.Home) is not StationBook.Station home)
+                    continue;
+                person = People.Make(state, CargoShips.Population, role.Line, -1, home, book, account);
+                pilot.Facts[key] = person.Id;
+                pilot.Facts[$"{key}.name"] = person.Name;
+                Touched.Add(pilot.Id);
+            }
+            string poses = Facts(state, chain, pilot, role.PosesAs);
+            person.Haunt = role.Haunt;
+            person.HauntAs = poses;
+            person.HauntHours = role.HauntHours;
+            if (poses != "")
+            {
+                // The callsign they fly as is made for them again if it was found out: the story's people never run out of it
+                if (Registries.Usable(state, poses) == null)
+                    state.Forged[poses] = new ForgedRecord { Callsign = poses, Uses = 1000 };
+                if (!person.Callsigns.Contains(poses))
+                    person.Callsigns.Insert(0, poses);
+            }
+        }
     }
 
     /// <summary>
@@ -444,6 +596,8 @@ public static class Contracts
                 pilot.Facts[key] = value = Settle(state, pilot, line[(eq + 1)..].Trim());
             text = text.Replace($"{{{name}}}", value);
         }
+        foreach (StoryRole role in chain.Roles.Where(r => r != null && text.Contains($"{{{r.Name}}}")))
+            text = text.Replace($"{{{role.Name}}}", pilot.Facts.GetValueOrDefault($"{chain.Id}.{role.Name}.name", role.Name));
         return text;
     }
 
@@ -512,13 +666,22 @@ public static class Contracts
                     (c.Loaded > c.Delivered ? $"; hand over the {c.Loaded - c.Delivered} t aboard at {NameOf(state, book, c.To)}." : "."),
                 ContractRecord.Recover => $"Hand over {c.Loaded - c.Delivered} t of {good} at {NameOf(state, book, c.To)}.",
                 ContractRecord.Report => $"Report what you found at the contracts terminal of {NameOf(state, book, c.Station)}.",
+                ContractRecord.Hunt => Hunting(state, book, c),
+                ContractRecord.Give => $"Hand over {c.Gives} at the contracts terminal of {NameOf(state, book, c.Station)}.",
                 _ => "",
             },
             ContractRecord.Done => "Done.",
             ContractRecord.Failed => "Failed.",
+            ContractRecord.Missed => "Someone else got there first.",
             _ => "Withdrawn.",
         };
     }
+
+    // Where the quarry was last seen, as far as anyone told
+    private static string Hunting(UniverseState state, StationBook book, ContractRecord c) =>
+        state.Sightings.GetValueOrDefault(c.Target) is Sighting seen
+            ? $"Destroy the quarry. Last seen in {SectorName(book, seen.Sector)}, {Math.Max(0, (state.Clock - seen.Clock) / 3600):0.#} h ago."
+            : "Destroy the quarry. Nobody has seen them lately.";
 
     public static string NameOf(UniverseState state, StationBook book, string station) =>
         state.Stations.GetValueOrDefault(station ?? "")?.Title is { Length: > 0 } title ? title : book?.Find(station)?.Title ?? station;

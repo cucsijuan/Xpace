@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/World/StoryChain.cs" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/World/StoryStep.cs" id="2_step"]
 [ext_resource type="Resource" path="res://assets/goods/chips.tres" id="3_chips"]
+[ext_resource type="Script" path="res://scripts/World/StoryRole.cs" id="4_role"]
+[ext_resource type="Script" path="res://scripts/World/PeopleLine.cs" id="5_line"]
+[ext_resource type="Resource" path="res://assets/ship/models/free_fighter.tres" id="6_fighter"]
+[ext_resource type="Resource" path="res://assets/personalities/aggressive.tres" id="7_aggressive"]
 
 [sub_resource type="Resource" id="first_haul"]
 script = ExtResource("2_step")
@@ -40,6 +44,8 @@ On the COMMS screen the wreck's distress beacon is listed as a ship, {wreck}: ch
 
 At the wreck, pods drift round it. Fly through one slowly (under 60 m/s, within 40 m) and it comes aboard, as far as your hold has room. One of them holds the freighter's flight recorder, a diskette: it goes with you.
 
+Some pods were opened before you came. Lock one with the radar (T) and read it with the cargo scanner (on the desktop of the COMMS screen): the seal tells who did it. What is left in them is stolen goods: leave them, or keep them and sell them only where nobody asks.
+
 Bring the chips to Alpha and Hand them over at its contracts terminal."
 Giver = "miltec"
 Station = "ALPHA"
@@ -51,6 +57,8 @@ Sector = "sector_01"
 Point = Vector3(52000, 2400, 38000)
 Radius = 2000.0
 Wreck = "{wreck}"
+OpenedBy = "red_maw"
+OpenedPods = 3
 ItemName = "Black box {wreck}"
 ItemFile = "FLIGHT.LOG"
 ItemText = "FLIGHT RECORDER  {wreck}  QUARTZ WORKS        FREIGHTER, 32 T
@@ -94,6 +102,8 @@ Kind = "report"
 Sector = "sector_01"
 Point = Vector3(52000, 2400, 38000)
 Wreck = "{wreck}"
+OpenedBy = "red_maw"
+OpenedPods = 3
 ItemName = "Black box {wreck}"
 ItemFile = "FLIGHT.LOG"
 ItemText = "FLIGHT RECORDER  {wreck}  QUARTZ WORKS        FREIGHTER, 32 T
@@ -116,9 +126,97 @@ CARGO  CHIPS 8 T  CONSIGNED MILTEC  QUARTZ TO MT-ALPHA
 Answer = "{borrowed}"
 Reward = 1000
 
+[sub_resource type="Resource" id="never_left"]
+script = ExtResource("2_step")
+Id = "never_left"
+Title = "That freighter never left"
+Briefing = "Drydock Yards, traffic office. Miltec says our freighter {borrowed} stopped Quartz's ship by the buoy. {borrowed} hasn't been near that buoy. Someone is flying with a copy of its signature, and wherever they dock, the station logs them under our name. Prove it: Miltec - Alpha's logbook will show where '{borrowed}' docked there. Bring us the hangar and pad."
+Lead = "Drydock Yards wants a word about {borrowed}. Their station, Drydock, is in the next sector, through the jump gate: ask at its contracts terminal."
+Guide = "Find where '{borrowed}' docked at Alpha.
+
+Every station logs the ships that dock, under the callsign their radio sends. Alpha's logbook is on its registry terminal, the desk with the green screen on the hangar floor, beside the market. Walk to it and press E: the logbook is the first thing it shows, newest first, with the hangar and pad of each docking.
+
+If '{borrowed}' isn't in it yet, it will be: whoever flies with that signature keeps coming back to Alpha. Look again later, or wait for them outside.
+
+Then fly back to Drydock and give the hangar and pad at its contracts terminal, as two numbers (for hangar 2, pad 1: 2 1)."
+Giver = "drydock_yards"
+Station = "DRYDOCK"
+Kind = "report"
+Answer = "{borrowed}"
+AnswerLog = "ALPHA"
+Reward = 2000
+
+[sub_resource type="Resource" id="bounty"]
+script = ExtResource("2_step")
+Id = "bounty"
+Title = "A price on {pirate}"
+Briefing = "Miltec security. Drydock's proof and ours agree: the ship that sends '{borrowed}' is flown by {pirate}, one of Red Maw's. We have put a price on that head, for whoever brings that ship down: you, or any hunter who hears of it first."
+Lead = "Miltec has put a price on the pirate who borrowed {borrowed}'s signature: ask at Alpha's contracts terminal."
+Guide = "Destroy the ship of {pirate}, who flies as '{borrowed}'.
+
+The price is on their head, not on a contract: whoever destroys that ship is paid, you or a bounty hunter, and if someone else gets there first, the story goes on without the money.
+
+{pirate} keeps coming to Alpha as '{borrowed}', every few hours. Watch the COMMS contacts for that callsign, or wait near the station. Inside Alpha's zone, firing on a known pirate is no crime; a fighter like yours is a fair match, so mind your shields and your countermeasures."
+Giver = "miltec"
+Station = "ALPHA"
+Kind = "hunt"
+Target = "pirate"
+Reward = 8000
+
+[sub_resource type="Resource" id="choice_vask"]
+script = ExtResource("2_step")
+Id = "choice_vask"
+Title = "A better offer"
+Briefing = "Vask Morrow, Red Maw. You have something of mine, pilot: the black box of {wreck}. Bring it to me at Redhold instead of Miltec, and I pay twice what they would. Red Maw does not forget a friend. Miltec will not forget either: think about which you'd rather have."
+Lead = ""
+Guide = "Hand the black box of {wreck} to Vask Morrow at Redhold's contracts terminal, in Redhold Reach, through the gates beyond Drydock's sector. Red Maw will remember it well, and Miltec badly. Taking it there ends Miltec's offer."
+Giver = "red_maw"
+Station = "REDHOLD"
+Kind = "give"
+Gives = "Black box {wreck}"
+Reward = 6000
+Spites = "miltec"
+SpiteFeeling = -2.0
+
+[sub_resource type="Resource" id="choice"]
+script = ExtResource("2_step")
+Id = "choice"
+Title = "The evidence"
+Briefing = "Miltec security. The flight recorder of {wreck} is the only proof of what Red Maw did by the buoy. Hand it to us and we take it to every station's security: no one docks on a borrowed signature so easily again."
+Lead = "Two offers wait for the black box of {wreck}: Miltec's at Alpha, and one from Redhold. Only one can have it."
+Guide = "Hand the black box of {wreck} to Miltec at Alpha's contracts terminal: it has to be with you, not in a locker.
+
+Or not: Vask Morrow of Red Maw offers more for it at Redhold. Whichever you take it to, the other offer goes."
+Giver = "miltec"
+Station = "ALPHA"
+Kind = "give"
+Gives = "Black box {wreck}"
+Reward = 3000
+Alternatives = Array[ExtResource("2_step")]([SubResource("choice_vask")])
+
+[sub_resource type="Resource" id="pirate_line"]
+script = ExtResource("5_line")
+Livelihood = 2
+Count = 0
+Model = ExtResource("6_fighter")
+Personalities = Array[Object]([ExtResource("7_aggressive")])
+Savings = 4000
+
+[sub_resource type="Resource" id="pirate"]
+script = ExtResource("4_role")
+Name = "pirate"
+Line = SubResource("pirate_line")
+Home = "REDHOLD"
+PosesAs = "{borrowed}"
+Haunt = "ALPHA"
+HauntHours = 4.0
+FromStep = 1
+ToStep = 4
+
 [resource]
 script = ExtResource("1_chain")
 Id = "borrowed_signature"
 Title = "Borrowed Signature"
-Steps = Array[ExtResource("2_step")]([SubResource("first_haul"), SubResource("lost_freighter"), SubResource("black_box")])
+Steps = Array[ExtResource("2_step")]([SubResource("first_haul"), SubResource("lost_freighter"), SubResource("black_box"), SubResource("never_left"), SubResource("bounty"), SubResource("choice")])
 Facts = PackedStringArray("wreck=new:wreck", "borrowed=callsign:drydock_yards")
+Roles = Array[ExtResource("4_role")]([SubResource("pirate")])

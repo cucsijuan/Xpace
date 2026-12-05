@@ -90,7 +90,11 @@ In a session each machine works out its own ships against what it sees of the ot
 
 ## Cargo scanner (`ScannerSpec`)
 
-`assets/ship/scanners`: `Seconds` it must stay on a ship the radar has locked (CS-1 15, CS-2 8), `Range`, `Megawatts`. `ScannerDevice` is on bus slot 20; a pilot works it through SCANNER.COM on the desktop, a ship's AI calls `Start()` with no program in the way. A lost lock starts it over, and a jammer can make that happen until the ship reading it comes close enough to burn through. Pirates read a ship before firing on it (`CargoView.LookOver`, `Personality.PrizeTonnes`, `LookAgainHours`).
+`assets/ship/scanners`: `Seconds` it must stay on a ship the radar has locked (CS-1 15, CS-2 8), `Range`, `Megawatts`. `ScannerDevice` is on bus slot 20; a pilot works it through SCANNER.COM on the desktop, a ship's AI calls `Start()` with no program in the way. A lost lock starts it over, and a jammer can make that happen until the ship reading it comes close enough to burn through. Pirates read a ship before firing on it (`CargoView.LookOver`, `Personality.PrizeTonnes`, `LookAgainHours`). A cargo pod can be read as well: locked like a ship, it gives the seal it was closed with (its owner's, or whoever opened it and closed it again: then its cargo is stolen), the good and the tonnes.
+
+## Wrecks
+
+A destroyed ship stays where it was, a cold radar echo as big as its hull (`WreckEcho`, made by `ShipSignature` for a ShipBody and by `RemoteShip` for a player's puppet: no heat, no wake, `Alive` stays false for everything else that asks, such as missiles, spawner counts and the network's destroyed bit). Puppets of destroyed ShipBody ships stay shown on every machine, so each sees the wreck and its echo. AI pilots and drones tell a dead hull, a pod or chaff by sight: a locked contact within `SightRange` that is no working ship is let go and left alone (`FighterAi.Dead`, `Drone.Junk`).
 
 ## Hull (`ShipSpec`)
 

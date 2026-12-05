@@ -42,7 +42,7 @@ public partial class ContractsTest : Node
         StationBook book = StationBook.Read(map);
         var state = new UniverseState { Clock = 100 };
         var owners = new Dictionary<string, OrganisationRecord>();
-        IAccount Account(string id) => CargoShipsTest.Account(state, owners, id);
+        IAccount Account(string id) => id?.StartsWith(PersonRecord.OwnerPrefix) == true ? state.People.GetValueOrDefault(id) : CargoShipsTest.Account(state, owners, id);
         Contracts.Rules = map.Contracts ?? new ContractRules();
         Contracts.Story = map.Story;
         Contracts.Touched.Clear();
@@ -128,6 +128,75 @@ public partial class ContractsTest : Node
         credits = pilot.Credits;
         Check("the right one, however typed: done and paid", Contracts.Tell(state, box.Id, pilot.Id, $" {borrowed.ToLowerInvariant().Replace("-", " ")} ", "ALPHA", pilot, Account) == null &&
               box.State == ContractRecord.Done && pilot.Credits == credits + box.Reward && pilot.Story["borrowed_signature"] == 3);
+
+        // The pirate who borrowed the signature: a free person out there since the second step
+        string pirateId = pilot.Facts.GetValueOrDefault("borrowed_signature.pirate");
+        PersonRecord pirate = state.People.GetValueOrDefault(pirateId ?? "");
+        Check($"the story's pirate is out there ({pirate?.Name}), flying as {borrowed}, coming back to Alpha",
+            pirate != null && pirate.Livelihood == nameof(Livelihood.Pirate) && pirate.HauntAs == borrowed && pirate.Haunt == "ALPHA" && Registries.Usable(state, borrowed) != null);
+        CargoShipRecord pirateShip = state.CargoShips.GetValueOrDefault(People.OwnShip(pirate));
+        var fighter = GD.Load<ShipModel>(pirateShip?.Model ?? "res://assets/ship/models/free_fighter.tres");
+        Check($"with a ship of their own at Redhold ({pirateShip?.At})", pirateShip?.At == "REDHOLD");
+        if (pirateShip != null && pirateShip.At == "REDHOLD")
+        {
+            pirate.Credits = 100_000;
+            bool goes = People.Plan(pirateShip, fighter, pirate, CargoShips.Population, state, book, Account);
+            Check($"never logged at Alpha, they go there ({pirateShip.Going})", goes && pirateShip.Going == "ALPHA");
+            Check("and dock there under the borrowed callsign", CargoShips.Disguise(pirateShip, book.Find("ALPHA"), state, Account) == borrowed);
+        }
+
+        // Step 4: that freighter never left
+        Contracts.Work(state, book, Account, id => state.Pilots.GetValueOrDefault(id)?.Ship);
+        ContractRecord never = state.Contracts.Values.FirstOrDefault(c => c.Story != "" && c.Step == 3);
+        Check($"the fourth step: Drydock asks for Alpha's log ({never?.Title})", never is { Kind: ContractRecord.Report, Station: "DRYDOCK", AnswerLog: "ALPHA" } && never.Briefing.Contains(borrowed));
+        Check("the pirate is the same person", pilot.Facts.GetValueOrDefault("borrowed_signature.pirate") == pirateId);
+        Contracts.Take(state, never.Id, pilot.Id, "DRYDOCK", Account);
+        Check("nothing in Alpha's logbook yet: no", Contracts.Tell(state, never.Id, pilot.Id, "2 1", "DRYDOCK", pilot, Account) != null);
+        Registries.Log(state.Station("ALPHA"), "FR-9999", state.Clock, 1, 1);
+        Registries.Log(state.Station("ALPHA"), borrowed, state.Clock, 2, 1);
+        Check("a docking of someone else: no", Contracts.Tell(state, never.Id, pilot.Id, "1 1", "DRYDOCK", pilot, Account) != null && never.State == ContractRecord.Taken);
+        credits = pilot.Credits;
+        Check("the hangar and pad the logbook shows for it: done and paid", Contracts.Tell(state, never.Id, pilot.Id, "Hangar 2, pad 1", "DRYDOCK", pilot, Account) == null &&
+              never.State == ContractRecord.Done && pilot.Credits == credits + never.Reward && pilot.Story["borrowed_signature"] == 4);
+
+        // Step 5: the price on the pirate's head
+        IRemembers maw = (IRemembers)Account("red_maw");
+        Contracts.Work(state, book, Account, id => state.Pilots.GetValueOrDefault(id)?.Ship);
+        ContractRecord hunt = state.Contracts.Values.FirstOrDefault(c => c.Story != "" && c.Step == 4);
+        var company = (OrganisationRecord)miltec;
+        Check($"the fifth step: a hunt for the pirate ({hunt?.Title})", hunt is { Kind: ContractRecord.Hunt } && hunt.Target == pirateId && hunt.Title.Contains(pirate.Name));
+        Check($"its reward is a bounty on the pirate's head ({company.Bounties.GetValueOrDefault(pirateId)} cr), nothing set aside", hunt.Escrow == 0 && company.Bounties.GetValueOrDefault(pirateId) == hunt.Reward);
+        Contracts.Killed(state, pirateId, pilot.Id, Account);
+        credits = pilot.Credits;
+        Reactions.Collect(state, pirateId, pilot);
+        Check($"the pilot brings the pirate down: done, the bounty theirs ({pilot.Credits - credits} cr)", hunt.State == ContractRecord.Done && pilot.Credits == credits + hunt.Reward && pilot.Story["borrowed_signature"] == 5);
+        state.People.Remove(pirateId);
+        Contracts.Work(state, book, Account, id => state.Pilots.GetValueOrDefault(id)?.Ship);
+        Check("the role is over: no new pirate", pilot.Facts["borrowed_signature.pirate"] == pirateId && !state.People.Values.Any(p => p.HauntAs == borrowed));
+
+        // Step 6: the choice
+        ContractRecord[] choice = state.Contracts.Values.Where(c => c.Story != "" && c.Step == 5).OrderBy(c => c.Id).ToArray();
+        Check($"the sixth step: two offers for the black box ({string.Join(", ", choice.Select(c => c.Station))})", choice.Length == 2 &&
+              choice.Any(c => c is { Station: "ALPHA", Kind: ContractRecord.Give }) && choice.Any(c => c is { Station: "REDHOLD", Giver: "red_maw" }) && choice.All(c => c.Gives == $"Black box {wreck}"));
+        ContractRecord sell = choice.First(c => c.Station == "REDHOLD"), hand = choice.First(c => c.Station == "ALPHA");
+        Contracts.Take(state, sell.Id, pilot.Id, "REDHOLD", Account);
+        Check("without the black box: no", Contracts.Present(state, sell.Id, pilot, "REDHOLD", Account) != null);
+        pilot.Items.Add(new ItemRecord { Name = $"Black box {wreck}" });
+        long miltecBefore = miltec.Credits;
+        credits = pilot.Credits;
+        double before6 = Memories.Feeling((IRemembers)miltec, pilot.Id, state.Clock);
+        Check("sold to Vask Morrow: done and paid", Contracts.Present(state, sell.Id, pilot, "REDHOLD", Account) == null && sell.State == ContractRecord.Done &&
+              pilot.Credits == credits + sell.Reward && !pilot.Items.Any(i => i.Name == $"Black box {wreck}") && pilot.Story["borrowed_signature"] == 6);
+        Check("Miltec's offer is withdrawn, its money back", hand.State == ContractRecord.Withdrawn && miltec.Credits == miltecBefore + hand.Reward);
+        Check($"Red Maw remembers it well, Miltec badly ({before6:0.0} -> {Memories.Feeling((IRemembers)miltec, pilot.Id, state.Clock):0.0})",
+            Memories.Feeling(maw, pilot.Id, state.Clock) > 0 && Memories.Feeling((IRemembers)miltec, pilot.Id, state.Clock) < before6);
+        Contracts.Work(state, book, Account, id => state.Pilots.GetValueOrDefault(id)?.Ship);
+        Check("and the story is over", !state.Contracts.Values.Any(c => c.Story != "" && c.Open));
+
+        // A hunt whose quarry dies some other way: missed, nothing paid
+        ContractRecord other = Contracts.Post(state, new ContractRecord { Kind = ContractRecord.Hunt, Giver = "miltec", Station = "ALPHA", Target = "person-gone", Reward = 500 }, miltec);
+        Contracts.Work(state, book, Account);
+        Check("a hunt whose quarry is gone is missed", other.State == ContractRecord.Missed);
     }
 
     private void Board()

@@ -520,6 +520,9 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     private float? _shownThrust;
     private bool _shownDestroyed;
 
+    /// <summary>A puppet whose owner says it blew up: a wreck here too.</summary>
+    public bool ShownDestroyed => _shownDestroyed;
+
     // In a session: the main motor's push is its heat and plume to the others
     float INetShip.Thrust => EngineThrust;
     float INetShip.Wake => WakeLevel;

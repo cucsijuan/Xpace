@@ -32,6 +32,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
         set => _hullEcho = value;
     }
     private float _hullEcho = 4f;
+    private WreckEcho _wreck;
     /// <summary>What its wake adds to its echo at its fullest (m²).</summary>
     [Export] public float WakeEcho = 300f;
     /// <summary>What it stirs in cruise, 0 to 1.</summary>
@@ -239,6 +240,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
                 Explosion.Fade(this, 0);
             _down = false;
         }
+        WreckEcho.Keep(this, ref _wreck, _down, _hullEcho);    // its wreck, an echo while it lasts
         WakeLevel = p.Destroyed ? 0 : p.Wake;
         _radar.Follow(p.Radar, p.Radar == RadarMode.Track ? SessionNode.Instance?.NodeOf(p.RadarTarget) : null, p.RadarGuiding);
         if (p.Jam != JamMode.Off)

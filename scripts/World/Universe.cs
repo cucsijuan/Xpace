@@ -578,9 +578,25 @@ public partial class Universe : Node
     public PilotRecord RecordOf(Node3D ship) =>
         IsGuest ? PilotIdOf(ship) == LocalPilotId ? Me : null : PilotOf(ship);
 
-    /// <summary>What a cargo scanner reads of a ship: a pilot's hold, a ship on the records', or what the ship carries itself.</summary>
+    /// <summary>
+    /// What a cargo scanner reads of a ship: a pilot's hold, a ship on the records', or what the ship carries itself; of
+    /// a cargo pod: what is in it and whose seal is on it.
+    /// </summary>
     public Xpace.Ship.ScanReading Scan(Node3D ship)
     {
+        if (ship is Xpace.Space.CargoPod pod)
+        {
+            var seen = new Xpace.Ship.ScanReading { Seal = SealOf(pod.SealedBy) };
+            if (pod.Good != "" && pod.Tonnes > 0)
+            {
+                seen.Cargo[pod.Good] = pod.Tonnes;
+                if (pod.Stolen)
+                    seen.Stolen[pod.Good] = pod.Tonnes;
+            }
+            seen.Tonnes = seen.Cargo.Values.Sum();
+            seen.StolenTonnes = seen.Stolen.Values.Sum();
+            return seen;
+        }
         var reading = new Xpace.Ship.ScanReading { Callsign = Radio.All(ship).FirstOrDefault(r => Combat.ShipOf(r as Node) == ship)?.Callsign ?? "" };
         var body = ship as Xpace.Ship.ShipBody;
         if (PilotOf(ship) is PilotRecord pilot)
@@ -613,6 +629,14 @@ public partial class Universe : Node
         reading.Tonnes = reading.Cargo.Values.Sum();
         reading.StolenTonnes = reading.Stolen.Values.Sum();
         return reading;
+    }
+
+    /// <summary>A seal as the scanner reads it: its owner's name, in 8 characters (none: "NO SEAL").</summary>
+    public string SealOf(string owner)
+    {
+        string name = string.IsNullOrEmpty(owner) ? "" : Account(owner)?.Name ?? AccountOfActor(owner)?.Name ?? "";
+        name = name.ToUpperInvariant().Replace("-", " ");
+        return name == "" ? "NO SEAL" : name.Length > 8 ? name[..8].TrimEnd() : name;
     }
 
     /// <summary>A ship this machine's pilot flies is in play (its played time runs while one is).</summary>

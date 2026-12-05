@@ -22,12 +22,14 @@ public sealed class ScanReading
     public Dictionary<string, int> Stolen { get; set; } = new();
     /// <summary>Stolen tonnes aboard, of all goods.</summary>
     public int StolenTonnes { get; set; }
+    /// <summary>A cargo pod's: whose seal is on it (empty: a ship, no seal).</summary>
+    public string Seal { get; set; } = "";
     /// <summary>The question it answers (on a guest, the answer comes later).</summary>
     public int Asked { get; set; }
 }
 
 /// <summary>
-/// The cargo scanner, bus slot 20 (240h). It reads the hold of the ship the radar has locked, and the lock must stay on
+/// The cargo scanner, bus slot 20 (240h). It reads the hold of the ship (or the cargo pod) the radar has locked, and the lock must stay on
 /// that ship for the model's whole time (<see cref="ScannerSpec.Seconds"/>), within its range: a lock lost, or pulled
 /// off by a deceiving jammer, starts it over. A pilot works it through a program, a ship's AI straight with
 /// <see cref="Start"/>. Scanning is no crime. In a session the hold is read by the owner of the universe.
@@ -37,13 +39,14 @@ public sealed class ScanReading
 /// +4 write: 1 start, 0 stop  +6 seconds left (word)  +8 segment of the window (D000h)  +10 its offset
 /// (<see cref="ShipMemory.Scan"/>)
 /// The window: +0 the ship's callsign (8 characters)  +8 capacity (t, word)  +10 carried (t, word)  +12 kinds of good
-/// +14 stolen (t, word)  +16 up to <see cref="MaxKinds"/> entries as the hold's list, stolen tonnes too (<see cref="CargoHold"/>).
+/// +14 stolen (t, word)  +16 up to <see cref="MaxKinds"/> entries as the hold's list, stolen tonnes too (<see cref="CargoHold"/>)
+/// +144 a cargo pod's seal: whose it is, or whoever opened it and sealed it again (8 characters; blank: a ship).
 /// </summary>
 public partial class ScannerDevice : Node, IShipDevice, IRearmable
 {
     public const int Slot = 20;
-    public const byte Type = 22, Version = 2;
-    public const int MaxKinds = 8, ListAt = 16;
+    public const byte Type = 22, Version = 3;
+    public const int MaxKinds = 8, ListAt = 16, SealAt = ListAt + MaxKinds * 16;
     public const byte Reading = 1, HasReading = 2, HasTarget = 4, Broken = 8, OutOfRange = 16;
 
     [Export] public ScannerSpec Spec { get; set; }
@@ -78,9 +81,9 @@ public partial class ScannerDevice : Node, IShipDevice, IRearmable
         _held = 0;
     }
 
-    /// <summary>The ship the radar's lock is truly on: nothing on a deceiver's copy, on chaff or a rock.</summary>
+    /// <summary>The ship (or cargo pod) the radar's lock is truly on: nothing on a deceiver's copy, on chaff, a wreck or a rock.</summary>
     private Node3D Locked() =>
-        _radar?.Locked is null or FalseEcho || _radar.Tracked is not Node tracked ? null : Combat.ShipOf(tracked);
+        _radar?.Locked is null or FalseEcho || _radar.Tracked is not Node tracked ? null : tracked as CargoPod ?? Combat.ShipOf(tracked);
 
     public void BeforeStep(ShipBody ship, double delta)
     {
@@ -197,5 +200,8 @@ public partial class ScannerDevice : Node, IShipDevice, IRearmable
         window[13] = 0;
         window[14] = (byte)Result.StolenTonnes;
         window[15] = (byte)(Result.StolenTonnes >> 8);
+        string seal = (Result.Seal ?? "").ToUpperInvariant().PadRight(8);
+        for (int i = 0; i < 8; i++)
+            window[SealAt + i] = seal[i] is >= ' ' and <= '~' ? (byte)seal[i] : (byte)'?';
     }
 }

@@ -4,7 +4,8 @@ namespace Xpace.Space;
 
 /// <summary>
 /// What a dead hull is to a radar: an echo as big as the hull's (m²), and nothing else: no motor, no heat, no wake.
-/// It lies still where it was left (<see cref="StorySites"/>).
+/// A story's wreck carries one (<see cref="StorySites"/>); a ship that blows up leaves one behind while its wreck lasts
+/// (<see cref="Keep"/>), on every machine.
 /// </summary>
 public partial class WreckEcho : Node3D, IRadarTarget
 {
@@ -20,5 +21,21 @@ public partial class WreckEcho : Node3D, IRadarTarget
     {
         RadarId = RadarIds.Next();
         AddToGroup("radar_targets");
+    }
+
+    /// <summary>A dead hull under <paramref name="hull"/> while <paramref name="dead"/>, as big as it was; none while it lives.</summary>
+    public static void Keep(Node3D hull, ref WreckEcho echo, bool dead, float crossSection)
+    {
+        if (dead && (echo == null || !IsInstanceValid(echo)))
+        {
+            echo = new WreckEcho { Name = "WreckEcho", RadarCrossSection = crossSection };
+            hull.AddChild(echo);
+        }
+        else if (!dead && echo != null)
+        {
+            if (IsInstanceValid(echo))
+                echo.QueueFree();
+            echo = null;
+        }
     }
 }

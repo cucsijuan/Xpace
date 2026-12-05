@@ -258,6 +258,13 @@ public sealed class PersonRecord : IAccount, IRemembers
     public List<string> Callsigns { get; set; } = new();
     /// <summary>Stations whose hangar watch saw them slipping in, and when: they keep away a while.</summary>
     public Dictionary<string, double> Spotted { get; set; } = new();
+    /// <summary>
+    /// A station they keep coming back to (empty: none), under which callsign (empty: whatever they would send), and
+    /// how often at least, hours: a story's role (<see cref="StoryRole"/>) while it lasts.
+    /// </summary>
+    public string Haunt { get; set; } = "";
+    public string HauntAs { get; set; } = "";
+    public double HauntHours { get; set; }
 }
 
 /// <summary>A company, corporation, guild or faction as it stands now, known by an id (for one set up by hand, its <see cref="Organisation"/>'s).</summary>

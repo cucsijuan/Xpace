@@ -16,7 +16,7 @@ namespace Xpace.Space;
 /// is consigned to its taker instead (<see cref="Contracts.Scooped"/>). A pod may hold a thing instead of cargo
 /// (<see cref="Item"/>: a flight recorder's diskette), taken by the first pilot with room on them for it.
 /// </summary>
-public partial class CargoPod : Node3D
+public partial class CargoPod : Node3D, IRadarTarget
 {
     public const string Group = "cargo_pods";
     private const string Scene = "res://scenes/space/cargo_pod.tscn";
@@ -25,6 +25,10 @@ public partial class CargoPod : Node3D
     [Export] public int Tonnes;
     /// <summary>Whose it was, as an actor (<see cref="Universe.ActorOf"/>); empty: nobody's known.</summary>
     [Export] public string Owner = "";
+    /// <summary>Whose seal is on it, as an owner's id (empty: its owner's): a pod opened and sealed again by whoever opened it.</summary>
+    [Export] public string Seal = "";
+    /// <summary>Its echo, m²: a cold crate, small.</summary>
+    [Export] public float RadarCrossSection { get; set; } = 1.5f;
     /// <summary>It was stolen goods already in the hold it came out of.</summary>
     [Export] public bool Stolen;
     /// <summary>How long it lasts before it is lost among everything else out there, seconds (0: until it is taken).</summary>
@@ -45,8 +49,18 @@ public partial class CargoPod : Node3D
 
     private double _age, _wait;
 
+    public ushort RadarId { get; private set; }
+    Vector3 IRadarTarget.Velocity => Velocity;
+    public bool Alive => true;
+    public void Paint() { }
+
+    /// <summary>Whose seal a scanner reads on it.</summary>
+    public string SealedBy => Seal != "" ? Seal : Owner;
+
     public override void _Ready()
     {
+        RadarId = RadarIds.Next();
+        AddToGroup("radar_targets");
         AddToGroup(Group);
         if (FindChild("Model", false, false) is Node3D model)
             model.Rotation = new Vector3(GetInstanceId() % 7, GetInstanceId() % 5, GetInstanceId() % 3);

@@ -614,7 +614,10 @@ public partial class CargoView : Node
             _killers[ship] = by;
         if (Universe.Current is not Universe { IsGuest: false } universe || victim == null || by == null || victim == by)
             return;
-        if (universe.ActorOf(victim) is string killed && universe.AccountOfActor(universe.ActorOf(by)) is IAccount killer && Reactions.Collect(universe.State, killed, killer) > 0)
+        if (universe.ActorOf(victim) is not string killed)
+            return;
+        Contracts.Killed(universe.State, killed, universe.ActorOf(by), universe.Account);
+        if (universe.AccountOfActor(universe.ActorOf(by)) is IAccount killer && Reactions.Collect(universe.State, killed, killer) > 0)
             universe.Touch(killer as PilotRecord);
     }
 

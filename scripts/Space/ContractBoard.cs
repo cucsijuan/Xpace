@@ -97,6 +97,7 @@ public static class ContractBoard
         {
             ContractRequest.Take => Contracts.Take(state, request.Id, pilot.Id, at, universe.Account),
             ContractRequest.Collect => docked ? Contracts.Collect(state, universe.Book, request.Id, pilot.Id, pilot.Ship, universe.Room(pilot), dockedAt, universe.Account) : "Dock here to load cargo.",
+            ContractRequest.Hand when state.Contracts.GetValueOrDefault(request.Id ?? "")?.Kind == ContractRecord.Give => Contracts.Present(state, request.Id, pilot, at, universe.Account),
             ContractRequest.Hand => docked ? Contracts.HandOver(state, universe.Book, request.Id, pilot.Id, pilot.Ship, pilot, dockedAt, universe.Account) : "Dock here to unload cargo.",
             ContractRequest.Abandon => Contracts.Abandon(state, request.Id, pilot.Id, pilot.Ship, universe.Account),
             ContractRequest.Report => Contracts.Tell(state, request.Id, pilot.Id, request.Key, at, pilot, universe.Account),
@@ -120,7 +121,8 @@ public static class ContractBoard
                 Id = c.Id, Title = c.Title, Objective = Contracts.Objective(state, universe.Book, c), Reward = c.Reward, Story = c.Story != "",
                 Left = c.Due > 0 ? c.Due - state.Clock : -1,
                 CanCollect = docked && c.Kind == ContractRecord.Haul && c.From == request.Station && c.Loaded < c.Tonnes,
-                CanHand = docked && c.Kind is not (ContractRecord.Visit or ContractRecord.Report) && c.To == request.Station && (c.Carried ? pilot.Ship.ConsignedOf(c.Good) > 0 : pilot.Ship.Clean(c.Good) > 0),
+                CanHand = c.Kind == ContractRecord.Give ? present && c.Station == request.Station && pilot.Items.Any(i => i.Name == c.Gives)
+                    : docked && c.Kind is not (ContractRecord.Visit or ContractRecord.Report or ContractRecord.Hunt) && c.To == request.Station && (c.Carried ? pilot.Ship.ConsignedOf(c.Good) > 0 : pilot.Ship.Clean(c.Good) > 0),
                 CanReport = present && c.Kind == ContractRecord.Report && c.Station == request.Station,
             });
         return view;
@@ -130,7 +132,7 @@ public static class ContractBoard
     {
         ContractRequest.Take => "Contract taken.",
         ContractRequest.Collect => "Cargo loaded.",
-        ContractRequest.Hand => "Cargo handed over.",
+        ContractRequest.Hand => "Handed over.",
         ContractRequest.Abandon => "Contract given up.",
         ContractRequest.Report => "Report accepted.",
         _ => "",

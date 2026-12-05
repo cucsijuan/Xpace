@@ -40,25 +40,35 @@ public static class People
 
     private static void Arrive(UniverseState state, PopulationSpec spec, PeopleLine line, int index, StationBook book, Func<string, IAccount> account)
     {
-        int serial = ++state.PeopleEver;
         var stations = book.Stations.Where(s => s.Pads.Any(p => book.Fits(p, line.Model)) && (string.IsNullOrEmpty(line.Home) || s.Id == line.Home)).ToList();
         if (stations.Count == 0)
             return;
-        StationBook.Station home = stations[serial % stations.Count];
+        Make(state, spec, line, index, stations[(state.PeopleEver + 1) % stations.Count], book, account);
+    }
+
+    /// <summary>
+    /// Someone new, living as <paramref name="line"/> says, starting at <paramref name="home"/>: with a ship of their own
+    /// at the start, later as a newcomer who orders one from a yard. <paramref name="index"/> is their line in the
+    /// population (-1: none, someone a story brought in: never replaced when they die).
+    /// </summary>
+    public static PersonRecord Make(UniverseState state, PopulationSpec spec, PeopleLine line, int index, StationBook.Station home, StationBook book, Func<string, IAccount> account)
+    {
+        int serial = ++state.PeopleEver;
         var person = new PersonRecord
         {
             Id = PersonRecord.OwnerPrefix + serial, Line = index, Livelihood = line.Livelihood.ToString(),
-            First = Pick(spec.FirstNames, serial, 7), Last = Pick(spec.Surnames, serial, 13),
+            First = Pick(spec?.FirstNames ?? Array.Empty<string>(), serial, 7), Last = Pick(spec?.Surnames ?? Array.Empty<string>(), serial, 13),
             Character = line.Personalities.Length > 0 ? line.Personalities[serial % line.Personalities.Length].ResourcePath : "",
-            MemoryRoom = line.MemoryRoom, Credits = state.PeopleMustered ? line.NewcomerSavings : line.Savings,
+            MemoryRoom = line.MemoryRoom, Credits = state.PeopleMustered && index >= 0 ? line.NewcomerSavings : line.Savings,
         };
         state.People[person.Id] = person;
         if (line.WantedBy != null && line.Reward > 0 && account(line.WantedBy.Id) is OrganisationRecord payer)
             payer.Bounties[person.Id] = line.Reward;
-        if (state.PeopleMustered)
+        if (state.PeopleMustered && index >= 0)
             CargoShips.OrderFor(person.Id, line.Model, home, state, book);
         else
             CargoShips.Enlist(person.Id, OwnShip(person), line.Model, home, state, book);
+        return person;
     }
 
     private static string Pick(string[] names, int serial, int stride) =>
@@ -79,7 +89,7 @@ public static class People
     {
         if (state.People.ContainsKey(actor))
             Solvency.Orphan(state, actor);
-        if (state.People.Remove(actor, out PersonRecord person) && CargoShips.Population is PopulationSpec spec && person.Line < spec.Lines.Length)
+        if (state.People.Remove(actor, out PersonRecord person) && CargoShips.Population is PopulationSpec spec && person.Line >= 0 && person.Line < spec.Lines.Length)
             state.NextArrival[person.Line] = Math.Max(state.NextArrival.GetValueOrDefault(person.Line), state.Clock + spec.Lines[person.Line].ReplaceHours * 3600);
         state.Sightings.Remove(actor);
     }
@@ -102,6 +112,8 @@ public static class People
         Heist(ship, model, here, person, state, account);
         if (GivesUp(ship, person, spec, state))
             return false;
+        if (Haunts(ship, model, here, person, state, book, account))
+            return true;
         foreach (StationBook.Beacon beacon in book.Beacons.Where(b => b.Sector == here.Sector))
             MarketNews.Hear(person, beacon, state, book, account);
         Personality character = person.Personality;
@@ -132,6 +144,24 @@ public static class People
         if (person.Livelihood == nameof(Livelihood.Pirate))
             return Roam(ship, model, here, person, state, book, account);
         return Trade(ship, model, here, person, state, book, account) || Roam(ship, model, here, person, state, book, account);
+    }
+
+    /// <summary>When the actor last docked at the station under that callsign, by its logbook (below 0: not in it).</summary>
+    public static double LastLogged(UniverseState state, string station, string callsign) =>
+        state.Station(station).Logbook.Where(e => e.Callsign == callsign).Select(e => e.At).DefaultIfEmpty(-1).Max();
+
+    // Someone who keeps coming back to a station goes there when it is time again (its logbook shows them under the
+    // callsign they send there), if they can reach it and pay the way
+    private static bool Haunts(CargoShipRecord ship, ShipModel model, StationBook.Station here, PersonRecord person, UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        if (person.Haunt == "" || here.Id == person.Haunt || book.Find(person.Haunt) is not StationBook.Station haunt)
+            return false;
+        double last = LastLogged(state, haunt.Id, person.HauntAs != "" ? person.HauntAs : CargoShips.CallsignOf(ship.Id));
+        if (last >= 0 && state.Clock - last < person.HauntHours * 3600)
+            return false;
+        if (!haunt.Pads.Any(p => book.Fits(p, model)) || book.Way(here.Sector, haunt.Sector) == null || person.Credits < CargoShips.TollsBetween(book, here, haunt))
+            return false;
+        return CargoShips.Hop(ship, model, haunt, state, book, account);
     }
 
     /// <summary>A ship of an owner with no station left to work for lives as a free trader does, for its owner.</summary>
@@ -250,7 +280,7 @@ public static class People
     // The best offer on this station's owner's board that is worth a trip for someone they could hope to find
     private static string Worthwhile(PersonRecord person, PopulationSpec spec, string owner, UniverseState state, Func<string, IAccount> account)
     {
-        long least = spec != null && person.Line < spec.Lines.Length ? spec.Lines[person.Line].LeastReward : 0;
+        long least = spec != null && person.Line >= 0 && person.Line < spec.Lines.Length ? spec.Lines[person.Line].LeastReward : 0;
         return account(owner) is OrganisationRecord board
             ? board.Bounties.Where(b => b.Value >= least && b.Key != person.Id && state.Sightings.ContainsKey(b.Key)).OrderByDescending(b => b.Value).ThenBy(b => b.Key, StringComparer.Ordinal).Select(b => b.Key).FirstOrDefault()
             : null;

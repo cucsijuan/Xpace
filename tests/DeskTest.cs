@@ -89,7 +89,7 @@ public partial class DeskTest : Node
         await Lock(radar);
         Check("the radar locks it", radar.Locked != null);
         await Seconds(0.5);
-        Check($"the scanner sees the lock\n{Text()}", Text().Contains("SHIP LOCKED"));
+        Check($"the scanner sees the lock\n{Text()}", Text().Contains("LOCKED"));
 
         await Key(DisplayKey.Select);
         await Seconds(5);

@@ -11,7 +11,7 @@ namespace Xpace.Space;
 /// The places a contract sends a pilot to, made real while the contract is taken and its sector is loaded: a wreck
 /// sending its callsign on a distress beacon (<see cref="ContractRecord.Wreck"/>), the giver's lost cargo drifting round
 /// it in pods, as many tonnes as are still out there, and the thing to be found there, if the taker hasn't it yet
-/// (<see cref="ContractRecord.Item"/>). By the universe's owner: other machines see them as anything the game brings in.
+/// (<see cref="ContractRecord.Item"/>), and pods someone opened before, sealed again (<see cref="ContractRecord.OpenedBy"/>). By the universe's owner: other machines see them as anything the game brings in.
 /// Nothing is kept of them but the contract: made again, they are as the contract says.
 /// </summary>
 public partial class StorySites : Node
@@ -59,8 +59,10 @@ public partial class StorySites : Node
     private void Keep(ContractRecord c, FloatingOrigin origin, PilotRecord taker)
     {
         Vector3 at = origin.Origin.To(new SectorPoint(c.X, c.Y, c.Z));
+        bool made = false;
         if (WreckOf(c.Id) is not Node3D wreck || FloatingOrigin.Of(wreck) != origin)
         {
+            made = true;
             wreck = WreckScene.Instantiate<Node3D>();
             wreck.Name = $"Wreck_{c.Id}";
             wreck.Position = at;
@@ -72,13 +74,16 @@ public partial class StorySites : Node
         List<CargoPod> pods = Sectors.InGroup(wreck, CargoPod.Group).OfType<CargoPod>().Where(p => p.Site == c.Id && IsInstanceValid(p) && !p.IsQueuedForDeletion()).ToList();
         int n = pods.Count;
         if (c.Kind == ContractRecord.Recover && c.Good != "")
-            for (int missing = c.Tonnes - c.Loaded - pods.Where(p => p.Item == null).Sum(p => p.Tonnes); missing > 0; missing -= PodTonnes)
+            for (int missing = c.Tonnes - c.Loaded - pods.Where(p => p.Item == null && p.Seal == "").Sum(p => p.Tonnes); missing > 0; missing -= PodTonnes)
                 Pod(c, origin, wreck, n++, Math.Min(PodTonnes, missing), null);
+        if (made && c.Good != "")                       // opened before the pilot came: whatever was left of them, under the opener's seal
+            for (int i = 0; i < c.OpenedPods; i++)
+                Pod(c, origin, wreck, n++, 1, null, c.OpenedBy);
         if (c.Item != null && !pods.Any(p => p.Item != null) && taker?.Items.Any(i => i.Name == c.Item.Name) != true)
             Pod(c, origin, wreck, n, 0, c.Item);
     }
 
-    private void Pod(ContractRecord c, FloatingOrigin origin, Node3D wreck, int n, int tonnes, ItemRecord item)
+    private void Pod(ContractRecord c, FloatingOrigin origin, Node3D wreck, int n, int tonnes, ItemRecord item, string openedBy = "")
     {
         var pod = PodScene.Instantiate<CargoPod>();
         float angle = n * 2.39996f, up = (n % 5 - 2) * 0.25f;     // golden angle: spread round the wreck, never on one another
@@ -88,6 +93,8 @@ public partial class StorySites : Node
         pod.Good = item == null ? c.Good : "";
         pod.Tonnes = tonnes;
         pod.Owner = c.Giver;
+        pod.Seal = openedBy;
+        pod.Stolen = openedBy != "";
         pod.Item = item;
         pod.Site = c.Id;
         pod.LifeSeconds = 0;

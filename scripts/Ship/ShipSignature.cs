@@ -39,7 +39,8 @@ public partial class ShipSignature : Node3D, IRadarTarget, IDamageable, IHeatSou
 
     public ushort RadarId { get; private set; }
     public Vector3 Velocity => _ship?.LinearVelocity ?? Vector3.Zero;
-    public bool Alive => !(_hull?.Wrecked ?? false);
+    /// <summary>The ship works: not a wreck, here or (a puppet) on its owner's machine.</summary>
+    public bool Alive => !(_hull?.Wrecked ?? false) && !(_ship?.ShownDestroyed ?? false);
     public int Hits { get; private set; }
     public float DamageTaken { get; private set; }
 
@@ -73,6 +74,11 @@ public partial class ShipSignature : Node3D, IRadarTarget, IDamageable, IHeatSou
     }
 
     public void Paint() { }
+
+    // A wreck is still a hull to a radar: cold, as big as it was
+    private WreckEcho _wreck;
+
+    public override void _PhysicsProcess(double delta) => WreckEcho.Keep(this, ref _wreck, !Alive, _hullEcho);
 
     public void Hit(float damage)
     {

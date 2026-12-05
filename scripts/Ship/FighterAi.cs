@@ -421,12 +421,11 @@ public partial class FighterAi : Node
     private readonly HashSet<ushort> _junk = new();
 
     /// <summary>
-    /// What it has locked is a dead hull, as a pilot sees it near enough: lying still and cold, no motor, no glow
-    /// (a hull at rest still shows its idle heat).
+    /// What it has locked is no working ship, as a pilot sees it near enough: a dead hull, a cargo pod, a cloud of chaff.
     /// </summary>
     private bool Dead() =>
         _radar.Locked is not FalseEcho && _radar.TrackPosition.DistanceTo(_ship.GlobalPosition) < SightRange && _reading.Settled &&
-        _reading.Velocity.Length() < StillSpeed && !(_radar.Tracked is Space.IHeatSource hot && hot.HeatAt(_ship.GlobalPosition, out _) > 0);
+        !(Space.Combat.ShipOf(_radar.Tracked) is Node3D ship && Space.Combat.IsAlive(ship));
 
     /// <summary>The nearest echo of the last sweep that is none of its friends.</summary>
     private RadarDevice.Echo? Interest()

@@ -93,11 +93,13 @@ public static class CargoShips
     /// <summary>
     /// The callsign the ship's crew has its radio send to dock at the station ("": its own): a person who goes outside the
     /// law docks at a lawful station as someone else, to copy its registry, if they carry a false callsign that will
-    /// pass; one with a price on their head there has no other way in.
+    /// pass; one with a price on their head there has no other way in. Someone who keeps coming back to a station under a
+    /// callsign (<see cref="PersonRecord.HauntAs"/>, a story's role) sends that one there.
     /// </summary>
     public static string Disguise(CargoShipRecord ship, StationBook.Station station, UniverseState state, Func<string, IAccount> account) =>
-        account(ship.Owner) is PersonRecord person && Registries.Usable(state, person) is ForgedRecord forged &&
-        (Heist(station, person, state, account) || !Welcomes(station, ship.Owner, state, account)) ? forged.Callsign : "";
+        account(ship.Owner) is not PersonRecord person ? ""
+        : person.Haunt == station.Id && person.HauntAs != "" && Registries.Usable(state, person.HauntAs) != null ? person.HauntAs
+        : Registries.Usable(state, person) is ForgedRecord forged && (Heist(station, person, state, account) || !Welcomes(station, ship.Owner, state, account)) ? forged.Callsign : "";
 
     /// <summary>A person whose nature goes outside the law as far as fences' owners do (<see cref="PopulationSpec.FenceShadiness"/>).</summary>
     public static bool Shady(PersonRecord person) =>

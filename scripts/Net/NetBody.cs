@@ -250,7 +250,7 @@ public partial class NetBody : Node, INetEntity
         }
         RemoteTrack.Pose p = Track.Sample(shown);
         Ship.GlobalTransform = new Transform3D(new Basis(p.Orientation), (_origin?.Origin ?? default).To(p.Position));
-        Ship.Visible = !p.Destroyed;
+        Ship.Visible = Ship is Xpace.Ship.ShipBody || !p.Destroyed;   // a ship's wreck stays, as on its owner's machine (it shows itself)
         _script?.Follow(p);
         _radar?.Follow(p.Radar, p.Radar == RadarMode.Track ? SessionNode.Instance?.NodeOf(p.RadarTarget) : null, p.RadarGuiding);
         _jammer?.Follow(p.Jam, p.JamAimed, p.JamAim);

@@ -355,8 +355,13 @@ universe's owner, guests ask through the topic `contracts`). The same rules for 
   at a place in a sector; the universe looks once a second), `recover` (scoop the giver's lost cargo out of space and
   hand it over: pods whose owner is the giver, scooped by the taker, are consigned instead of stolen,
   `Contracts.Scooped`; anyone else scooping them steals them), `report` (tell the giver at its terminal what was found
-  out: the pilot types it, case, spaces and dashes don't matter). Handed-over cargo goes into the station's stock, its
-  owner paying the giver for it if it is someone else.
+  out: the pilot types it, case, spaces and dashes don't matter; or, with `AnswerLog`, the hangar and pad of any
+  docking a station's logbook shows under the callsign `Answer` names, typed as two numbers), `hunt` (a price on
+  `Target`'s head: the reward goes on it as the giver's bounty, nothing set aside; whoever destroys them is paid by
+  `Reactions.Collect`, and `Contracts.Killed` marks the hunt done for the actor it was meant for if it was them,
+  `missed` for everyone else, as it is if the quarry dies some other way), `give` (hand the giver a thing one carries,
+  `Gives`, at its terminal: `Contracts.Present`). Handed-over cargo goes into the station's stock, its owner paying the
+  giver for it if it is someone else.
 - **Failing.** Running past `Allowed` once taken, losing a haul's cargo, or giving it up: the giver has its money back and
   remembers (`Memories`, `Contracts.LetMeDown`); consigned cargo left aboard is the taker's now, stolen. A giver who feels
   badly enough about someone (`ContractRules.RefuseBelow`) offers them nothing. Done work is remembered the other way.
@@ -378,6 +383,23 @@ A chain's `Facts` are settled for each pilot the first time a step names them (`
 `PilotRecord.Facts`, so a step offered again says the same: `callsign:<owner>` one of that owner's freighters (chosen by
 the pilot's id, never by dice), `new:<seed>` a callsign nobody flies.
 
+A chain's `Roles` (`StoryRole`) are people the story needs out there for each pilot: free people like any other
+(`People.Make`, of the role's own `PeopleLine`, line -1 so the population never replaces them), made when a step from
+`FromStep` to `ToStep` is the pilot's next, and made again while those steps last if they die (but not while a hunt for
+them is on the board: their death ends it). While the role lasts they fly as `PosesAs` (a false callsign, kept usable
+in `UniverseState.Forged`) and keep coming back to `Haunt` at least every `HauntHours` (`PersonRecord.Haunt/HauntAs`,
+`People.Plan`, and `CargoShips.Disguise` sends that callsign there), so the station's logbook shows them, and a hunter
+knows where to wait. Texts name a role as `{name}`, their full name; a hunt step's `Target` is the role's name. After
+the role, they live on as anyone of their kind.
+
+A step's `Alternatives` are other offers of the same step, each with its own giver and terms, posted with it: doing
+one withdraws the others (`withdrawn`, money back to their givers). A step's `Spites` names an owner who remembers the
+pilot badly for doing it (`SpiteFeeling`, `Contracts.SoldUsOut`).
+
+"Borrowed Signature" (GDD 9.1): a haul, the wreck, the black box, Drydock's report from Alpha's logbook, the hunt for
+the pirate who flies as the Drydock freighter (role `pirate`, from Redhold, haunting Alpha from the second step), and
+the black box handed to Miltec at Alpha or sold to Red Maw at Redhold.
+
 **Sites.** A step with a `Wreck` puts a wreck at its place while it is taken and its sector is loaded (`StorySites`
 in main, on the universe's owner; `scenes/space/freighter_wreck.tscn`, a spawnable): its `DistressBeacon` sends the
 wreck's callsign far (150 km), so COMMS lists it as a ship and a course can be set for it; the wreck itself is solid
@@ -385,7 +407,10 @@ wreck's callsign far (150 km), so COMMS lists it as a ship and a course can be s
 it only near, as they would the ship; the giver's cargo still out
 there drifts round it in pods (`CargoPod.Site`, they last until taken), and the thing to find (`Item`, a diskette with
 files, `ItemRecord.Files`, written on a blank diskette when it goes into drive B:) in a pod of its own while the taker
-hasn't it. Nothing of a site is saved but the contract: made again it is as the contract says; when nobody is on the
+hasn't it. A step's `OpenedBy` and `OpenedPods` leave that many pods of 1 t the owner named has opened and sealed
+again (`CargoPod.Seal`): their cargo is stolen. Pods are small radar echoes (`CargoPod`, 1.5 m²), so a pilot can lock
+one and read it with the cargo scanner: `Universe.Scan` gives the seal (`Universe.SealOf`, the owner's name, at most 8
+characters), the good and the tonnes, and whether they are stolen. Nothing of a site is saved but the contract: made again it is as the contract says; when nobody is on the
 step any more it goes.
 
 ### The journal and the guide

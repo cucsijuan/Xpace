@@ -314,11 +314,13 @@ freighter.
 3. **The black box.** A diskette in the wreck: read in drive B: under COS, it shows the ship that stopped the freighter
    was sending the callsign of a Drydock freighter; the pilot reports that callsign at Alpha's terminal. *Built.*
 4. **"That freighter never left."** Drydock swears its ship sat on its pad. Someone copies registry signatures. Through
-   the gate (toll) with Alpha's docking log, got at its registry terminal, legally or not.
+   the gate (toll) with the hangar and pad Alpha's logbook shows for that callsign, read at its registry terminal: the
+   pirate flying with it docks there every few hours. *Built.*
 5. **The bounty.** Miltec puts a price on the pirate with the borrowed callsign; the board shows it to anyone, and a free
-   bounty hunter may get there first.
+   bounty hunter may get there first (then the story goes on without the money). *Built.*
 6. **The choice.** Hand what was learnt to security (pay, standing) or sell it to Vask Morrow at Redhold (money, the
-   pirate's road).
+   pirate's road): the black box goes to Miltec at Alpha or to Vask Morrow at Redhold, who pays twice as much; the
+   other offer is withdrawn and Miltec remembers who sold it out. *Built.*
 ## 10. Technology
 
 - **Engine:** Godot 4.7 (.NET, C#).

@@ -11,7 +11,8 @@ namespace Xpace.Tests;
 /// An AI fighter and a dead hull:
 ///   - a wreck 3 km ahead is an echo: it goes to see it, and locks it;
 ///   - near, it sees it lying still and cold: it lets the lock go and leaves it, and never spent a missile on it;
-///   - a hull at rest but alive (its idle heat) is no wreck to it: it attacks it.
+///   - a hull at rest but alive (its idle heat) is no wreck to it: it attacks it;
+///   - a ship that blows up leaves a cold echo as big as its hull while its wreck lasts, gone when it is made again.
 ///
 /// Run: Godot --headless --fixed-fps 60 --path . res://tests/wreck_ai_test.tscn
 /// Exits with 0 if every check passed.
@@ -56,6 +57,18 @@ public partial class WreckAiTest : Node
         world.AddChild(still);
         bool attacked = await Until(() => pilot.Target != null && ReferenceEquals(radar.Locked, still) && pilot.Doing != "intercepting", 60);
         Check($"a live hull at rest is attacked ({pilot.Doing})", attacked);
+
+        // A ship blown up: its wreck is an echo, cold
+        var hull = ai.GetNode<ShipHull>("Hull");
+        var signature = ai.GetNode<ShipSignature>("Signature");
+        hull.Insured = false;
+        hull.Destroy();
+        await Seconds(0.2);
+        WreckEcho remains = signature.GetNodeOrNull<WreckEcho>("WreckEcho");
+        Check($"blown up, its wreck is an echo as big as its hull ({remains?.RadarCrossSection} m²)", !signature.Alive && remains != null && remains.RadarCrossSection == 4f && remains.Alive);
+        hull.Restore();
+        await Seconds(0.2);
+        Check("made again: the ship is its echo again", signature.Alive && signature.GetNodeOrNull<WreckEcho>("WreckEcho") == null);
         Finish();
     }
 

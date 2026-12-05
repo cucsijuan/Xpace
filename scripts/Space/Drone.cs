@@ -267,6 +267,25 @@ public partial class Drone : Node3D, IRadarTarget, IDamageable, IHeatSource, INe
     /// the nearest stranger the beam swept (a nearer one takes the quarry's
     /// place). Not seen for MemorySeconds, the quarry is lost.
     /// </summary>
+    /// <summary>How near it sees what an echo is: a working ship, or a dead hull, a pod, chaff, left alone from then on.</summary>
+    [Export] public float SightRange = 2000f;
+
+    private readonly System.Collections.Generic.HashSet<Node3D> _junk = new();
+
+    private bool Junk(Node3D echo)
+    {
+        if (_junk.Contains(echo))
+            return true;
+        if (GlobalPosition.DistanceTo(echo.GlobalPosition) > SightRange || Combat.ShipOf(echo) is Node3D ship && Combat.IsAlive(ship))
+            return false;
+        if (_junk.Count > 64)
+            _junk.Clear();
+        _junk.Add(echo);
+        if (Quarry == echo)
+            Lose();
+        return true;
+    }
+
     private void Hunt(float dt)
     {
         _seenAge += dt;
@@ -274,6 +293,8 @@ public partial class Drone : Node3D, IRadarTarget, IDamageable, IHeatSource, INe
             return;
         if (Quarry != null && (!IsInstanceValid(Quarry) || Quarry is IRadarTarget { Alive: false }))
             Lose();
+        if (Quarry != null && IsInstanceValid(Quarry))
+            Junk(Quarry);                               // seen near for what it is: let go
         if (_radar.Locked && Quarry != null)
             See(Quarry);
         else
@@ -283,7 +304,7 @@ public partial class Drone : Node3D, IRadarTarget, IDamageable, IHeatSource, INe
             bool sawQuarry = false;
             foreach (Node3D echo in _radar.Swept)
             {
-                if (_link != null && _link.Friendly(echo.GlobalPosition, FriendGate) || Protected(echo.GlobalPosition))
+                if (_link != null && _link.Friendly(echo.GlobalPosition, FriendGate) || Protected(echo.GlobalPosition) || Junk(echo))
                     continue;
                 sawQuarry |= echo == Quarry;
                 float range = GlobalPosition.DistanceTo(echo.GlobalPosition);

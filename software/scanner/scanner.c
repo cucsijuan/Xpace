@@ -1,9 +1,10 @@
-/* scanner.c - StubCorp Cargo Scanner 1.1 (SCANNER.COM)
+/* scanner.c - StubCorp Cargo Scanner 1.2 (SCANNER.COM)
  *
  *   SCANNER       stays resident, an application of the desktop
  *   SCANNER OFF   takes it out of memory
  *
- * Reads the hold of the ship the radar has locked. SELECT starts a reading
+ * Reads the hold of the ship the radar has locked, or what a cargo pod
+ * holds and whose seal is on it. SELECT starts a reading
  * and stops it; the lock must stay on that ship until it ends, or it starts
  * over. BACK goes back to the desktop. It draws one row of the screen a step.
  *
@@ -16,7 +17,7 @@
  *         The window: +0 callsign (8 characters)  +8 capacity (t)
  *         +10 carried (t)  +12 kinds of good  +14 stolen (t)  +16 entries
  *         of 16 bytes: the good's name (12 characters), its tonnes, of them
- *         the stolen ones.
+ *         the stolen ones  +144 a pod's seal (8 characters; blank: a ship).
  *
  * Build: SMALLC -I. SCANNER.C
  */
@@ -26,7 +27,7 @@
 #define SCREEN      "COMMS "
 #define SCANNER     0x240
 #define TYPE_SCANNER 22
-#define SIGN        "XPSC11"
+#define SIGN        "XPSC12"
 #define MARK        'S'
 #define COLS        32
 #define ROWS        12
@@ -44,6 +45,7 @@
 #define BAR_CELLS   20
 #define GOODS_ROW   7
 #define GOODS_SHOWN 4
+#define SEAL_AT     144
 
 int open;
 int alone;                              /* no desktop: the screen is always ours */
@@ -116,6 +118,12 @@ int r;
         put(r, 1, "READY", ATTR_LABEL);
 }
 
+/* The reading is a cargo pod's: it has a seal */
+is_pod()
+{
+    return peekb(window_seg, window + SEAL_AT) != ' ';
+}
+
 draw_row(r)
 int r;
 {
@@ -123,7 +131,7 @@ int r;
     unsigned stolen;
     if (r == 0) {
         clear_row(r, ATTR_TITLE);
-        put(r, 1, "CARGO SCANNER 1.1", ATTR_TITLE);
+        put(r, 1, "CARGO SCANNER 1.2", ATTR_TITLE);
         return;
     }
     clear_row(r, ATTR_LABEL);
@@ -132,7 +140,7 @@ int r;
         if (status & OUT_OF_RANGE)
             put(r, 9, "OUT OF RANGE", ATTR_WARN);
         else if (status & HAS_TARGET)
-            put(r, 9, "SHIP LOCKED", ATTR_GOOD);
+            put(r, 9, "LOCKED", ATTR_GOOD);
         else
             put(r, 9, "NO LOCK", ATTR_WARN);
     } else if (r == 3) {
@@ -142,16 +150,21 @@ int r;
         col = put_number(r, 9, inpw(SCANNER + 6));
         put(r, col, " s", ATTR_LABEL);
     } else if (r == 5) {
-        if (status & HAS_READING) {
+        if ((status & HAS_READING) && is_pod()) {
+            put(r, 1, "SEAL", ATTR_LABEL);
+            put_window(r, 9, SEAL_AT, 8, ATTR_WARN);
+        } else if (status & HAS_READING) {
             put(r, 1, "SHIP", ATTR_LABEL);
             put_window(r, 9, 0, 8, ATTR_VALUE);
         } else
             put(r, 1, "NO READING YET", ATTR_LABEL);
     } else if (r == 6 && (status & HAS_READING)) {
-        put(r, 1, "HOLD", ATTR_LABEL);
+        put(r, 1, is_pod() ? "POD" : "HOLD", ATTR_LABEL);
         col = put_number(r, 9, peek(window_seg, window + 10));
-        col = put(r, col, " / ", ATTR_LABEL);
-        col = put_number(r, col, peek(window_seg, window + 8));
+        if (!is_pod()) {
+            col = put(r, col, " / ", ATTR_LABEL);
+            col = put_number(r, col, peek(window_seg, window + 8));
+        }
         col = put(r, col, " t", ATTR_LABEL);
         stolen = peek(window_seg, window + 14);
         if (stolen) {

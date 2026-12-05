@@ -18,4 +18,6 @@ public partial class StoryChain : Resource
     /// flies. Kept in <see cref="PilotRecord.Facts"/>, so a step offered again says the same.
     /// </summary>
     [Export] public string[] Facts = System.Array.Empty<string>();
+    /// <summary>People the story needs out there for each pilot (texts name them as {name}).</summary>
+    [Export] public StoryRole[] Roles = System.Array.Empty<StoryRole>();
 }

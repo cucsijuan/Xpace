@@ -16,6 +16,8 @@ namespace Xpace.Tests;
 ///   - the second step taken, the wreck is there, at the contract's place, and its distress beacon is on the ship's
 ///     radio from the station, with the wreck's callsign;
 ///   - from the station the wreck is no echo; near, it is, as big as the freighter's, with no heat; it is solid;
+///   - pods were opened before: sealed again by Red Maw, a tonne of stolen chips in each, a scanner reads the seal; the
+///     giver's own read the giver's seal;
 ///   - the giver's cargo drifts round it in pods: flown through, they come aboard consigned; one holds the black box,
 ///     which the pilot carries away;
 ///   - the black box in drive B:, COS types its flight log, which names the ship the third step asks for;
@@ -71,9 +73,15 @@ public partial class StorySiteTest : Node
         Check($"near, it is an echo, as big as the freighter's ({echo.RadarCrossSection} m²)", await Until(() => scope.Echoes.Any(e => e.Id == echo.RadarId), 6) && echo.RadarCrossSection == hull);
         Check("cold: no heat", !wreck.FindChildren("*", "", true, false).OfType<IHeatSource>().Any());
         Check("solid", Solid.All.Any(s => wreck.IsAncestorOf(s) && s.A.Length > 0));
-        CargoPod[] pods = Pods(step);
+        CargoPod[] pods = Pods(step).Where(p => p.Seal == "").ToArray();
+        CargoPod[] opened = Pods(step).Where(p => p.Seal != "").ToArray();
         Check($"{pods.Length} pods round it: {pods.Where(p => p.Item == null).Sum(p => p.Tonnes)} t of chips and the black box",
               pods.Where(p => p.Item == null).Sum(p => p.Tonnes) == step.Tonnes && pods.Count(p => p.Item != null) == 1);
+        Check($"and {opened.Length} opened before, a tonne of stolen chips in each", opened.Length == 3 && opened.All(p => p.Stolen && p.Tonnes == 1 && p.Good == "chips"));
+        Check("pods are echoes", await Until(() => scope.Echoes.Any(e => e.Id == opened[0].RadarId) || scope.Echoes.Any(e => pods.Any(p => p.RadarId == e.Id)), 6));
+        ScanReading sealed_ = universe.Scan(opened[0]), own = universe.Scan(pods.First(p => p.Item == null));
+        Check($"a scanner reads an opened pod: sealed by {sealed_.Seal}, {sealed_.StolenTonnes} t stolen", sealed_.Seal == "RED MAW" && sealed_.StolenTonnes == 1 && sealed_.Cargo.GetValueOrDefault("chips") == 1);
+        Check($"and the giver's: sealed by {own.Seal}, nothing stolen", own.Seal == "MILTEC" && own.StolenTonnes == 0 && own.Callsign == "");
         foreach (CargoPod pod in pods)
         {
             Place(pod.GlobalPosition + new Vector3(0, 0, 10));
@@ -83,7 +91,7 @@ public partial class StorySiteTest : Node
         ItemRecord box = me.Items.FirstOrDefault(i => i.Name == step.Item.Name);
         Check($"the pilot carries the black box ({box?.Name})", box != null);
         await Seconds(1.5);
-        Check("nothing more drifts there", Pods(step).Length == 0);
+        Check("nothing more of the giver's drifts there", Pods(step).All(p => p.Seal != ""));
 
         // The black box, read under COS
         Check("COS is up", await Until(() => _ship.Computer.ScreenText().Contains("A:\\>"), 30));
