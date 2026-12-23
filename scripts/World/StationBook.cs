@@ -300,6 +300,9 @@ public sealed class StationBook
     /// <summary>Where a ship coming from <paramref name="from"/> asks a station for a pad.</summary>
     public static Vector3 Contact(Station station, Vector3 from, ShipModel model) => station.At + (from - station.At).Normalized() * model.AskAtMeters;
 
+    /// <summary>How long a ship leaving a pad takes to be out of the hangar and clear of its door, of its <see cref="Departure"/>: the wait for the door, up, across the hangar, and out.</summary>
+    public static double OutSeconds(List<Leg> departure) => departure.Take(4).Sum(l => l.Seconds);
+
     /// <summary>
     /// From a pad to where it asks the next station for one: it waits for the door, lifts off, goes out of the hangar and
     /// across the gates on the way. With no pad (none was free where it started) it sets out from the station.

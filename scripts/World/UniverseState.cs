@@ -524,6 +524,9 @@ public sealed class StationRecord
     /// <summary>The pads taken by cargo ships, as "dock:pad", and by which.</summary>
     public Dictionary<string, string> CargoPads { get; set; } = new();
 
+    /// <summary>Who waits for a pad here.</summary>
+    [JsonIgnore] public PadQueue Queue { get; } = new();
+
     /// <summary>Its fleet has come into being, once: from then on ships are built, not given.</summary>
     public bool Mustered { get; set; }
     /// <summary>Its people have run out of something they need, or its owner can't pay for it: it makes nothing, and can still sell what it has.</summary>

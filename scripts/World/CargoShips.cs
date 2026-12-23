@@ -11,7 +11,7 @@ namespace Xpace.World;
 /// its owner: when the home runs short of something it uses it goes to the cheapest maker of it that has some, pays
 /// the market's prices and the tolls out of its owner's money, and brings it back. Voyages take what the ship's real
 /// numbers say. It asks each station for a pad as it comes near: the nearest free one that fits; none free, it holds
-/// there and asks again. It stands on that pad and leaves from it. Only the universe's owner runs it.
+/// there, in line with everyone else who waits for one (<see cref="PadQueue"/>). It stands on that pad and leaves from it. Only the universe's owner runs it.
 /// </summary>
 public static class CargoShips
 {
@@ -284,7 +284,7 @@ public static class CargoShips
                 continue;
             if (order.Ready == 0)
                 Start(order, yard, model, state, book, account);
-            else if (state.Clock >= order.Ready && yard.Pads.FirstOrDefault(p => book.Fits(p, model) && Free(yard, p, state)) is StationBook.Pad pad)
+            else if (state.Clock >= order.Ready && FreeFor(order.Id, yard, model, state, book).FirstOrDefault() is StationBook.Pad pad)
             {
                 var ship = new CargoShipRecord
                 {
@@ -483,6 +483,13 @@ public static class CargoShips
         return !Taken(state, station.Id, pad.Dock, pad.Number) && radio?.PilotOn(pad.Dock, pad.Number) != true && radio?.Occupied(pad.Dock, pad.Number) != true;
     }
 
+    // The free pads it may have: those that fit it, less those for the ships ahead of it in line
+    private static List<StationBook.Pad> FreeFor(string who, StationBook.Station station, ShipModel model, UniverseState state, StationBook book)
+    {
+        List<(int Dock, int Pad)> spared = state.Station(station.Id).Queue.Spared(station.Pads.Where(p => Free(station, p, state)).Select(p => (p.Dock, p.Number)), who);
+        return station.Pads.Where(p => book.Fits(p, model) && spared.Contains((p.Dock, p.Number))).ToList();
+    }
+
     /// <summary>A cargo ship has that pad, or has only just left it.</summary>
     public static bool Taken(UniverseState state, string station, int dock, int pad)
     {
@@ -493,7 +500,10 @@ public static class CargoShips
 
     public static string Key(int dock, int pad) => $"{dock}:{pad}";
 
-    // The station gives it the free pad nearest to it that fits; none free, it holds there and asks again. Turned away by
+    /// <summary>How often a ship in line for a pad looks whether its turn has come, seconds.</summary>
+    public const double QueueLookSeconds = 5;
+
+    // The station gives it the free pad nearest to it that fits; none for it, it holds there, in line. Turned away by
     // an owner with a price on its head, it goes on to the nearest station that will have it
     private static void Ask(CargoShipRecord ship, ShipModel model, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
@@ -502,8 +512,10 @@ public static class CargoShips
         Vector3 at = ship.ContactPoint;
         ship.SlipOut = false;                           // here it asks, its radio on
         ship.Sending = Disguise(ship, station, state, account);
+        PadQueue queue = state.Station(station.Id).Queue;
         if (ship.Sending == "" && !Welcomes(station, ship.Owner, state, account))
         {
+            queue.Leave(ship.Id);
             StationBook.Station other = book.Stations.Where(s => s != station && s.Pads.Any(p => book.Fits(p, model)) && book.Way(station.Sector, s.Sector) != null && Welcomes(s, ship.Owner, state, account))
                 .OrderBy(s => book.Way(station.Sector, s.Sector).Count).ThenBy(s => s.At.DistanceTo(at)).ThenBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault();
             if (other == null)
@@ -516,16 +528,19 @@ public static class CargoShips
             SetOff(ship, model, station.Sector, at, other, true, state, book, account);
             return;
         }
-        StationBook.Pad pad = station.Pads.Where(p => book.Fits(p, model) && Free(station, p, state)).OrderBy(p => p.Door.DistanceTo(at)).ThenBy(p => p.Pose.Origin.DistanceTo(at)).FirstOrDefault();
+        StationBook.Pad pad = FreeFor(ship.Id, station, model, state, book).OrderBy(p => p.Door.DistanceTo(at)).ThenBy(p => p.Pose.Origin.DistanceTo(at)).FirstOrDefault();
         Xpace.Space.StationRadio radio = Xpace.Space.StationRadio.Called(station.Id);
         if (pad == null)
         {
             if (!ship.AskedHold)
                 radio?.Traffic(Sign(ship), radio.TrafficAskText, radio.TrafficAskSpeech, radio.TrafficHoldText, radio.TrafficHoldSpeech);
             ship.AskedHold = true;
-            ship.NextLook = state.Clock + model.AskEverySeconds;
+            queue.Join(ship.Id, spot => StationBook.PadOf(station, spot.Dock, spot.Pad) is StationBook.Pad p && book.Fits(p, model),
+                () => state.CargoShips.GetValueOrDefault(ship.Id) == ship && ship.Phase == CargoShipRecord.Holding && ship.Going == station.Id && ship.SlipDock == 0);
+            ship.NextLook = state.Clock + QueueLookSeconds;
             return;
         }
+        queue.Leave(ship.Id);
         radio?.Traffic(Sign(ship), ship.AskedHold ? null : radio.TrafficAskText, radio.TrafficAskSpeech, radio.TrafficClearedText, radio.TrafficClearedSpeech, pad.Dock, pad.Number);
         ship.AskedHold = false;
         Take(ship, station, pad, state);
@@ -857,8 +872,7 @@ public static class CargoShips
         if (!ship.SlipOut && Xpace.Space.StationRadio.Called(from.Id) is Xpace.Space.StationRadio radio)
             radio.Traffic(Sign(ship), radio.TrafficLaunchAskText, radio.TrafficLaunchAskSpeech, radio.TrafficLaunchText, radio.TrafficLaunchSpeech);
         StationRecord leaving = state.Station(from.Id);
-        if (leaving.CargoPads.Remove(Key(ship.Dock, ship.Pad)))
-            leaving.PadsResting[Key(ship.Dock, ship.Pad)] = state.Clock + model.PadRestSeconds;
+        string left = leaving.CargoPads.Remove(Key(ship.Dock, ship.Pad)) ? Key(ship.Dock, ship.Pad) : null;
         ship.Sending = "";
         ship.From = from.Id;
         ship.FromSector = "";
@@ -871,8 +885,11 @@ public static class CargoShips
         ship.Legs = null;
         ship.Pace = -1;
         ship.Generator = new Xpace.Ship.GeneratorState { On = !ship.Dry };
-        ship.Arrives = state.Clock + book.Way(ship, model, out Vector3 contact).Sum(l => l.Seconds + l.Transit);
+        List<StationBook.Leg> way = book.Way(ship, model, out Vector3 contact);
+        ship.Arrives = state.Clock + way.Sum(l => l.Seconds + l.Transit);
         ship.ContactPoint = contact;
+        if (left != null)                               // for no one else until it is out of the way
+            leaving.PadsResting[left] = state.Clock + StationBook.OutSeconds(way) + model.PadRestSeconds;
         if (!model.Escort && !model.Scout && EscortFor(ship, state, from.Id) is CargoShipRecord escort && ModelOf(escort) is ShipModel guard)
         {
             escort.Ward = ship.Id;

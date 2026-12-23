@@ -1,4 +1,4 @@
-; comms.asm - Radio Contacts 1.8 (COMMS.COM)
+; comms.asm - Radio Contacts 1.9 (COMMS.COM)
 ;
 ;   COMMS       stays resident and works the radio from the ship's COMMS
 ;               screen (32 x 12 text) and its keys, as an application of the
@@ -14,6 +14,10 @@
 ; A station can be asked for a dock, for its laws, or (docked in one of
 ; its hangars) to let the ship launch; a gate to let the ship through (its
 ; toll paid then) or for its laws; a ship, nothing yet.
+; With no pad free the station puts the ship in line: QUEUE and its place
+; show where the hangar would. Its turn come, CONFIRM and the seconds left
+; to do it, and the station's first option says CONFIRM DOCKING: it asks for
+; a dock again.
 ; The keys of the screen of interest (zoom in, zoom out, sound) work as UP,
 ; DOWN and SELECT.
 ;
@@ -37,17 +41,20 @@
 ;   200h  radio              +0 type 18  +2 contacts  +4 status (bit 0 it
 ;                            holds a station's laws, bit 1 inside their
 ;                            speed limit, bit 3 off, bit 4 inside their
-;                            zone, bit 5 cleared to a dock)  +5 write: a
+;                            zone, bit 5 cleared to a dock, bit 7 in
+;                            line for a pad)  +5 write: a
 ;                            request (1 laws, 2 docking, 3 launch, 4 transit, 5 market data) to the contact in
 ;                            +6  +8 segment  +10 the contacts' table
 ;                            +12 the laws  +14 the messages (offsets).
 ;                            A contact (16 bytes): +0 callsign (8
 ;                            characters)  +8 kind ('S' station, 'G' gate, 'B' beacon, 'V' vessel)
 ;                            +9 flags (bit 0 the laws held are its, bit 3 it
-;                            cleared the ship to a dock)  +10 range (10 m).
+;                            cleared the ship to a dock, bit 4 it has it in
+;                            line)  +10 range (10 m).
 ;                            The laws: +0 the station's callsign  +8 speed
 ;                            limit (1/8 m/s)  +15 the dock cleared to
-;                            +18 the pad in it.
+;                            +18 the pad in it  +19 the place in line
+;                            +20 the seconds to confirm (0: not its turn).
 ;                            A message (128 bytes, the newest first): +0
 ;                            who sent it  +8 the words (120 characters)
 
@@ -99,7 +106,7 @@ ATTR_CURSOR equ 70h
 ; The resident part
 ; ======================================================================
 
-signature   db 'XPCM18'             ; 103h
+signature   db 'XPCM19'             ; 103h
 old_irq     dw 0, 0                 ; 109h
 
 on_irq:
@@ -522,8 +529,12 @@ draw_options:
     call put_option
     jmp .hint
 .station:
-    mov di, ((FIRST_ROW + 1) * COLS + 1) * 2
+    call turn
     mov si, s_option0
+    jz .ask
+    mov si, s_confirm               ; a pad is kept for the ship
+.ask:
+    mov di, ((FIRST_ROW + 1) * COLS + 1) * 2
     xor dl, dl
     call put_option
     mov di, ((FIRST_ROW + 2) * COLS + 1) * 2
@@ -543,6 +554,27 @@ draw_options:
     mov si, s_hint
     mov ah, ATTR_LABEL
     jmp put_text
+
+; ZF clear if it is the ship's turn for a pad at the station under the cursor
+turn:
+    push es
+    mov es, [table_seg]
+    mov dx, RADIO + 10
+    in ax, dx
+    mov si, ax
+    mov al, [cursor]
+    mov ah, 16
+    mul ah
+    add si, ax
+    test byte [es:si + 9], 16       ; it has the ship in line
+    jz .done
+    mov dx, RADIO + 12
+    in ax, dx
+    mov si, ax
+    cmp byte [es:si + 20], 0        ; and waits for it to confirm
+.done:
+    pop es
+    ret
 
 ; AL a contact's kind: SI the word for it
 kind_name:
@@ -636,10 +668,32 @@ draw_message:
 .done:
     ret
 
-; The bottom line: the laws where the ship is; and the dock it is cleared to
+; The bottom line: the laws where the ship is; and the dock it is cleared to, or its place in line
 draw_laws:
     test byte [status], 32
+    jnz .docked
+    test byte [status], 128
     jz .no_dock
+    mov dx, RADIO + 12
+    in ax, dx
+    mov si, ax
+    call fetch
+    mov di, (MSG_ROW * COLS + 17) * 2
+    mov si, s_queue
+    mov ah, ATTR_STATION
+    mov bl, [entry + 19]
+    cmp byte [entry + 20], 0
+    je .in_line
+    mov si, s_confirm_in            ; its turn: the seconds left
+    mov ah, ATTR_LAWS
+    mov bl, [entry + 20]
+.in_line:
+    call put_text
+    mov al, bl
+    xor ah, ah
+    call put_uint
+    jmp .no_dock
+.docked:
     mov dx, RADIO + 12
     in ax, dx
     mov si, ax
@@ -710,7 +764,7 @@ draw_laws:
     mov ah, ATTR_STATION
     jmp put_name
 
-; 16 bytes at table_seg:SI into entry (and the 4 after, for the laws' dock and pad); SI past the 16
+; 16 bytes at table_seg:SI into entry (and the 6 after, for the laws' dock, pad and line); SI past the 16
 fetch:
     push es
     push ds
@@ -720,9 +774,9 @@ fetch:
     pop es
     mov di, entry
     mov ds, [table_seg]
-    mov cx, 10
+    mov cx, 11
     rep movsw
-    sub si, 4
+    sub si, 6
     pop cx
     pop di
     pop ds
@@ -805,6 +859,8 @@ s_laws      db 'LAWS', 0
 s_dock      db 'DOCK', 0
 s_hangar    db 'HANGAR ', 0
 s_pad       db 'PAD ', 0
+s_queue     db 'QUEUE ', 0
+s_confirm_in db 'CONFIRM ', 0
 s_limit     db 'SPEED LIMIT ', 0
 s_ms        db ' m/s  ', 0
 s_zone      db 'PROTECTED ZONE  ', 0
@@ -812,6 +868,7 @@ s_open      db 'OPEN SPACE: NO LIMIT', 0
 s_no_laws   db 'NO LAWS RECEIVED', 0
 s_off       db 'RADIO OFF', 0
 s_option0   db ' REQUEST DOCKING              ', 0
+s_confirm   db ' CONFIRM DOCKING              ', 0
 s_option1   db ' REQUEST LAWS                 ', 0
 s_option2   db ' REQUEST LAUNCH               ', 0
 s_course    db ' SET COURSE                   ', 0
@@ -821,7 +878,7 @@ gate_asks   db 4, 1, ASK_COURSE     ; a gate's: transit, laws, course
 s_data      db ' REQUEST DATA                 ', 0
 beacon_asks   db 5, ASK_COURSE        ; a beacon's: market data, course
 s_hint      db 'SELECT: SEND   BACK: LIST', 0
-s_title     db 'RADIO 1.8', 0
+s_title     db 'RADIO 1.9', 0
 s_header    db 'CALLSIGN  KIND       KM', 0
 
 card_seg    dw 0
@@ -842,7 +899,7 @@ screen_seg  dw 0
 table_seg   dw 0
 sel_name    times 8 db ' '          ; the contact under the cursor
 sel_kind    db 0                    ; (right after its callsign)
-entry       times 20 db 0
+entry       times 22 db 0
 msg         times MSG_SIZE db 0
 
 draw_labels:

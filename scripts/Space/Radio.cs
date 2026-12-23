@@ -45,6 +45,11 @@ public interface IRadioReceiver : IRadio
     /// <summary>A station clears it to a dock and a pad in it (their numbers; pad 0: a hangar with no pads; dock 0: the clearance is over).</summary>
     void Cleared(StationRadio from, int dock, int pad);
     /// <summary>
+    /// A station has it in line for a pad: its place, from 1 (0: no longer in line), and, its turn come, how long it has to
+    /// confirm by asking for a dock again (seconds; 0: not its turn yet).
+    /// </summary>
+    void Queued(StationRadio from, int place, double confirm) { }
+    /// <summary>
     /// A message: the words (shown), and how they are spoken (see
     /// <see cref="RadioVoicePack.Speech"/>; empty: only the squelch is heard).
     /// </summary>

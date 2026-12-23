@@ -107,7 +107,7 @@ public partial class HangarWatch : Node3D
         if (Radar != null)
         {
             foreach (Node3D swept in Radar.Swept)
-                if (Combat.ShipOf(swept) is Node3D ship)
+                if (IsInstanceValid(swept) && Combat.ShipOf(swept) is Node3D ship)
                     _echo[ship] = _now;
         }
         _sinceLook += delta;

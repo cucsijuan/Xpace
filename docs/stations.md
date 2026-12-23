@@ -5,7 +5,7 @@ A station is a scene of **modules** and **parts**, each a scene of its own. Put 
 | Scene | What it is |
 |---|---|
 | `scenes/stations/synty_station.tscn` | The station from Synty's `Demo_Exterior` (the one in `scenes/main.tscn`) |
-| `scenes/stations/keel_station.tscn` | A small station: the keel and the tower, with a hangar pod on the outside and colours of its own (Quartz, in the first sector) |
+| `scenes/stations/keel_station.tscn` | A small station: the keel and the tower, with two hangar pods on the outside and colours of its own (Quartz, in the first sector) |
 | `scenes/stations/modules/station_01_ring.tscn` | The big ring with spokes and the central drum (SM_Ship_Station_01, 566 m across) |
 | `scenes/stations/modules/station_02_outer_ring.tscn` | A thin ring with arms, round the big one (SM_Ship_Station_02, 500 m) |
 | `scenes/stations/modules/station_03_inner_ring.tscn` | A ring with spokes, inside the big one (SM_Ship_Station_03, 270 m) |
@@ -59,7 +59,7 @@ A hangar's door lets ships in; a **landing pad** inside takes them. `scenes/stat
 
 ### How docking goes
 
-1. The pilot asks the station for a dock (COMMS: REQUEST DOCKING). Traffic control clears a hangar and **one pad in it** that the ship fits on and that no other ship has. COMMS shows both (`HANGAR 1 PAD 2`). The door opens and the beacon lights.
+1. The pilot asks the station for a dock (COMMS: REQUEST DOCKING). Traffic control clears a hangar and **one pad in it** that the ship fits on and that no other ship has. COMMS shows both (`HANGAR 1 PAD 2`). The door opens and the beacon lights. With no pad free the ship goes in line (`PadQueue`: pilots and cargo ships in one line, in the order they asked; COMMS shows `QUEUE 2`). When a pad is free for it the station calls it and keeps the pad `StationRadio.ConfirmSeconds` (60): REQUEST DOCKING again, now CONFIRM DOCKING, clears it. With no answer it is out of the line and the pad goes to the next ship; so it is with its radio off or out of reach.
 2. Only that pad glows **red**, and only that pad takes the ship: over any other pad nothing happens. The radio hears the pad's beacon, and FLIGHT takes the RADAR screen to show the pad from above: the pad's square, the ship in the middle, and bars for yaw (bottom), roll (top), pitch (left) and height (right).
 3. Over the pad, within its leeway, turned as it is and level, the glow turns **green**. All that is left is to come down.
 4. Low enough (within `CaptureHeight` of its resting place) and slow, the clamps take the ship: the game moves it slowly (`SettleSeconds`) to its exact place. Docked, the thrusters no longer move it. The glow turns **blue**. The station shuts the door once every ship it cleared to that hangar is docked.

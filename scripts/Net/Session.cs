@@ -103,7 +103,7 @@ public sealed class Session
     private const byte KindSnapshot = 1, KindFire = 2, KindHit = 3, KindPing = 4, KindPong = 5,
                        KindSpawn = 6, KindDespawn = 7, KindBlast = 8, KindDrop = 9, KindDelta = 10, KindAck = 11, KindRadio = 12,
                        KindRadioState = 13, KindRequest = 14, KindCleared = 15, KindDock = 16, KindPilot = 17, KindDocument = 18,
-                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24;
+                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24, KindQueued = 25;
 
     /// <summary>The longest fitting message taken (hardpoint names and model paths).</summary>
     public const int MaxFittingBytes = 1024;
@@ -179,6 +179,8 @@ public sealed class Session
 
     /// <summary>The host's station cleared a ship of this machine to a dock (the ship, the station, the dock; 0: over).</summary>
     public event Action<INetEntity, string, int, int> DockCleared;
+    /// <summary>The host's station has a ship of this machine in line for a pad (the ship, the station, its place, 0: no longer; the seconds it has to confirm, 0: not its turn).</summary>
+    public event Action<INetEntity, string, int, int> DockQueued;
     /// <summary>An interdictor on another machine has its beam on this ship: the density it adds.</summary>
     public event Action<INetEntity, float, byte> Thickened;
 
@@ -558,6 +560,19 @@ public sealed class Session
         body.Add((byte)Math.Clamp(dock, 0, 255));
         body.Add((byte)Math.Clamp(pad, 0, 255));
         Send(owner, KindCleared, body.ToArray(), reliable: true);
+    }
+
+    /// <summary>The host: a station has another machine's ship in line for a pad (place 0: no longer), and how long it has to confirm (0: not its turn).</summary>
+    public void Queued(ushort ship, string station, int place, double confirm)
+    {
+        byte owner = NetIds.Owner(ship);
+        if (!IsHost || owner == LocalPeer)
+            return;
+        var body = new List<byte>(BitConverter.GetBytes(ship));
+        body.AddRange(Sign(station));
+        body.Add((byte)Math.Clamp(place, 0, 255));
+        body.Add((byte)Math.Clamp(Math.Ceiling(confirm), 0, 255));
+        Send(owner, KindQueued, body.ToArray(), reliable: true);
     }
 
     /// <summary>An interdictor's beam on another machine's ship: its owner thickens the medium round it.</summary>
@@ -1081,6 +1096,12 @@ public sealed class Session
                 if (!IsHost && peer == HostPeer && body.Length == 4 + Radio.CallsignLength &&
                     _entities.GetValueOrDefault(BitConverter.ToUInt16(body, 0)) is INetEntity { IsLocal: true } cleared)
                     DockCleared?.Invoke(cleared, Text(body, 2, 2 + Radio.CallsignLength).TrimEnd(), body[^2], body[^1]);
+                break;
+
+            case KindQueued:
+                if (!IsHost && peer == HostPeer && body.Length == 4 + Radio.CallsignLength &&
+                    _entities.GetValueOrDefault(BitConverter.ToUInt16(body, 0)) is INetEntity { IsLocal: true } queued)
+                    DockQueued?.Invoke(queued, Text(body, 2, 2 + Radio.CallsignLength).TrimEnd(), body[^2], body[^1]);
                 break;
 
             case KindName:

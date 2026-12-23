@@ -55,11 +55,11 @@ public partial class ShipModel : Resource
     [Export] public bool Scout;
     /// <summary>Its pilot fights back under attack; else it runs (see <see cref="Xpace.Space.CargoView"/>).</summary>
     [Export] public bool Fights;
-    /// <summary>How far from a station it asks for a pad, and how soon it asks again when there is none, metres and seconds.</summary>
+    /// <summary>How far from a station it asks for a pad, and how soon it asks again one that won't have it, metres and seconds.</summary>
     [Export] public float AskAtMeters = 2000;
     [Export] public double AskEverySeconds = 30;
-    /// <summary>How long after it leaves a pad the station won't give that pad to anyone, seconds: from its clearance to leave.</summary>
-    [Export] public double PadRestSeconds = 90;
+    /// <summary>How long after it is out of the hangar the station waits before it gives its pad to anyone, seconds.</summary>
+    [Export] public double PadRestSeconds = 5;
     /// <summary>How long it waits on the pad, cleared to leave, for the door.</summary>
     [Export] public double DoorSeconds = 14;
     /// <summary>How fast it goes through a hangar, and over its pad, m/s.</summary>

@@ -668,12 +668,12 @@ COOL resident.
 <section class="chapter" data-num="7" data-title="Navigation and Trade" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Radio<span>200h &middot; type 18</span></h2>
-<p>Lists the radios it hears, stations and ships, nearest first; keeps the laws the last station sent it, the dock a station cleared the ship to, and the last four messages it heard. A station sends its laws to every ship that comes into its protected zone, once, as it comes in: a radio that was off then has none, and must ask. The radio ranges the station whose laws it holds, so it knows whether the ship is inside the zone, and inside the nearer radius of the speed limit. It also hears the beacon of the landing pad the ship is cleared to (see below). It keeps the contacts' table up to date only while a program reads it: one that has not read +2, +3 or +7 for a second finds the table as it was left. Version 4.</p>
+<p>Lists the radios it hears, stations and ships, nearest first; keeps the laws the last station sent it, the dock a station cleared the ship to, and the last four messages it heard. A station sends its laws to every ship that comes into its protected zone, once, as it comes in: a radio that was off then has none, and must ask. The radio ranges the station whose laws it holds, so it knows whether the ship is inside the zone, and inside the nearer radius of the speed limit. It also hears the beacon of the landing pad the ship is cleared to (see below). It keeps the contacts' table up to date only while a program reads it: one that has not read +2, +3 or +7 for a second finds the table as it was left. Version 5.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
 <tr><td>+2</td><td>Contacts in the table (up to 16)</td></tr>
 <tr><td>+3</td><td>Updates so far, counting up</td></tr>
-<tr><td>+4</td><td>Status: bit 0 it holds a station's laws, bit 1 the ship is inside their speed limit, bit 2 asking, bit 3 off, bit 4 inside their protected zone, bit 5 cleared to a dock, bit 6 sending another callsign (see Re-registration)</td></tr>
+<tr><td>+4</td><td>Status: bit 0 it holds a station's laws, bit 1 the ship is inside their speed limit, bit 2 asking, bit 3 off, bit 4 inside their protected zone, bit 5 cleared to a dock, bit 6 sending another callsign (see Re-registration), bit 7 in line for a pad</td></tr>
 <tr><td>+5</td><td>Write: a request to the contact in +6. 1: its laws; 2: a dock; 3: launch (let the docked ship go); 4: transit; 5: market data (from a commercial beacon); 6: the transponder (see Re-registration)</td></tr>
 <tr><td>+6</td><td>The request's contact: its place in the table, or 0FFh for the nearest station (for a launch, the station whose dock the ship is in)</td></tr>
 <tr><td>+7</td><td>Messages heard so far, counting up</td></tr>
@@ -690,7 +690,7 @@ COOL resident.
 <tr><th>Offset</th><th>Contents</th></tr>
 <tr><td>+0</td><td>Callsign: eight characters, filled with spaces</td></tr>
 <tr><td>+8</td><td>Kind: 'S' a station, 'G' a gate, 'B' a commercial beacon, 'V' a vessel</td></tr>
-<tr><td>+9</td><td>Flags: bit 0 the laws held are its, bit 1 the ship is inside its speed limit, bit 2 inside its zone, bit 3 it cleared the ship to a dock</td></tr>
+<tr><td>+9</td><td>Flags: bit 0 the laws held are its, bit 1 the ship is inside its speed limit, bit 2 inside its zone, bit 3 it cleared the ship to a dock, bit 4 it has the ship in line for a pad</td></tr>
 <tr><td>+10 word</td><td>Range, in tens of metres</td></tr>
 <tr><td>+12 word</td><td>Bearing (binary angle, from the nose, right positive)</td></tr>
 <tr><td>+14 word</td><td>Elevation (binary angle, up positive)</td></tr>
@@ -706,12 +706,15 @@ COOL resident.
 <tr><td>+15</td><td>The dock the ship is cleared to (0, none)</td></tr>
 <tr><td>+16 word</td><td>The speed limit's radius, in tens of metres</td></tr>
 <tr><td>+18</td><td>The landing pad in that dock the ship is cleared to (0, none)</td></tr>
+<tr><td>+19</td><td>The ship's place in line for a pad, from 1 (0, not in line)</td></tr>
+<tr><td>+20</td><td>Its turn come, the seconds left to confirm (0, not its turn)</td></tr>
 </table>
 <h3>The Messages</h3>
 <p>The last four, the newest first, 128 bytes each: who sent it (eight characters), then its words (120 characters, filled with spaces). Inside a station's protected zone no weapon may go off: its security warns by radio, then its police engage. A ship that destroys another the security had nothing against is engaged at once. Too fast within the speed limit's radius, a ship is fined. Fines and bounties are owed to the station, and paid at its market; a station knows who flies a ship only by its radio.</p>
 
 <h3>Docking</h3>
 <p>A dock is a hangar. A hangar may hold several ships, one to a landing pad: the station clears the ship to a hangar and to one of its pads. The ship flies in through the open door and onto its pad, the only one lit red; no other pad takes it. Over the pad, turned as the pad is and level, the light turns green: the ship has only to come down. Low and slow enough, the pad's clamps take the ship and bring it to its place. Docked, the thrusters no longer move the ship; the station shuts the door once no ship it cleared to that hangar is on its way in or out. To leave, ask the station to launch: the door opens, and the clamps lift the ship and let it go. Once the ship is out of the hangar, the door shuts and the clearance is over.</p>
+<p>With no pad free, the station puts the ship in line behind those that asked before it, and calls it when its turn comes. The pad is then kept for it for a minute: ask for a dock again to confirm, and the ship is cleared. With no answer the turn goes to the next ship. A ship whose radio is off or out of reach loses its place. A pad may look empty and not be free: it is kept for a ship on its way in, or for one ahead in line, or the ship that left it is not out of the hangar yet.</p>
 <h3>The Landing Pad's Guidance</h3>
 <p>The pad's beacon tells the radio where the pad is, from as far as 1.5 km. Thirty-two bytes, all 0 when there is no beacon to hear:</p>
 <table class="ref">
@@ -861,7 +864,7 @@ COOL resident.
 <p>An application of the desktop, also in Small-C. With a ship or a cargo pod locked on the radar, SELECT starts a reading and stops it. It shows the lock, how far the reading has gone, then the ship, what its hold carries and what it can carry, and how much of it is stolen; for a pod, its seal and what is in it. BACK returns to the desktop.</p>
 
 <h2 class="cmd">COMMS<span>Radio contacts</span></h2>
-<p>An application of the desktop: BACK on the list returns to it. Works the radio from the COMMS screen and its keys. It lists the contacts: callsign, station or ship, range in kilometres, and LAWS beside the station whose laws the radio holds (DOCK if it cleared the ship to a dock). UP and DOWN move the cursor, SELECT gives the contact's options (a station: request docking, request laws, request launch; a gate: request transit, request laws; a beacon: request data; any of them, ships too: set course) and SELECT again sends the one under the cursor; BACK returns to the list. Below, the last message heard and the hangar the ship is cleared to. The bottom line gives the speed limit where the ship is and whose it is, PROTECTED ZONE inside a zone but outside its speed limit, OPEN SPACE outside the zone of the laws held, NO LAWS RECEIVED with none.</p>
+<p>An application of the desktop: BACK on the list returns to it. Works the radio from the COMMS screen and its keys. It lists the contacts: callsign, station or ship, range in kilometres, and LAWS beside the station whose laws the radio holds (DOCK if it cleared the ship to a dock). UP and DOWN move the cursor, SELECT gives the contact's options (a station: request docking, request laws, request launch; a gate: request transit, request laws; a beacon: request data; any of them, ships too: set course) and SELECT again sends the one under the cursor; BACK returns to the list. Below, the last message heard and the hangar the ship is cleared to; in line for a pad, QUEUE and its place; its turn come, CONFIRM and the seconds left, and the station's first option is CONFIRM DOCKING. The bottom line gives the speed limit where the ship is and whose it is, PROTECTED ZONE inside a zone but outside its speed limit, OPEN SPACE outside the zone of the laws held, NO LAWS RECEIVED with none.</p>
 
 <h2 class="cmd">TUNE<span>Generator tuner</span></h2>
 <p>With an interdictor's beam on the ship it takes the RADAR screen and sweeps two waves across it, the beam's above (BEAM) and the generator's below (YOU). More waves above than below: tune up. Fewer: tune down. Alike: it is tuned. A tap moves the frequency a little; held, it goes faster. A needle under the traces shows where it is at once; the traces change as the sweep gets there. Under them, how much of the beam the generator cancels (LOCK) and the strain on it (STRAIN). The screen goes back when the beam goes.</p>
@@ -874,7 +877,7 @@ COOL resident.
 <tr><td>FIRECTL</td><td>XPFC17</td></tr>
 <tr><td>RWR</td><td>XPRW15</td></tr>
 <tr><td>POWER</td><td>XPPW11</td></tr>
-<tr><td>COMMS</td><td>XPCM18</td></tr>
+<tr><td>COMMS</td><td>XPCM19</td></tr>
 <tr><td>DESK</td><td>XPDK10</td></tr>
 <tr><td>SCANNER</td><td>XPSC12</td></tr>
 <tr><td>TUNE</td><td>XPTU10</td></tr>

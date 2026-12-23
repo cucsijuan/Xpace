@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -16,7 +17,8 @@ namespace Xpace.Tests;
 ///   - it leaves from that pad, the door opened for it, and the pad rests a while before others get it;
 ///   - near a station it asks for a pad and is given the nearest free one, which it goes down onto;
 ///   - destroyed, it is gone from the universe and its owner orders another;
-///   - with no pad free it holds off and asks again.
+///   - with no pad free it holds off, in line; a pilot who asks after it is behind it: the first pad free is its, the next
+///     the pilot's, who is called, and cleared on asking again.
 ///
 /// Run: Godot --headless --fixed-fps 60 --path . res://tests/cargo_view_test.tscn
 /// Exits with 0 if every check passed.
@@ -144,6 +146,35 @@ public partial class CargoViewTest : Node
         late.NextLook = 0;
         await Seconds(7);
         Check($"with no pad free it holds ({late.Phase})", late.Phase == CargoShipRecord.Holding && late.Pad == 0);
+        Check($"it is first in line ({station.Line.PlaceOf(late.Id)})", station.Line.PlaceOf(late.Id) == 1);
+        var pilot = new RadioDevice { Name = "Pilot", Callsign = "PILOT" };
+        var small = new ShipBody { Name = "Small", Spec = GD.Load<ShipSpec>("res://assets/ship/hulls/hull_fighter.tres") };
+        small.AddChild(new Xpace.Computer.ShipComputer { Name = "ShipComputer", PowerOnAtStart = false });
+        small.AddChild(GD.Load<PackedScene>("res://scenes/ships/fighter_03_hitboxes.tscn").Instantiate());
+        small.AddChild(pilot);
+        main.Root(first.Sector).AddChild(small);
+        small.GlobalPosition = station.GlobalPosition + new Vector3(0, 1500, 0);
+        await Seconds(0.2);
+        pilot.Ask(RadioRequest.Docking, station);
+        await Seconds(1);
+        Check($"a pilot who asks now is behind it ({pilot.Place}: {pilot.Heard.LastOrDefault().Text})", pilot.Place == 2 && pilot.Dock == 0);
+        void Free(StationBook.Pad p) => state.Station("ALPHA").CargoPads.Remove(CargoShips.Key(p.Dock, p.Number));
+        StationBook.Pad[] theirs = first.Pads.Where(p => state.Station("ALPHA").CargoPads.GetValueOrDefault(CargoShips.Key(p.Dock, p.Number)) == "somebody").Take(2).ToArray();
+        Free(theirs[0]);
+        await Seconds(0.3);
+        Check("a pad comes free: it isn't the pilot's", pilot.ConfirmIn == 0 && pilot.Dock == 0);
+        pilot.Ask(RadioRequest.Docking, station);
+        await Seconds(0.7);
+        Check("asking again doesn't jump the line", pilot.Dock == 0);
+        await Seconds(8);
+        Check($"the cargo ship ahead takes it ({late.Phase}, {late.Dock}:{late.Pad})", late.Phase == CargoShipRecord.Landing && late.Dock == theirs[0].Dock && late.Pad == theirs[0].Number);
+        Check($"the pilot moves up ({pilot.Place})", pilot.Place == 1 && pilot.ConfirmIn == 0);
+        Free(theirs[1]);
+        await Seconds(1);
+        Check($"the next pad is the pilot's to confirm ({pilot.ConfirmIn:0} s: {pilot.Heard.LastOrDefault().Text})", pilot.ConfirmIn > 50 && pilot.Dock == 0);
+        pilot.Ask(RadioRequest.Docking, station);
+        await Seconds(1);
+        Check($"confirmed, cleared to it ({pilot.Dock}:{pilot.Pad})", pilot.Dock == theirs[1].Dock && pilot.Pad == theirs[1].Number && pilot.Place == 0 && station.Line.Count == 0);
         Finish();
     }
 

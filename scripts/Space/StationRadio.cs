@@ -23,7 +23,13 @@ namespace Xpace.Space;
 ///             the ship is in the hangar. A ship the station's security has
 ///             a quarrel with is refused. The door is open while a ship it
 ///             cleared is on its way in or out, and shuts once every one of
-///             them is docked;
+///             them is docked. With no pad free the ship goes in line,
+///             behind everyone who asked before, pilots and cargo ships
+///             alike (<see cref="PadQueue"/>); its turn come, the station
+///             calls it and keeps the pad <see cref="ConfirmSeconds"/> for it
+///             to ask again, which clears it; with no answer it is out of
+///             the line and the pad goes to the next. Out of radio reach, or
+///             its radio off, it loses its place;
 ///   launch    a docked ship asks to leave: the door opens, the pad lets
 ///             it go, and once it is out of the hangar the door shuts and
 ///             the clearance is over.
@@ -55,6 +61,8 @@ public partial class StationRadio : Node3D, IRadio
     /// <summary>How long traffic control takes to answer a ship that asks.</summary>
     [Export] public double ReplySeconds = 0.5;
     [Export] public double ClearanceSeconds = 300;
+    /// <summary>How long a pad is kept for the ship whose turn it is, for it to confirm.</summary>
+    [Export] public double ConfirmSeconds = 60;
     [Export] public bool On { get; set; } = true;
     /// <summary>Its operator's voice; none: one of <see cref="Voices"/>, picked by the callsign (the same on every machine).</summary>
     [Export] public RadioVoicePack Voice;
@@ -67,7 +75,12 @@ public partial class StationRadio : Node3D, IRadio
     [Export] public string ClearedText = "Cleared to dock, hangar {0}. Follow the lights in.";
     /// <summary>{0} the dock's number, {1} the pad's.</summary>
     [Export] public string ClearedPadText = "Cleared to dock, hangar {0}, pad {1}. Follow the lights in.";
-    [Export] public string NoDockText = "No hangar free. Hold outside and ask again.";
+    /// <summary>{0} its place in line.</summary>
+    [Export] public string QueuedText = "No pad free. You are number {0} in line. Hold outside, we will call you.";
+    /// <summary>{0} the dock's number, {1} the pad's, {2} the seconds to confirm.</summary>
+    [Export] public string TurnText = "Your turn: hangar {0}, pad {1}. Request docking within {2} s to confirm.";
+    [Export] public string PassedText = "No answer. Your turn went to the next ship. Ask again to get in line.";
+    [Export] public string NoPadText = "No pad here takes a ship your size. Docking denied.";
     [Export] public string DeniedText = "Docking denied.";
     [Export] public string NotOnRecordText = "Your callsign is not on record. Docking denied.";
     /// <summary>To the ships in the zone, as a hangar shuts for a ship it can't tell ({0} the hangar).</summary>
@@ -98,7 +111,11 @@ public partial class StationRadio : Node3D, IRadio
     [Export] public string ClearedSpeech = "cleared hangar_{0} follow_lights";
     /// <summary>{0} the dock's number, {1} the pad's.</summary>
     [Export] public string ClearedPadSpeech = "cleared hangar_{0} pad_{1} follow_lights";
-    [Export] public string NoDockSpeech = "no_dock";
+    [Export] public string QueuedSpeech = "no_dock";
+    /// <summary>{0} the dock's number, {1} the pad's.</summary>
+    [Export] public string TurnSpeech = "hangar_{0} pad_{1}";
+    [Export] public string PassedSpeech = "expired";
+    [Export] public string NoPadSpeech = "denied";
     [Export] public string DeniedSpeech = "denied";
     [Export] public string NotOnRecordSpeech = "not_on_record";
     [Export] public string ExpiredSpeech = "expired";
@@ -140,6 +157,15 @@ public partial class StationRadio : Node3D, IRadio
         public Node3D Held;
         public double Until;
         public bool Docked, Departing, Passing;
+    }
+
+    // A pilot's ship in line for a pad: until when the one kept for it is kept, and the place it was last told
+    private sealed class Waiting
+    {
+        public IRadioReceiver Ship;
+        public PadQueue.Wait Wait;
+        public double Until;
+        public int Told;
     }
 
     /// <summary>Its security, if the station has one (beside it in the station's scene).</summary>
@@ -188,6 +214,8 @@ public partial class StationRadio : Node3D, IRadio
     private readonly HashSet<IRadioReceiver> _inside = new();
     private readonly List<(IRadioReceiver To, RadioRequest What, double At)> _replies = new();
     private readonly List<Clearance> _cleared = new();
+    private readonly List<Waiting> _waiting = new();
+    private readonly PadQueue _line = new();
     private List<HangarDock> _docks = new();
     private double _now;
 
@@ -199,7 +227,16 @@ public partial class StationRadio : Node3D, IRadio
         World = GetWorld3D();
         All.Add(this);
     }
-    public override void _ExitTree() => All.Remove(this);
+    public override void _ExitTree()
+    {
+        All.Remove(this);
+        foreach (Waiting w in _waiting)
+            Line.Leave(w.Wait.Who);
+        _waiting.Clear();
+    }
+
+    /// <summary>Who waits for a pad here: the universe's own line, or this radio's where there is no universe.</summary>
+    public PadQueue Line => Universe.Current is { IsGuest: false } universe ? universe.State.Station(Id).Queue : _line;
 
     public override void _Ready()
     {
@@ -323,6 +360,7 @@ public partial class StationRadio : Node3D, IRadio
                 News(to);
         }
         Clearances();
+        Turns();
     }
 
     private void SendLaws(IRadioReceiver ship, bool welcome)
@@ -359,21 +397,18 @@ public partial class StationRadio : Node3D, IRadio
         if (c == null)
         {
             Node3D body = ShipOf(ship);
-            float best = float.MaxValue;
-            foreach (HangarDock d in _docks)
+            if (!_docks.Any(d => d.Pads.Count == 0 || d.Pads.Any(p => p.Fits(body))))
             {
-                float range = d.GlobalPosition.DistanceTo(ship.RadioPosition);
-                if (range < best && Free(d, body, out LandingPad pad))
-                {
-                    best = range;
-                    c = new Clearance { Dock = d, Pad = pad, Ship = ship };
-                }
-            }
-            if (c == null)
-            {
-                Say(ship, NoDockText, NoDockSpeech);
+                Say(ship, NoPadText, NoPadSpeech);
                 return;
             }
+            if (PlaceFor(ship) is not (HangarDock dock, var pad))
+            {
+                Queue(ship);
+                return;
+            }
+            Unqueue(ship);
+            c = new Clearance { Dock = dock, Pad = pad, Ship = ship };
             _cleared.Add(c);
             if (c.Pad != null)
                 c.Pad.AssignedTo = body;
@@ -387,16 +422,114 @@ public partial class StationRadio : Node3D, IRadio
         Say(ship, string.Format(c.Pad != null ? ClearedPadText : ClearedText, c.Dock.Number, number), c.Pad != null ? ClearedPadSpeech : ClearedSpeech, c.Dock.Number, number);
     }
 
-    // The dock can take the ship: not held for the station's own ships; a pad that fits it and is no one else's, or
-    // no pads and no one else in it
+    private static string Who(IRadioReceiver ship) => $"radio:{(ship as GodotObject)?.GetInstanceId()}";
+
+    // The nearest place free for the ship now, those ahead of it in line served; the one kept for it, if there is one
+    private (HangarDock Dock, LandingPad Pad)? PlaceFor(IRadioReceiver ship)
+    {
+        Node3D body = ShipOf(ship);
+        var free = new List<(HangarDock Dock, LandingPad Pad)>();
+        foreach (HangarDock d in _docks.OrderBy(d => d.GlobalPosition.DistanceTo(ship.RadioPosition)))
+            if (d.Pads.Count == 0)
+            {
+                if (Free(d, body, out _))
+                    free.Add((d, null));
+            }
+            else
+                free.AddRange(FreePads(d).Select(p => (d, p)));
+        List<(int Dock, int Pad)> spared = Line.Spared(free.Select(f => (f.Dock.Number, f.Pad?.Number ?? 0)), Who(ship));
+        (int, int)? kept = _waiting.Find(w => w.Ship == ship)?.Wait.Kept;
+        foreach (var f in free.Where(f => (f.Pad == null || f.Pad.Fits(body)) && spared.Contains((f.Dock.Number, f.Pad?.Number ?? 0)))
+                     .OrderBy(f => (f.Dock.Number, f.Pad?.Number ?? 0) == kept ? 0 : 1))
+            return f;
+        return null;
+    }
+
+    // In line, or told its place again if it is
+    private void Queue(IRadioReceiver ship)
+    {
+        Waiting w = _waiting.Find(x => x.Ship == ship);
+        if (w == null)
+        {
+            Node3D body = ShipOf(ship);
+            w = new Waiting
+            {
+                Ship = ship,
+                Wait = Line.Join(Who(ship), at => _docks.Find(d => d.Number == at.Dock) is HangarDock d && (d.Pads.Count == 0 || IsInstanceValid(body) && d.PadNumbered(at.Pad)?.Fits(body) == true), () => true),
+            };
+            _waiting.Add(w);
+        }
+        w.Told = Line.PlaceOf(w.Wait.Who);
+        ship.Queued(this, w.Told, 0);
+        Say(ship, string.Format(QueuedText, w.Told), QueuedSpeech);
+    }
+
+    private void Unqueue(IRadioReceiver ship)
+    {
+        if (_waiting.Find(x => x.Ship == ship) is not Waiting w)
+            return;
+        _waiting.Remove(w);
+        Line.Leave(w.Wait.Who);
+        if (ship is GodotObject o && IsInstanceValid(o))
+            ship.Queued(this, 0, 0);
+    }
+
+    private double _sinceTurns;
+
+    // The pilots in line: called when a pad is free for them, passed over when they don't answer, told as they move up;
+    // out of reach, off, or cleared elsewhere, out of the line
+    private void Turns()
+    {
+        _sinceTurns += GetPhysicsProcessDeltaTime();
+        if (_waiting.Count == 0 || _sinceTurns < 0.5)
+            return;
+        _sinceTurns = 0;
+        foreach (Waiting w in _waiting.ToList())
+        {
+            if (!On || w.Ship is not GodotObject o || !IsInstanceValid(o) || !w.Ship.RadioOn || w.Ship.RadioPosition.DistanceTo(GlobalPosition) > w.Ship.RadioRange ||
+                All.Any(s => s != this && s.DockOf(w.Ship) != null))
+            {
+                Unqueue(w.Ship);
+                continue;
+            }
+            if (w.Wait.Kept != null && w.Until <= _now)
+            {
+                Unqueue(w.Ship);
+                Say(w.Ship, PassedText, PassedSpeech);
+                continue;
+            }
+            (HangarDock Dock, LandingPad Pad)? free = PlaceFor(w.Ship);
+            (int Dock, int Pad)? pad = free is (HangarDock d, var p) ? (d.Number, p?.Number ?? 0) : null;
+            int place = Line.PlaceOf(w.Wait.Who);
+            if (pad != w.Wait.Kept)
+            {
+                // Someone sat on the pad kept for it (a ship that slipped in): another, or back to waiting, its place kept
+                w.Wait.Kept = pad;
+                if (pad is (int dock, int number))
+                {
+                    w.Until = _now + ConfirmSeconds;
+                    Say(w.Ship, string.Format(TurnText, dock, number, ConfirmSeconds), TurnSpeech, dock, number);
+                }
+                w.Ship.Queued(this, place, pad != null ? ConfirmSeconds : 0);
+            }
+            else if (place != w.Told && pad == null)
+                w.Ship.Queued(this, place, 0);
+            w.Told = place;
+        }
+    }
+
+    // The dock's pads nobody has. The station's own ships only pass through: they take none
+    private IEnumerable<LandingPad> FreePads(HangarDock dock) =>
+        dock.Pads.Where(p => _cleared.All(c => c.Pad != p) && !CargoOn(dock, p) && p.Occupant == null);
+
+    // The dock can take the ship: a pad that fits it and is no one else's; or no pads, no one else in it, and not held
+    // for the station's own ships
     private bool Free(HangarDock dock, Node3D ship, out LandingPad pad)
     {
         pad = null;
-        if (_cleared.Any(c => c.Dock == dock && !c.Passing && (c.Ship == null || c.Pad == null)))
-            return false;
         if (dock.Pads.Count == 0)
-            return true;
-        pad = dock.Pads.FirstOrDefault(p => p.Fits(ship) && _cleared.All(c => c.Pad != p) && !CargoOn(dock, p) && p.Occupant == null);
+            return !_cleared.Any(c => c.Dock == dock && !c.Passing);
+        pad = FreePads(dock).FirstOrDefault(p => p.Fits(ship));
         return pad != null;
     }
 
@@ -542,7 +675,7 @@ public partial class StationRadio : Node3D, IRadio
         Doors(door);
     }
 
-    /// <summary>A dock the station's own ships use (its police): opened for them, not given to anyone else meanwhile.</summary>
+    /// <summary>A dock the station's own ships use (its police): opened for them. Its pads are still given meanwhile; with none, it is no one else's.</summary>
     public void Hold(HangarDock dock, Node3D ship, double seconds)
     {
         _cleared.Add(new Clearance { Dock = dock, Held = ship, Until = _now + seconds });
@@ -592,7 +725,8 @@ public partial class StationRadio : Node3D, IRadio
     private void End(Clearance c)
     {
         _cleared.Remove(c);
-        if (c.Pad != null && c.Pad.AssignedTo == ShipOf(c.Ship))
+        // (a ship destroyed is gone, and its radio with it: its pad is nobody's)
+        if (c.Pad != null && (!IsInstanceValid(c.Pad.AssignedTo) || Valid(c.Ship) && c.Pad.AssignedTo == ShipOf(c.Ship)))
             c.Pad.AssignedTo = null;
         Doors(c.Dock);
     }
@@ -631,12 +765,14 @@ public partial class StationRadio : Node3D, IRadio
             if (c.Dock != dock)
                 continue;
             if (!c.Passing && (c.Ship == null || c.Pad == null))
-                user = c.Held ?? ShipOf(c.Ship);
+                user = c.Held ?? (Valid(c.Ship) ? ShipOf(c.Ship) : null);
             open |= c.Ship == null || c.Pad == null || !c.Docked || c.Departing;
             own |= c.Held != null;                  // the station's own ships come and go, shut or not
         }
         dock.Use(user, open && (own || !_lockedDown.Contains(dock)));
     }
+
+    private static bool Valid(IRadioReceiver ship) => ship is GodotObject o && IsInstanceValid(o);
 
     private Clearance Of(IRadioReceiver ship) => ship == null ? null : _cleared.FirstOrDefault(c => c.Ship == ship);
 

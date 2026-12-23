@@ -50,6 +50,12 @@ public partial class RemoteRadio : Node3D, IRadioReceiver
             session.Cleared(ship.NetId, from.Id, dock, pad);
     }
 
+    public void Queued(StationRadio from, int place, double confirm)
+    {
+        if (GetParent() is RemoteShip ship && SessionNode.Instance?.Session is Session session)
+            session.Queued(ship.NetId, from.Id, place, confirm);
+    }
+
     public void Hear(IRadio from, string text, string speech)
     {
         if (GetParent() is RemoteShip ship && SessionNode.Instance?.Session is Session session)

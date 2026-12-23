@@ -200,6 +200,7 @@ public partial class SessionNode : Node
         Session.FittingChanged += FittingChanged;
         Session.Requested += Requested;
         Session.DockCleared += DockCleared;
+        Session.DockQueued += DockQueued;
         Session.Thickened += (ship, density, band) => (NodeOf(ship.NetId) as Xpace.Ship.ShipBody)?.Device<Xpace.Ship.CruiseDevice>()?.Thicken(density, band);
         Session.DockChanged += (station, number, open) =>
             StationRadio.Called(station)?.Docks.FirstOrDefault(d => d.Number == number)?.Show(open);
@@ -596,6 +597,14 @@ public partial class SessionNode : Node
         if (StationRadio.Called(station) is StationRadio s && NodeOf(ship.NetId) is Node3D node &&
             node.FindChildren("*", "", true, false).OfType<IRadioReceiver>().FirstOrDefault() is IRadioReceiver radio)
             radio.Cleared(s, dock, pad);
+    }
+
+    /// <summary>The host's station has a ship of this machine in line for a pad: its radio knows its place.</summary>
+    private void DockQueued(INetEntity ship, string station, int place, int confirm)
+    {
+        if (StationRadio.Called(station) is StationRadio s && NodeOf(ship.NetId) is Node3D node &&
+            node.FindChildren("*", "", true, false).OfType<IRadioReceiver>().FirstOrDefault() is IRadioReceiver radio)
+            radio.Queued(s, place, confirm);
     }
 
     /// <summary>The host: a dock here opened or shut; every machine shows it.</summary>

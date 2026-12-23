@@ -44,7 +44,9 @@ public partial class TradeBalanceTest : Node
     private const double WaitSeconds = 600;
     private const double SettledHours = 24;
     private const double CareerHours = 20;
-    private const double OwnerHours = 100;
+    private const double OwnerHours = 160;
+    /// <summary>Their money is averaged over the last hours: it swings by a shipload or two with every ship that buys or sells.</summary>
+    private const int OwnerWindowHours = 60;
     private const double WorkStepSeconds = 30;
 
     private int _failures;
@@ -333,13 +335,20 @@ public partial class TradeBalanceTest : Node
     // What each owner has after so long with no pilot trading: its people pay, its ships buy, its upkeep costs
     private void Owners()
     {
-        GD.Print($"\nOwners, no pilot trading (credits after {OwnerHours:0} h):");
-        Advance(OwnerHours * 3600);
+        GD.Print($"\nOwners, no pilot trading (credits, average of hours {OwnerHours - OwnerWindowHours:0} to {OwnerHours:0}):");
+        Advance((OwnerHours - OwnerWindowHours) * 3600);
+        var sums = new Dictionary<string, double>();
+        for (int hour = 1; hour <= OwnerWindowHours; hour++)
+        {
+            AdvanceBoth((OwnerHours - OwnerWindowHours + hour) * 3600);
+            foreach (OrganisationRecord owner in _state.Organisations.Values)
+                sums[owner.Id] = sums.GetValueOrDefault(owner.Id) + owner.Credits / (double)OwnerWindowHours;
+        }
         foreach (OrganisationRecord owner in _state.Organisations.Values.OrderBy(o => o.Id, StringComparer.Ordinal))
         {
             long start = OrganisationCatalog.Find(owner.Id).StartingCredits;
-            GD.Print($"  {owner.Name}: {start} to {owner.Credits}");
-            Check($"{owner.Name} doesn't lose money just working", owner.Credits >= start);
+            GD.Print($"  {owner.Name}: {start} to {sums[owner.Id]:0}");
+            Check($"{owner.Name} doesn't lose money just working", sums[owner.Id] >= start);
         }
         Reset();
     }

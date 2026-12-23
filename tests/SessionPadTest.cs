@@ -102,6 +102,18 @@ public partial class SessionPadTest : Node
         var player = _origin.GetNodeOrNull<RemoteShip>("Player1");
         Check("the guest's ship shows on the host", player != null && player.Visible);
 
+        // Full: the guest goes in line; a pad free, it is called; asking again confirms
+        var queued = new List<(int Place, int Confirm)>();
+        _other.DockQueued += (e, station, place, confirm) => { if (e == ship && station == "HAVEN") queued.Add((place, confirm)); };
+        StationRecord haven = Universe.Current.State.Station("HAVEN");
+        foreach (HangarDock d in dock.Station.Docks)
+            foreach (LandingPad p in d.Pads)
+                haven.CargoPads[CargoShips.Key(d.Number, p.Number)] = "somebody";
+        _other.Request(GuestShipId, "HAVEN", (byte)RadioRequest.Docking);
+        Check("asking at a full station: the guest is in line, and told", await Until(() => queued.Count > 0 && queued[^1] == (1, 0) && Last.Contains("number 1"), 2) && _cleared.Count == 0);
+        haven.CargoPads.Clear();
+        Check($"a pad free: the guest is called ({Last})", await Until(() => queued[^1].Confirm > 50 && Last.Contains("Your turn"), 2) && _cleared.Count == 0 && !dock.IsOpen);
+
         _other.Request(GuestShipId, "HAVEN", (byte)RadioRequest.Docking);
         Check("asking for a dock: the hangar and a pad in it are cleared", await Until(() => _cleared.Count > 0 && _cleared[^1] == dock.Number && _pads[^1] != 0, 2));
         LandingPad pad = dock.PadNumbered(_pads[^1]);
@@ -216,6 +228,11 @@ public partial class SessionPadTest : Node
 
         radio.Ask(RadioRequest.Docking, traffic);
         Check("asking for a dock goes to the host", await Until(() => asked.Contains((GuestShipId, "HAVEN", (byte)RadioRequest.Docking)), 2));
+        host.Queued(GuestShipId, "HAVEN", 2, 0);
+        Check("the host has it in line: the radio knows its place", await Until(() => radio.Place == 2 && radio.ConfirmIn == 0, 2));
+        host.Queued(GuestShipId, "HAVEN", 1, 60);
+        Check("its turn: the radio counts the seconds down", await Until(() => radio.Place == 1 && radio.ConfirmIn is > 50 and < 60, 2));
+        host.Queued(GuestShipId, "HAVEN", 0, 0);
         host.Cleared(GuestShipId, "HAVEN", dock.Number, pad.Number);
         host.Dock("HAVEN", dock.Number, true);
         Check("the host clears it: the radio has it, the door opens here", await Until(() => radio.Dock == dock.Number && radio.Pad == pad.Number && dock.IsOpen, 2));

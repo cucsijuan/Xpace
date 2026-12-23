@@ -15,11 +15,11 @@ namespace Xpace.Ship;
 /// messages it heard. The radio ranges the station it holds laws from, so it
 /// knows when the ship is inside their zones.
 ///
-/// Registers: +0 type 18  +1 version 4  +2 contacts in the table
+/// Registers: +0 type 18  +1 version 5  +2 contacts in the table
 /// +3 updates so far  +4 status: bit 0 it holds a station's laws, bit 1 the
 /// ship is inside their speed limit, bit 2 asking, bit 3 off, bit 4 inside
 /// the station's protected zone, bit 5 cleared to a dock, bit 6 sending
-/// another callsign
+/// another callsign, bit 7 in line for a pad
 /// +5 write: a request to the contact in +6 (1 its laws, 2 docking, 3
 /// launch: let the docked ship go; +6 = FFh: the nearest station, or for a
 /// launch the station whose dock it is); 6: the transponder, +6 = 1 send the
@@ -31,7 +31,7 @@ namespace Xpace.Ship;
 /// The table, up to 16 entries of 16 bytes: +0 callsign (8 characters,
 /// space-padded)  +8 kind ('S' a station, 'V' a vessel)  +9 flags (bit 0 the
 /// laws held are its, bit 1 inside its speed limit, bit 2 inside its zone,
-/// bit 3 it cleared the ship to a dock)  +10 range (10 m)  +12 bearing
+/// bit 3 it cleared the ship to a dock, bit 4 it has it in line for a pad)  +10 range (10 m)  +12 bearing
 /// (binary angle, 65536 to the turn, from the nose, right positive, in the
 /// ship's horizontal plane)  +14 elevation (binary angle, up positive).
 ///
@@ -39,7 +39,9 @@ namespace Xpace.Ship;
 /// +10 the protected zone's radius (10 m)  +12 range to the station (10 m)
 /// +14 flags (as status bits 0, 1, 4, 5)  +15 the dock cleared to (0 none)
 /// +16 the speed limit's radius (10 m)  +18 the landing pad in that dock
-/// (0 none).
+/// (0 none)  +19 the ship's place in line for a pad (from 1; 0 not in line)
+/// +20 its turn come, the seconds left to confirm by asking for a dock again
+/// (0: not its turn).
 ///
 /// The messages, the newest first, 4 of 128 bytes: +0 who sent it (8
 /// characters)  +8 the words (120 characters, space-padded).
@@ -58,13 +60,13 @@ namespace Xpace.Ship;
 public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
 {
     public const int Slot = 16;
-    public const byte Type = 18, Version = 4;
+    public const byte Type = 18, Version = 5;
     public const int PadSize = 32;
     public const byte PadGuidance = 1, PadAligned = 2, PadLow = 4, PadHeld = 8, PadDocked = 16, PadLaunch = 32;
     public const int MaxContacts = 16, EntrySize = 16, LawsSize = 32;
     public const int Messages = 4, MessageSize = 128, MessageWords = 120;
     public const byte NearestStation = 0xFF;
-    public const byte StatusLaws = 1, StatusSpeedZone = 2, StatusAsking = 4, StatusOff = 8, StatusZone = 16, StatusCleared = 32, StatusSending = 64;
+    public const byte StatusLaws = 1, StatusSpeedZone = 2, StatusAsking = 4, StatusOff = 8, StatusZone = 16, StatusCleared = 32, StatusSending = 64, StatusQueued = 128;
     /// <summary>+5 = this: the transponder, +6 = 1 send the callsign at <see cref="ShipMemory.Transponder"/>, 0 the ship's own.</summary>
     public const byte TransponderCommand = 6;
 
@@ -93,6 +95,11 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
     public StationRadio DockFrom { get; private set; }
     /// <summary>The landing pad in that dock it is cleared to (0: a hangar with no pads).</summary>
     public int Pad { get; private set; }
+    /// <summary>Its place in a station's line for a pad (0: in none), and whose.</summary>
+    public int Place { get; private set; }
+    public StationRadio QueueFrom { get; private set; }
+    /// <summary>Its turn come, how long it has to confirm (asking for a dock again), seconds; 0: not its turn.</summary>
+    public double ConfirmIn { get; private set; }
     /// <summary>The ship asked the station that cleared it to let it go (docked: its pad lets go once the door opens).</summary>
     public bool Launching { get; private set; }
     public IReadOnlyList<IRadio> Contacts
@@ -207,6 +214,15 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
             _askedOf = null;
     }
 
+    public void Queued(StationRadio from, int place, double confirm)
+    {
+        if (!On || place == 0 && from != QueueFrom)
+            return;
+        Place = place;
+        QueueFrom = place == 0 ? null : from;
+        ConfirmIn = place == 0 ? 0 : confirm;
+    }
+
     public void Hear(IRadio from, string text, string speech)
     {
         if (!On)
@@ -306,6 +322,14 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
         if (listening)
             Scan();
 
+        if (QueueFrom != null && (!On || !IsInstanceValid(QueueFrom)))
+        {
+            Place = 0;                                  // off, a station forgets it
+            QueueFrom = null;
+            ConfirmIn = 0;
+        }
+        ConfirmIn = Math.Max(0, ConfirmIn - delta);
+
         float lawsRange = LawsFrom?.GlobalPosition.DistanceTo(GlobalPosition) ?? float.MaxValue;
         InsideSpeedZone = Laws != null && lawsRange <= Laws.SpeedRadius;
         InsideZone = Laws != null && lawsRange <= Laws.ZoneRadius;
@@ -318,7 +342,8 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
             entry[8] = (byte)r.Kind;
             bool theirs = ReferenceEquals(r, LawsFrom);
             entry[9] = (byte)((theirs ? 1 : 0) | (theirs && InsideSpeedZone ? 2 : 0) | (theirs && InsideZone ? 4 : 0) |
-                              (Dock != 0 && ReferenceEquals(r, DockFrom) ? 8 : 0));
+                              (Dock != 0 && ReferenceEquals(r, DockFrom) ? 8 : 0) |
+                              (Place != 0 && ReferenceEquals(r, QueueFrom) ? 16 : 0));
             Put(entry, 10, Tens(Distance(r)));
             Vector3 local = ship.GlobalBasis.Inverse() * (r.RadioPosition - GlobalPosition);
             Put(entry, 12, Angle(Mathf.Atan2(local.X, -local.Z)));
@@ -327,7 +352,8 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
 
         byte status = (byte)((Laws != null ? StatusLaws : 0) | (InsideSpeedZone ? StatusSpeedZone : 0) |
                              (_asking > 0 ? StatusAsking : 0) | (Powered ? 0 : StatusOff) |
-                             (InsideZone ? StatusZone : 0) | (Dock != 0 ? StatusCleared : 0) | (Sending != null ? StatusSending : 0));
+                             (InsideZone ? StatusZone : 0) | (Dock != 0 ? StatusCleared : 0) | (Sending != null ? StatusSending : 0) |
+                             (Place != 0 ? StatusQueued : 0));
         byte* laws = ship.Computer.Memory + ShipMemory.Base + ShipMemory.Laws;
         for (int i = 0; i < LawsSize; i++)
             laws[i] = 0;
@@ -342,6 +368,8 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
         laws[14] = (byte)(status & (StatusLaws | StatusSpeedZone | StatusZone | StatusCleared));
         laws[15] = (byte)Math.Clamp(Dock, 0, 255);
         laws[18] = (byte)Math.Clamp(Pad, 0, 255);
+        laws[19] = (byte)Math.Clamp(Place, 0, 255);
+        laws[20] = (byte)Math.Clamp(Math.Ceiling(ConfirmIn), 0, 255);
 
         byte* messages = ship.Computer.Memory + ShipMemory.Base + ShipMemory.Messages;
         for (int i = 0; i < Messages; i++)

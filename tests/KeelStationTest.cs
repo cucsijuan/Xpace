@@ -10,9 +10,9 @@ using Xpace.Space;
 namespace Xpace.Tests;
 
 /// <summary>
-/// The small station on a keel, with its hangar in a pod on the outside instead of cut into a ring:
+/// The small station on a keel, with its hangars in pods on the outside instead of cut into a ring:
 ///
-///   - it has one dock, with the hangar's two pads, and its own colours where the other stations keep theirs;
+///   - it has two docks, each with the hangar's two pads, and its own colours where the other stations keep theirs;
 ///   - shut, the door stops the way in; the pod's walls stop a way in from the side and from above;
 ///   - the keel stays out of the hangar's room, and people on foot can't get through its back wall;
 ///   - a ship that asks is cleared, the door goes up into its housing, and the way in is clear; the housing stays solid.
@@ -42,7 +42,7 @@ public partial class KeelStationTest : Node3D
         await Seconds(0.2);
 
         HangarDock[] docks = radio.Docks.ToArray();
-        Check($"one dock ({docks.Length}), with two pads", docks.Length == 1 && docks[0].Pads.Count() == 2);
+        Check($"two docks ({docks.Length}), with two pads each", docks.Length == 2 && docks.All(d => d.Pads.Count == 2));
         HangarDock dock = docks[0];
 
         Material works = GD.Load<Material>("res://assets/materials/synty_station_works.tres");
@@ -50,34 +50,36 @@ public partial class KeelStationTest : Node3D
         Check("a panel elsewhere keeps its own", Painted(plain) != works);
 
         World3D world = Sectors.WorldOf(this);
-        Check("shut, the door stops the way in", Obstacles.Segment(world, dock.ApproachPoint, dock.InsidePoint, out _, out _));
-        Node3D pod = station.GetNode<Node3D>("HangarPod");
-        Vector3 room = pod.ToGlobal(new Vector3(0, 12, -30));
-        Check("the pod's side is solid", Obstacles.Segment(world, pod.ToGlobal(new Vector3(120, 12, -30)), room, out _, out _));
-        Check("its roof is solid", Obstacles.Segment(world, pod.ToGlobal(new Vector3(0, 120, -30)), room, out _, out _));
-
         Solid keel = station.GetNode<Solid>("Keel/Solid");
-        Transform3D toPod = pod.GlobalTransform.AffineInverse() * keel.Frame;
-        bool Inside(Vector3 v) => Mathf.Abs(v.X) < 33.5f && v.Y > 0 && v.Y < 26 && v.Z < 15 && v.Z > -82.5f;
-        int clipped = Enumerable.Range(0, keel.A.Length).Count(i => Inside(toPod * keel.A[i]) || Inside(toPod * keel.B[i]) || Inside(toPod * keel.C[i]));
-        Check($"the keel stays out of the hangar ({clipped} triangles in it)", clipped == 0);
-
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
         var body = new CapsuleShape3D { Radius = 0.32f, Height = 1.8f };
-        int leaks = 0;
-        for (float x = -33; x <= 33; x += 1)
-            foreach (float y in new[] { 3.5f, 6f })
-            {
-                var walker = new PhysicsShapeQueryParameters3D
+        foreach ((string name, HangarDock door) in new[] { ("HangarPod", docks[0]), ("HangarPod2", docks[1]) })
+        {
+            Node3D side = station.GetNode<Node3D>(name);
+            Check($"{name}: shut, the door stops the way in", Obstacles.Segment(world, door.ApproachPoint, door.InsidePoint, out _, out _));
+            Vector3 room = side.ToGlobal(new Vector3(0, 12, -30));
+            Check("its side is solid", Obstacles.Segment(world, side.ToGlobal(new Vector3(120, 12, -30)), room, out _, out _));
+            Check("its roof is solid", Obstacles.Segment(world, side.ToGlobal(new Vector3(0, 120, -30)), room, out _, out _));
+            Transform3D toPod = side.GlobalTransform.AffineInverse() * keel.Frame;
+            bool Inside(Vector3 v) => Mathf.Abs(v.X) < 33.5f && v.Y > 0 && v.Y < 26 && v.Z < 15 && v.Z > -82.5f;
+            int clipped = Enumerable.Range(0, keel.A.Length).Count(i => Inside(toPod * keel.A[i]) || Inside(toPod * keel.B[i]) || Inside(toPod * keel.C[i]));
+            Check($"the keel stays out of the hangar ({clipped} triangles in it)", clipped == 0);
+            int leaks = 0;
+            for (float x = -33; x <= 33; x += 1)
+                foreach (float y in new[] { 3.5f, 6f })
                 {
-                    Shape = body, Transform = new Transform3D(pod.GlobalBasis, pod.ToGlobal(new Vector3(x, y, -78))),
-                    Motion = pod.GlobalBasis * new Vector3(0, 0, -30), CollisionMask = WalkSurface.Layer,
-                };
-                if (space.CastMotion(walker)[0] == 1)
-                    leaks++;
-            }
-        Check($"nobody walks through the back wall, doors and all ({leaks} ways through)", leaks == 0);
+                    var walker = new PhysicsShapeQueryParameters3D
+                    {
+                        Shape = body, Transform = new Transform3D(side.GlobalBasis, side.ToGlobal(new Vector3(x, y, -78))),
+                        Motion = side.GlobalBasis * new Vector3(0, 0, -30), CollisionMask = WalkSurface.Layer,
+                    };
+                    if (space.CastMotion(walker)[0] == 1)
+                        leaks++;
+                }
+            Check($"nobody walks through the back wall, doors and all ({leaks} ways through)", leaks == 0);
+        }
+        Node3D pod = station.GetNode<Node3D>("HangarPod");
 
         shipRadio.AskDocking();
         Check("a ship that asks is cleared", await Until(() => shipRadio.Dock == dock.Number, 3));
