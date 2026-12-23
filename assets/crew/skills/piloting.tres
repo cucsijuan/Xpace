@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Skill.cs" id="1_s"]
+[ext_resource type="Script" path="res://scripts/World/SkillEffect.cs" id="2_e"]
+[ext_resource type="Script" path="res://scripts/World/SkillLesson.cs" id="3_l"]
+
+[sub_resource type="Resource" id="turn_gain"]
+script = ExtResource("2_e")
+Stat = "turn_gain"
+Novice = 0.6
+Expert = 1.8
+
+[sub_resource type="Resource" id="brake_share"]
+script = ExtResource("2_e")
+Stat = "brake_share"
+Novice = 0.7
+Expert = 1.2
+
+[sub_resource type="Resource" id="avoid_seconds"]
+script = ExtResource("2_e")
+Stat = "avoid_seconds"
+Novice = 1.4
+Expert = 0.85
+
+[sub_resource type="Resource" id="handling_seconds"]
+script = ExtResource("2_e")
+Stat = "handling_seconds"
+Novice = 1.5
+Expert = 0.75
+
+[sub_resource type="Resource" id="by_flown"]
+script = ExtResource("3_l")
+Activity = "flown"
+Gain = 0.004
+
+[sub_resource type="Resource" id="by_landed"]
+script = ExtResource("3_l")
+Activity = "landed"
+Gain = 0.002
+
+[resource]
+script = ExtResource("1_s")
+Id = "piloting"
+Name = "Piloting"
+About = "Handles the ship: finer on the stick, later on the brakes, quicker in and out of a pad."
+Effects = Array[Object]([SubResource("turn_gain"), SubResource("brake_share"), SubResource("avoid_seconds"), SubResource("handling_seconds")])
+Lessons = Array[Object]([SubResource("by_flown"), SubResource("by_landed")])

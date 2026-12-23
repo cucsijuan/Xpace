@@ -66,7 +66,7 @@ public static class UniverseStore
         List<ShipOrderRecord> orders = state.ShipOrders.Values.ToList();
         yield return (Path.Combine(folder, "universe.json"), new JsonObject
         {
-            ["Version"] = state.Version, ["Clock"] = state.Clock, ["PeopleEver"] = state.PeopleEver, ["PeopleMustered"] = state.PeopleMustered,
+            ["Version"] = state.Version, ["Clock"] = state.Clock, ["PeopleEver"] = state.PeopleEver, ["CrewEver"] = state.CrewEver, ["PeopleMustered"] = state.PeopleMustered,
             ["Sightings"] = JsonSerializer.SerializeToNode(state.Sightings),
             ["NextArrival"] = JsonSerializer.SerializeToNode(state.NextArrival),
             ["Sales"] = JsonSerializer.SerializeToNode(state.Sales),
@@ -99,6 +99,7 @@ public static class UniverseStore
             throw new InvalidDataException($"the universe in {folder} was saved by a newer version of the game ({version})");
         state.Clock = universe["Clock"]?.GetValue<double>() ?? 0;
         state.PeopleEver = universe["PeopleEver"]?.GetValue<int>() ?? 0;
+        state.CrewEver = universe["CrewEver"]?.GetValue<int>() ?? 0;
         state.PeopleMustered = universe["PeopleMustered"]?.GetValue<bool>() ?? false;
         state.Sightings = universe["Sightings"]?.Deserialize<Dictionary<string, Sighting>>() ?? new();
         state.NextArrival = universe["NextArrival"]?.Deserialize<Dictionary<int, double>>() ?? new();

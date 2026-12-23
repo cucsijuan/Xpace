@@ -139,6 +139,7 @@ public partial class Universe : Node
         Contracts.Rules = map?.Contracts ?? new ContractRules();
         Contracts.Story = map?.Story ?? Array.Empty<StoryChain>();
         Answer(Contracts.Topic, Xpace.Space.ContractBoard.Desk);
+        Answer(Crews.Topic, Crews.Desk);
         CargoShips.Muster(State, Book, Account);
         Populate(map);
         Answer(FuelTopic, (pilot, text) =>
@@ -430,6 +431,9 @@ public partial class Universe : Node
         if (PilotOf(ship) is PilotRecord pilot)
         {
             Spill(ship, pilot);
+            Crews.Lost(State, pilot.Ship);
+            if (SessionNode.Instance?.IdOf(ship) is ushort lost)
+                TellCrew(lost);
             pilot.Ship.Magazine.Clear();
             pilot.Ship.Fuel = -1;
             Touch(pilot);
@@ -674,6 +678,7 @@ public partial class Universe : Node
         _session = null;
         _peers.Clear();
         _documents.Clear();
+        _crews.Clear();
         _mine = null;
     }
 
@@ -715,6 +720,36 @@ public partial class Universe : Node
         }
     }
 
+    // ---------- who is aboard ----------
+
+    private readonly Dictionary<ushort, Crews.View> _crews = new();
+
+    /// <summary>Who is aboard a ship changed, as this machine knows it (its session id): see <see cref="CrewSeen"/>.</summary>
+    public event Action<ushort> CrewChanged;
+
+    /// <summary>The people aboard a ship of the scene, by its session id (0: this machine's own ship): only the universe's owner has them.</summary>
+    public ICrewed CrewOf(ushort ship) =>
+        IsGuest ? null : ship == 0 ? Me?.Ship : CrewOf(SessionNode.Instance?.NodeOf(ship));
+
+    public ICrewed CrewOf(Node3D ship) =>
+        IsGuest || ship == null ? null
+        : ship is Xpace.Ship.ShipBody { RecordId.Length: > 0 } body && State.CargoShips.TryGetValue(body.RecordId, out CargoShipRecord record) ? record
+        : PilotOf(ship)?.Ship;
+
+    /// <summary>Who is aboard a ship as last told (on a guest, ask first: <see cref="Crews.AskAboard"/>), or null.</summary>
+    public List<CrewMember> CrewSeen(ushort ship) => CrewOf(ship)?.Aboard ?? _crews.GetValueOrDefault(ship)?.Aboard;
+
+    /// <summary>The universe's owner tells every machine who is aboard a ship: after any change to it.</summary>
+    public void TellCrew(ushort ship)
+    {
+        if (CrewOf(ship) is not ICrewed crewed)
+            return;
+        _dirty = true;
+        CrewChanged?.Invoke(ship);
+        foreach (byte peer in _peers.Keys)
+            _session?.SendDocument(peer, Crews.Topic, Crews.Write(ship, crewed));
+    }
+
     /// <summary>The latest answer on <paramref name="topic"/> (null: none yet).</summary>
     public string Document(string topic) => _documents.GetValueOrDefault(topic);
 
@@ -733,6 +768,11 @@ public partial class Universe : Node
         }
         else
             _documents[topic] = text;
+        if (topic == Crews.Topic && Crews.Read(text) is Crews.View view)
+        {
+            _crews[view.Ship] = view;
+            CrewChanged?.Invoke(view.Ship);
+        }
         Changed?.Invoke(topic);
     }
 

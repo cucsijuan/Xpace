@@ -25,7 +25,7 @@ public static class People
             PeopleLine line = spec.Lines[l];
             if (line?.Model == null)
                 continue;
-            int have = state.People.Values.Count(p => p.Line == l);
+            int have = state.People.Values.Count(p => p.Line == l && p.Employer == "");
             for (; have < line.Count; have++)
             {
                 if (state.PeopleMustered && state.Clock < state.NextArrival.GetValueOrDefault(l))
@@ -71,7 +71,7 @@ public static class People
         return person;
     }
 
-    private static string Pick(string[] names, int serial, int stride) =>
+    internal static string Pick(string[] names, int serial, int stride) =>
         names.Length == 0 ? $"Pilot{serial}" : names[(int)((uint)(serial * stride + serial / Math.Max(names.Length, 1)) % names.Length)];
 
     /// <summary>The person's own ship, the one they fly.</summary>

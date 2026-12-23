@@ -122,7 +122,10 @@ public static class CargoShips
         if (state.CargoShips.GetValueOrDefault(id)?.Owner is string owner && state.People.ContainsKey(owner) &&
             !state.CargoShips.Values.Any(s => s.Id != id && s.Owner == owner))
             People.Died(state, owner);
-        if (!state.CargoShips.Remove(id, out CargoShipRecord ship) || ship.Dock == 0)
+        if (!state.CargoShips.Remove(id, out CargoShipRecord ship))
+            return;
+        Crews.Lost(state, ship, ship.Owner);
+        if (ship.Dock == 0)
             return;
         state.Station(ship.Phase == CargoShipRecord.Landing ? ship.Going : ship.At).CargoPads.Remove(Key(ship.Dock, ship.Pad));
     }
@@ -414,6 +417,7 @@ public static class CargoShips
     {
         if (!ResourceLoader.Exists(ship.Model) || Xpace.World.ResourceCache.Load<ShipModel>(ship.Model) is not ShipModel model || model.Hull == null || model.Generator == null)
             return;
+        Crews.Man(ship, state, Population);
         switch (ship.Phase)
         {
             case CargoShipRecord.Parked:
@@ -428,7 +432,7 @@ public static class CargoShips
                 if (model.Scout)
                 {
                     if (!Scout(ship, model, state, book, account))
-                        ship.NextLook = state.Clock + model.WaitSeconds;
+                        ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
                     return;
                 }
                 if (model.Escort)
@@ -443,15 +447,15 @@ public static class CargoShips
                 else if (state.People.TryGetValue(ship.Owner, out PersonRecord person) && People.Lives(person, ship, state))
                 {
                     if (!People.Plan(ship, model, person, Population, state, book, account))
-                        ship.NextLook = state.Clock + model.WaitSeconds;
+                        ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
                 }
                 else if (book.Find(ship.Home) is StationBook.Station home && OwnerOf(state, home) != ship.Owner)
                 {
                     if (!People.Wander(ship, model, account(ship.Owner), state, book, account))
-                        ship.NextLook = state.Clock + model.WaitSeconds;
+                        ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
                 }
                 else if (!Plan(ship, model, state, book, account))
-                    ship.NextLook = state.Clock + model.WaitSeconds;
+                    ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
                 return;
             case CargoShipRecord.Flying:
                 Interdiction.Work(ship, model, state, book);
@@ -712,7 +716,11 @@ public static class CargoShips
                 Market.Repair(Bring(state, stores, account), stores.Goods, model.Hull, 1 - ship.Hull, money, account(OwnerOf(state, stores)), (long)(money.Credits * model.FuelMoneyShare)) >= 0)
                 ship.Hull = 1;
         }
-        ship.NextLook = state.Clock + model.HandlingSeconds;
+        ship.NextLook = state.Clock + model.HandlingSeconds * ship.Hands("handling_seconds");
+        Crews.Learn(ship, state, Crews.Flown, Math.Max(0, state.Clock - ship.Left) / 3600);
+        Crews.Learn(ship, state, Crews.Tuned, ship.TunedSeconds / 60);
+        ship.TunedSeconds = 0;
+        Crews.Learn(ship, state, Crews.Landed);
         if (ship.State == CargoShipRecord.Fetching)
         {
             Load(ship, model, state, book, account);
@@ -910,7 +918,7 @@ public static class CargoShips
             return;
         double fuel = ship.Fuel < 0 ? tank : ship.Fuel;
         double need = (book.Seconds(from, to, model, ship.Tonnes) - model.HandlingSeconds) * model.Generator.FuelPerHour / 3600;
-        double wanted = Math.Min(tank, need * (1 + model.FuelMargin));
+        double wanted = Math.Min(tank, need * (1 + model.FuelMargin * ship.Hands("fuel_margin")));
         if (fuel < wanted && account(ship.Owner) is IAccount money)
             Market.Refill(Bring(state, from, account), from.Goods, money, ref fuel, wanted, account(OwnerOf(state, from)), (long)(money.Credits * model.FuelMoneyShare), out _);
         ship.Dry = fuel < need;
@@ -1008,6 +1016,8 @@ public static class CargoShips
             Market.Hand(record, line, ship.Tonnes, account(ship.Owner), account(OwnerOf(state, home)));
             ship.Delivered += ship.Tonnes;
         }
+        if (ship.Tonnes > 0)
+            Crews.Learn(ship, state, Crews.Traded);
         ship.Tonnes = 0;
         ship.Good = "";
     }

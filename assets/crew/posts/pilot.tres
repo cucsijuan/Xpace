@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CrewPost" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/CrewPost.cs" id="1_s"]
+[ext_resource type="Resource" path="res://assets/crew/skills/piloting.tres" id="s_piloting"]
+[ext_resource type="Resource" path="res://assets/crew/skills/combat.tres" id="s_combat"]
+[ext_resource type="Resource" path="res://assets/crew/skills/engineering.tres" id="s_engineering"]
+[ext_resource type="Resource" path="res://assets/crew/skills/trading.tres" id="s_trading"]
+
+[resource]
+script = ExtResource("1_s")
+Id = "pilot"
+Name = "Pilot"
+Skills = Array[Object]([ExtResource("s_piloting"), ExtResource("s_combat"), ExtResource("s_engineering"), ExtResource("s_trading")])

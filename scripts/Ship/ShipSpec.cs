@@ -55,6 +55,10 @@ public partial class ShipSpec : Resource
     /// <summary>What the main motor draws at full thrust from the engines capacitor, if the ship has a power plant (MW).</summary>
     [Export] public float ThrustMegawatts = 4f;
 
+    [ExportGroup("Crew")]
+    /// <summary>The places its crew works from (none listed: the pilot's, <see cref="Xpace.World.Crews.PlacesOf"/>).</summary>
+    [Export] public Xpace.World.CrewPlace[] Posts = System.Array.Empty<Xpace.World.CrewPlace>();
+
     [ExportGroup("Compartments")]
     /// <summary>
     /// The hull's internal compartments, by the largest size of module each takes. A module of size n is twice one of

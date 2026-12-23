@@ -2,8 +2,8 @@ using Godot;
 
 namespace Xpace.World;
 
-/// <summary>How people of a kind live: what they do for money.</summary>
-public enum Livelihood { Trader, Hunter, Pirate }
+/// <summary>How people of a kind live: what they do for money (crew: they work for someone else).</summary>
+public enum Livelihood { Trader, Hunter, Pirate, Crew }
 
 /// <summary>People of one kind the universe keeps going: how many, with what ship and what they start with.</summary>
 [GlobalClass]

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Skill.cs" id="1_s"]
+[ext_resource type="Script" path="res://scripts/World/SkillEffect.cs" id="2_e"]
+[ext_resource type="Script" path="res://scripts/World/SkillLesson.cs" id="3_l"]
+
+[sub_resource type="Resource" id="laser_cone"]
+script = ExtResource("2_e")
+Stat = "laser_cone"
+Novice = 2.0
+Expert = 0.7
+
+[sub_resource type="Resource" id="gun_cone"]
+script = ExtResource("2_e")
+Stat = "gun_cone"
+Novice = 1.5
+Expert = 0.7
+
+[sub_resource type="Resource" id="missile_interval"]
+script = ExtResource("2_e")
+Stat = "missile_interval"
+Novice = 1.5
+Expert = 0.7
+
+[sub_resource type="Resource" id="countermeasure_interval"]
+script = ExtResource("2_e")
+Stat = "countermeasure_interval"
+Novice = 2.0
+Expert = 0.6
+
+[sub_resource type="Resource" id="bearing_rate_threat"]
+script = ExtResource("2_e")
+Stat = "bearing_rate_threat"
+Novice = 0.6
+Expert = 1.3
+
+[sub_resource type="Resource" id="jink_amount"]
+script = ExtResource("2_e")
+Stat = "jink_amount"
+Novice = 0.6
+Expert = 1.4
+
+[sub_resource type="Resource" id="by_killed"]
+script = ExtResource("3_l")
+Activity = "killed"
+Gain = 0.05
+
+[resource]
+script = ExtResource("1_s")
+Id = "combat"
+Name = "Combat"
+About = "Fights the ship: fires only on the mark, sees a missile coming sooner, and throws decoys faster."
+Effects = Array[Object]([SubResource("laser_cone"), SubResource("gun_cone"), SubResource("missile_interval"), SubResource("countermeasure_interval"), SubResource("bearing_rate_threat"), SubResource("jink_amount")])
+Lessons = Array[Object]([SubResource("by_killed")])

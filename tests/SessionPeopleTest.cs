@@ -77,6 +77,27 @@ public partial class SessionPeopleTest : Node
             return;
         }
 
+        // Posts aboard: the host says who is where; only someone aboard sits down
+        Crews.View crew = null;
+        int told = 0;
+        _code.DocumentArrived += (topic, text) => { if (topic == Crews.Topic) { crew = Crews.Read(text); told++; } };
+        string Wish(string place) => System.Text.Json.JsonSerializer.Serialize(new { Ship = GuestShipId, Place = place });
+        _code.Ask(Crews.Topic, Wish("pilot"));
+        Check("a guest who isn't aboard gets no seat", await Run(120, () => crew != null) && crew.Aboard.Count == 0);
+        Crews.Board(ace.Ship, "ace-pilot");
+        crew = null;
+        _code.Ask(Crews.Topic, Wish("pilot"));
+        Check("aboard, the guest sits at the controls, on the host too", await Run(120, () => crew != null) && crew.Ship == GuestShipId && crew.Aboard.Single().At == "pilot" && Crews.At(ace.Ship, CrewPost.Pilot) == "ace-pilot");
+        await Run(30);
+        crew = null;
+        Crews.Leave(ace.Ship, "ace-pilot");
+        Universe.Current.TellCrew(GuestShipId);
+        Check("any change on the host, every guest hears of", await Run(120, () => crew != null) && crew.Aboard.Single().At == "");
+        crew = null;
+        _code.Ask(Crews.Topic, "nonsense");
+        await Run(60);
+        Check("nonsense is not answered", crew == null);
+
         ace.Ship.Cargo["iron"] = 4;
         Universe.Current.Touch(ace);
 

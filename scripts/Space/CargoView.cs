@@ -567,9 +567,9 @@ public partial class CargoView : Node
         Spill(record, ship);
     }
 
-    // Who is aboard: a person is their own crew; a company's ships have people of its own kind, until crews have names
+    // Who is at the controls; nobody in particular: people of the owner's kind
     private static Personality CrewOf(CargoShipRecord record, UniverseState state) =>
-        state.People.GetValueOrDefault(record.Owner)?.Personality ?? OrganisationCatalog.Find(record.Owner)?.Personality ?? Ordinary;
+        state.People.GetValueOrDefault(Crews.At(record, CrewPost.Pilot) ?? record.Owner)?.Personality ?? OrganisationCatalog.Find(record.Owner)?.Personality ?? Ordinary;
 
     private static readonly Personality Ordinary = new();
 
@@ -614,6 +614,8 @@ public partial class CargoView : Node
             _killers[ship] = by;
         if (Universe.Current is not Universe { IsGuest: false } universe || victim == null || by == null || victim == by)
             return;
+        if (by is ShipBody { RecordId.Length: > 0 } winner && universe.State.CargoShips.TryGetValue(winner.RecordId, out CargoShipRecord hunter))
+            Crews.Learn(hunter, universe.State, Crews.Killed);
         if (universe.ActorOf(victim) is not string killed)
             return;
         Contracts.Killed(universe.State, killed, universe.ActorOf(by), universe.Account);
@@ -658,6 +660,7 @@ public partial class CargoView : Node
             hull.Insured = false;
         if (ship.FindChildren("*", "", true, false).OfType<CruiseDevice>().FirstOrDefault() is CruiseDevice cruise)
             cruise.Spec = model.Generator;
+        Crews.Man(record, Universe.Current.State, Universe.Current.Population);
         _duties[record.Id] = new EscortDuty { Fights = model.Escort || model.Fights };
         if (Universe.Current.State.People.TryGetValue(record.Owner, out PersonRecord person))
         {
@@ -670,7 +673,10 @@ public partial class CargoView : Node
         foreach (RadioDevice set in parts.OfType<RadioDevice>())
             set.Powered = !record.Unseen;                  // slipping in or out, from the first step
         foreach (FighterAi pilot in parts.OfType<FighterAi>())
+        {
             pilot.Engagement = _duties[record.Id];
+            pilot.FlownBy(record.Levels);
+        }
         var run = new CargoRun(record, model, fix, root);
         ship.Transform = run.Pose(fix);
         ship.Holder = run;

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Skill.cs" id="1_s"]
+[ext_resource type="Script" path="res://scripts/World/SkillEffect.cs" id="2_e"]
+[ext_resource type="Script" path="res://scripts/World/SkillLesson.cs" id="3_l"]
+
+[sub_resource type="Resource" id="tune_seconds"]
+script = ExtResource("2_e")
+Stat = "tune_seconds"
+Novice = 1.8
+Expert = 0.5
+
+[sub_resource type="Resource" id="by_tuned"]
+script = ExtResource("3_l")
+Activity = "tuned"
+Gain = 0.01
+
+[sub_resource type="Resource" id="by_flown"]
+script = ExtResource("3_l")
+Activity = "flown"
+Gain = 0.001
+
+[resource]
+script = ExtResource("1_s")
+Id = "engineering"
+Name = "Engineering"
+About = "Works the ship's machines: follows an interdictor's frequency sooner."
+Effects = Array[Object]([SubResource("tune_seconds")])
+Lessons = Array[Object]([SubResource("by_tuned"), SubResource("by_flown")])

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CrewPost" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/CrewPost.cs" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+Id = "docking_operator"
+Name = "Docking operator"

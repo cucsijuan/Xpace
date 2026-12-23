@@ -134,7 +134,7 @@ public static class Solvency
         long price = sale.PriceAt(state.Clock);
         // Organisations and free people alike: a person who saved enough for a station founds a company of their own
         string buyer = state.Organisations.Values.Select(o => (Id: o.Id, Account: (IAccount)o))
-            .Concat(state.People.Values.Select(p => (Id: p.Id, Account: (IAccount)p)))
+            .Concat(state.People.Values.Where(p => p.Employer == "").Select(p => (Id: p.Id, Account: (IAccount)p)))
             .Where(b => b.Id != sale.Seller && b.Id != Abandoned && Wants(b.Id, b.Account, sale, price, state, book))
             .OrderByDescending(b => b.Account.Nature?.Ambition ?? 0).ThenBy(b => b.Id, StringComparer.Ordinal).Select(b => b.Id).FirstOrDefault();
         if (buyer != null)
@@ -174,6 +174,7 @@ public static class Solvency
             if (state.CargoShips.TryGetValue(sale.Item, out CargoShipRecord ship))
             {
                 ship.Owner = buyer;
+                Crews.Serve(ship, buyer, state);
                 ship.Home = book.Stations.Where(s => CargoShips.OwnerOf(state, s) == buyer).Select(s => s.Id).FirstOrDefault() ?? ship.Home;
             }
             return true;

@@ -10,6 +10,8 @@ namespace Xpace.World;
 public partial class PopulationSpec : Resource
 {
     [Export] public PeopleLine[] Lines = [];
+    /// <summary>Those who fly for others: the companies' ships have one each (none: nobody in particular flies them).</summary>
+    [Export] public CrewSpec Crew;
     [Export] public string[] FirstNames = [];
     [Export] public string[] Surnames = [];
     /// <summary>How near one ship must pass another for it to be noticed and gone for (m).</summary>

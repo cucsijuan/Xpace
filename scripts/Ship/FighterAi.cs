@@ -187,6 +187,24 @@ public partial class FighterAi : Node
 
     public FighterAi() => Route = new Spots(this);
 
+    /// <summary>
+    /// It is flown by a crew this good (by skill; null: nobody in particular): the numbers of its hands and its
+    /// judgement, by their names in a <see cref="Xpace.World.SkillEffect"/>. Once, before it flies.
+    /// </summary>
+    public void FlownBy(IReadOnlyDictionary<string, double> levels)
+    {
+        float By(string stat) => (float)Xpace.World.SkillCatalog.Factor(levels, stat);
+        TurnGain *= By("turn_gain");
+        BrakeShare = MathF.Min(BrakeShare * By("brake_share"), 0.95f);
+        AvoidSeconds *= By("avoid_seconds");
+        GunCone *= By("gun_cone");
+        LaserCone *= By("laser_cone");
+        MissileInterval *= By("missile_interval");
+        CountermeasureInterval *= By("countermeasure_interval");
+        BearingRateThreat *= By("bearing_rate_threat");
+        JinkAmount = MathF.Min(JinkAmount * By("jink_amount"), 1);
+    }
+
     public override void _Ready()
     {
         _ship = GetParent<ShipBody>();

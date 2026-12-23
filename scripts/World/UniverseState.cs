@@ -38,6 +38,8 @@ public sealed class UniverseState
     /// <summary>How many people have come so far (it numbers them), and whether the first ones were given their ships.</summary>
     public int PeopleEver { get; set; }
     public bool PeopleMustered { get; set; }
+    /// <summary>How many people were ever hired to fly for others (it numbers them).</summary>
+    public int CrewEver { get; set; }
     /// <summary>When someone new may come for each line of the population.</summary>
     public Dictionary<int, double> NextArrival { get; set; } = new();
     /// <summary>What is on sale now (<see cref="Solvency"/>).</summary>
@@ -86,7 +88,7 @@ public sealed class UniverseState
 }
 
 /// <summary>A working cargo ship: it exists here, wherever it is and whether anyone sees it or not (<see cref="CargoShips"/>).</summary>
-public sealed class CargoShipRecord
+public sealed class CargoShipRecord : ICrewed
 {
     public const string Waiting = "waiting", Fetching = "fetching", Returning = "returning", Escorting = "escorting", Scouting = "scouting";
     public const string Parked = "parked", Flying = "flying", Holding = "holding", Landing = "landing";
@@ -143,6 +145,14 @@ public sealed class CargoShipRecord
     public double WorkedTo { get; set; }
     public double ShownAt { get; set; } = -10;
     [JsonIgnore] public CrewTuner Crew { get; } = new();
+    /// <summary>Who is aboard (<see cref="Crews"/>), and how good those at its posts are, by skill (null: nobody in particular).</summary>
+    public List<CrewMember> Aboard { get; set; } = new();
+    [JsonIgnore] public Dictionary<string, double> Levels { get; set; }
+    /// <summary>How long its crew has worked the generator against a beam on this voyage.</summary>
+    public double TunedSeconds { get; set; }
+    [JsonIgnore] Xpace.Ship.ShipSpec ICrewed.Spec => CargoShips.ModelOf(this)?.Hull;
+    /// <summary>What a number of its model's is multiplied by in its crew's hands.</summary>
+    public double Hands(string stat) => SkillCatalog.Factor(Levels, stat);
     /// <summary>Its way, once asked for, while it flies.</summary>
     [JsonIgnore] public List<StationBook.Leg> Legs { get; set; }
     /// <summary>When on that way, in seconds out, a fixed interdictor can reach it.</summary>
@@ -252,6 +262,10 @@ public sealed class PersonRecord : IAccount, IRemembers
     public Dictionary<string, StationNews> Known { get; set; } = new();
     public List<MemoryEntry> Memories { get; set; } = new();
     public int MemoryRoom { get; set; } = 16;
+    /// <summary>Who they work for, as an owner (<see cref="StationRecord.Owner"/>; empty: themselves).</summary>
+    public string Employer { get; set; } = "";
+    /// <summary>How good they are at each skill, by its id, 0 to 1 (not there: <see cref="Skill.Ordinary"/>).</summary>
+    public Dictionary<string, double> Skills { get; set; } = new();
     /// <summary>When their money ran out (below 0: they have some).</summary>
     public double BrokeSince { get; set; } = -1;
     /// <summary>The actor they are after (empty: nobody).</summary>
@@ -359,7 +373,7 @@ public sealed class ItemRecord
 }
 
 /// <summary>A pilot's ship: its hull and what its hold carries.</summary>
-public sealed class ShipRecord
+public sealed class ShipRecord : ICrewed
 {
     /// <summary>The hull every new pilot is given.</summary>
     public const string StarterHull = "res://assets/ship/hulls/hull_fighter.tres";
@@ -369,6 +383,10 @@ public sealed class ShipRecord
 
     /// <summary>The hull's spec (a <see cref="Xpace.Ship.ShipSpec"/> resource's path).</summary>
     public string Hull { get; set; } = StarterHull;
+
+    /// <summary>Who is aboard (<see cref="Crews"/>).</summary>
+    public List<CrewMember> Aboard { get; set; } = new();
+    [JsonIgnore] Xpace.Ship.ShipSpec ICrewed.Spec => Godot.ResourceLoader.Exists(Hull) ? ResourceCache.Load<Xpace.Ship.ShipSpec>(Hull) : null;
 
     /// <summary>Tonnes of each good aboard, by the good's id (<see cref="Good.Id"/>).</summary>
     public Dictionary<string, int> Cargo { get; set; } = new();

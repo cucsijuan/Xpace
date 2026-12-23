@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Skill" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Skill.cs" id="1_s"]
+[ext_resource type="Script" path="res://scripts/World/SkillEffect.cs" id="2_e"]
+[ext_resource type="Script" path="res://scripts/World/SkillLesson.cs" id="3_l"]
+
+[sub_resource type="Resource" id="wait_seconds"]
+script = ExtResource("2_e")
+Stat = "wait_seconds"
+Novice = 1.5
+Expert = 0.6
+
+[sub_resource type="Resource" id="fuel_margin"]
+script = ExtResource("2_e")
+Stat = "fuel_margin"
+Novice = 1.4
+Expert = 0.6
+
+[sub_resource type="Resource" id="handling_seconds"]
+script = ExtResource("2_e")
+Stat = "handling_seconds"
+Novice = 1.2
+Expert = 0.9
+
+[sub_resource type="Resource" id="by_traded"]
+script = ExtResource("3_l")
+Activity = "traded"
+Gain = 0.01
+
+[resource]
+script = ExtResource("1_s")
+Id = "trading"
+Name = "Trading"
+About = "Finds the next load sooner, takes no more fuel than it needs, and turns a ship round quicker."
+Effects = Array[Object]([SubResource("wait_seconds"), SubResource("fuel_margin"), SubResource("handling_seconds")])
+Lessons = Array[Object]([SubResource("by_traded")])

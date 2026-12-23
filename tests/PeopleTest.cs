@@ -68,7 +68,7 @@ public partial class PeopleTest : Node
         CargoShips.Muster(state, book, Account);
         People.Muster(state, population, book, Account);
         int wanted = population.Lines.Sum(l => l.Count);
-        Check($"{state.People.Count} people, as the population says", state.People.Count == wanted);
+        Check($"{state.People.Count} people, as the population says", state.People.Values.Count(p => p.Employer == "") == wanted);
         Check("everyone has a first name and a surname", state.People.Values.All(p => p.First != "" && p.Last != ""));
         Check($"names differ ({string.Join(", ", state.People.Values.Select(p => p.Name))})", state.People.Values.Select(p => p.Name).Distinct().Count() == wanted);
         Check("everyone has a ship of their own", state.People.Keys.All(id => state.CargoShips.Values.Any(s => s.Owner == id)));
@@ -114,10 +114,10 @@ public partial class PeopleTest : Node
         CargoShips.Lose(state, state.CargoShips.Values.First(s => s.Owner == pirate.Id).Id);
         Check("a person who loses their ship is gone", !state.People.ContainsKey(pirate.Id));
         People.Muster(state, population, book, Account);
-        Check("nobody comes at once to take their place", state.People.Count == wanted - 1);
+        Check("nobody comes at once to take their place", state.People.Values.Count(p => p.Employer == "") == wanted - 1);
         state.Clock += population.Lines[2].ReplaceHours * 3600 + 1;
         People.Muster(state, population, book, Account);
-        Check("in time a newcomer does, ordering a ship from a yard", state.People.Count == wanted && state.ShipOrders.Values.Any(o => o.Owner.StartsWith(PersonRecord.OwnerPrefix)));
+        Check("in time a newcomer does, ordering a ship from a yard", state.People.Values.Count(p => p.Employer == "") == wanted && state.ShipOrders.Values.Any(o => o.Owner.StartsWith(PersonRecord.OwnerPrefix)));
 
         // Stolen goods go for less than a market pays, and only where the owner asks no questions
         PersonRecord fence = state.People.Values.First(p => p.Livelihood == "Hunter" && p != hunter);
@@ -230,7 +230,7 @@ public partial class PeopleTest : Node
         Check($"with everything in its favour it holds on to the last ({crew.JettisonAt(1e6, 0, true):0.00})", Math.Abs(crew.JettisonAt(1e6, 0, true) - crew.JettisonLastHull) < 0.001f);
         Check($"with nothing to hold on for, it starts at the first limit ({crew.JettisonAt(0, 1e6f, false):0.00})", Math.Abs(crew.JettisonAt(0, 1e6f, false) - crew.JettisonBelowHull) < 0.001f);
         ShipHull hull = prey.Find<ShipHull>();
-        Personality aboard = OrganisationCatalog.Find(victim.Owner).Personality;
+        Personality aboard = state.People[Crews.At(victim, CrewPost.Pilot)].Personality;
         double chance = aboard.JettisonChance;
         aboard.JettisonChance = 0;
         hull.Burn(hull.Left - hull.Integrity * 0.4f);

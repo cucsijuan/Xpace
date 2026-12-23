@@ -9,6 +9,12 @@
 [ext_resource type="Resource" path="res://assets/personalities/shady.tres" id="5_shady"]
 [ext_resource type="Resource" path="res://assets/personalities/mediator.tres" id="6_mediator"]
 
+[ext_resource type="Script" path="res://scripts/World/CrewSpec.cs" id="1_crew"]
+
+[sub_resource type="Resource" id="crew"]
+script = ExtResource("1_crew")
+Personalities = Array[Object]([ExtResource("3_steady"), ExtResource("6_mediator"), ExtResource("4_aggressive")])
+
 [sub_resource type="Resource" id="traders"]
 script = ExtResource("1_line")
 Livelihood = 0
@@ -44,6 +50,7 @@ Savings = 2000
 
 [resource]
 script = ExtResource("1_pop")
+Crew = SubResource("crew")
 Lines = Array[Object]([SubResource("traders"), SubResource("hunters"), SubResource("pirates"), SubResource("redhold_pirates")])
 FirstNames = PackedStringArray("Ada", "Bruno", "Carmen", "Dario", "Elena", "Fermin", "Greta", "Hugo", "Ines", "Joaquin", "Katya", "Lucio", "Marta", "Nestor", "Olga", "Pablo", "Quira", "Rafael", "Sofia", "Tomas", "Ursula", "Victor", "Wanda", "Ximena", "Yago", "Zoe")
 Surnames = PackedStringArray("Acosta", "Bianchi", "Castro", "Dorn", "Esposito", "Ferrer", "Galvan", "Haddad", "Ibarra", "Jensen", "Kovacs", "Lombardi", "Moreno", "Novak", "Okafor", "Paz", "Quiroga", "Rossi", "Sato", "Torres", "Ueda", "Vidal", "Weber", "Yilmaz", "Zapata")

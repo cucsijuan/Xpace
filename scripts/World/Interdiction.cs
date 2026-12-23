@@ -56,7 +56,9 @@ public static class Interdiction
         }
         if (!generator.On)
             beam = 0;                                   // out of cruise (spooling up again too) no beam holds it
-        float tuneTo = ship.Crew.Hear(beam > 0, band, dt, model.CrewTuneSeconds);
+        float tuneTo = ship.Crew.Hear(beam > 0, band, dt, model.CrewTuneSeconds * ship.Hands("tune_seconds"));
+        if (beam > 0)
+            ship.TunedSeconds += dt;
         generator.Step(spec, Voyage.Density(space, at), beam, band, tuneTo, dt);
         if (!generator.On)
             generator.Start(spec);
