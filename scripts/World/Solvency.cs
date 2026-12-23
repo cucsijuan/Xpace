@@ -143,11 +143,16 @@ public static class Solvency
             Abandon(sale, state, book, account);
     }
 
-    // It has to have the money with some left, as much of it as it dares; a ship needs a station to work for
+    // It has to have the money with some left, as much of it as it dares, and enough after it to run what it would own
+    // for longer than it would hold out broke: else what one sale brings goes on the next bargain, and it never recovers.
+    // A ship needs a station to work for
     private static bool Wants(string id, IAccount who, SaleRecord sale, long price, UniverseState state, StationBook book)
     {
         Personality nature = who.Nature ?? Ordinary;
         if (price > who.Credits * nature.Ambition || BrokeSince(who) >= 0)
+            return false;
+        double upkeep = Upkeep(id, state, book) + (sale.Kind == SaleRecord.Station ? book.Find(sale.Item)?.Upkeep ?? 0 : 0);
+        if (who.Credits - price < upkeep * (nature.ReserveHours + nature.GraceHours))
             return false;
         return sale.Kind == SaleRecord.Station || book.Stations.Any(s => CargoShips.OwnerOf(state, s) == id);
     }

@@ -186,11 +186,15 @@ public partial class SolvencyTest : Node
         string station = null;
         for (int i = 0; i < 40 && station == null; i++)
         {
+            // What it got for the last one goes on its upkeep, as its markets would charge it
+            var org = (OrganisationRecord)Account(owner);
+            org.Credits = Math.Max(0, org.Credits - (long)(Solvency.Upkeep(owner, _state, _book) * (nature.GraceHours + 1)));
             Hours(nature.GraceHours + 1);
             station = _state.Sales.Values.FirstOrDefault(s => s.Kind == SaleRecord.Station && s.Seller == owner)?.Item;
             foreach (SaleRecord sale in _state.Sales.Values.Where(s => s.Kind == SaleRecord.Ship && s.Seller == owner).ToList())
                 Solvency.Buy(sale, PilotRecord.OwnerPrefix + "scrap", _state, _book, id => id.StartsWith("pilot:") ? new OrganisationRecord { Credits = long.MaxValue / 2 } : Account(id));
         }
+        Check("what it gets for them it keeps to get by: it buys nobody else's", _state.CargoShips.Values.Where(s => s.Owner == owner).All(s => s.Id.StartsWith("ALPHA")));
         Check($"its ships go first, all but one that can earn ({working} -> {_state.CargoShips.Values.Count(s => s.Owner == owner)})", _state.CargoShips.Values.Count(s => s.Owner == owner) == 1);
         Check($"at the end it sells its station ({station})", station == "ALPHA");
         Hours(nature.SaleFallHours + 1);
