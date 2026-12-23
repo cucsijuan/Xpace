@@ -255,7 +255,7 @@ Engines are products: a manufacturer can close a flaw in a newer firmware, so an
 - **Born from a pilot (decided).** A company starts with one person: a pilot who wanders the world doing jobs and has saved enough to buy a first base. A pirate overlord is the same thing with a pirate base, for doing bad things.
 - **People (decided).** The world is not only company ships: a certain number of adventurers is kept going, free pirates and traders, adventurers and miners who roam from place to place doing whatever pays. Everyone who lives in it has a first name and a surname.
   - **As built.** Owners sell up as decided (`Solvency`, docs/universe.md "Going under"); a station nobody buys, even at its lowest price, is abandoned and stands idle until someone does.
-  - **As built.** Traders, hunters and pirates live by `People`, set up in assets/people/population.tres. Hunters take what is on the boards, for anyone, and trade with nothing better; pirates are worth a bounty too. Not built yet: a person founding a company, pirates' overlords, players' crews.
+  - **As built.** Traders, hunters and pirates live by `People`, set up in assets/people/population.tres. Hunters take what is on the boards, for anyone, and trade with nothing better; traders take delivery contracts they can fill on an ordinary run; pirates are worth a bounty too, and owners post them as wanted notices any hunter, pilot or person, may take. Not built yet: a person founding a company, pirates' overlords, players' crews.
 - **They remember you (decided).** In the style of Shadow of Mordor, people keep a memory of what they did with you. The important ones remember in more detail, but the lesser ones remember too, and may take revenge, or become a rival or an ally company, depending on what happened in their lives with you.
 
 - **What a base needs (decided).** A base needs **workforce** (water, food, medicines), **energy** (for now every base makes its own, with a solar module; later a surplus can be exported or turned into other products, for bases that make none), and whatever its production uses, which depends on what it makes. Without workforce or energy it makes nothing; without a material only what needs it stops.
@@ -309,8 +309,8 @@ freighter.
 1. **A first haul.** Miltec at Alpha hires the new pilot to collect chips at Quartz on its account (launch, COMMS, cruise,
    docking, the terminal). *Built.*
 2. **The freighter that didn't arrive.** Quartz's freighter is missing near the interdictor buoy: find its last
-   position (its distress beacon), and scoop Miltec's chips drifting round it in pods. *Built* (the opened pods with
-   Red Maw seals, read with the scanner, not yet).
+   position (its distress beacon), and scoop Miltec's chips drifting round it in pods. *Built*: the opened pods carry
+   Red Maw's seals, which the cargo scanner reads.
 3. **The black box.** A diskette in the wreck: read in drive B: under COS, it shows the ship that stopped the freighter
    was sending the callsign of a Drydock freighter; the pilot reports that callsign at Alpha's terminal. *Built.*
 4. **"That freighter never left."** Drydock swears its ship sat on its pad. Someone copies registry signatures. Through
@@ -321,6 +321,7 @@ freighter.
 6. **The choice.** Hand what was learnt to security (pay, standing) or sell it to Vask Morrow at Redhold (money, the
    pirate's road): the black box goes to Miltec at Alpha or to Vask Morrow at Redhold, who pays twice as much; the
    other offer is withdrawn and Miltec remembers who sold it out. *Built.*
+
 ## 10. Technology
 
 - **Engine:** Godot 4.7 (.NET, C#).

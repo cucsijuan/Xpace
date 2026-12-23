@@ -432,8 +432,8 @@ with their record). The game menu's Journal page lists it; the guide window (`Gu
 step not read yet at the side of the screen while the game goes on, and the guide key (F1) says it was read
 (`PilotRecord.GuidesRead`) or shows the newest again.
 
-The first chain is "Borrowed Signature" (GDD 9.1). Not yet: free people taking contracts, hunt and escort contracts,
-contracts given by people in person.
+The first chain is "Borrowed Signature" (GDD 9.1), all six steps. Free traders take deliveries and free hunters take
+the wanted notices (above). Not yet: escort contracts, contracts given by people in person.
 
 ## What owners do about damage
 
