@@ -9,7 +9,7 @@ namespace Xpace.OnFoot;
 
 /// <summary>
 /// The pilot's seat in a ship: while the ship is docked on a landing pad (<see cref="LandingPad.PadState.Docked"/>),
-/// Leave the seat (Y) stands the pilot up and out beside the ship as a <see cref="Walker"/>, in the hangar's frame,
+/// Leave the seat (Backspace) stands the pilot up and out beside the ship as a <see cref="Walker"/>, in the hangar's frame,
 /// with the pilot's own view and controls stopped (<see cref="Pilot.Stand"/>). Back at the ship's side, Use (E)
 /// boards it again. The ship stays on the pad meanwhile, its computer running.
 ///

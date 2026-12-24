@@ -154,6 +154,18 @@ public partial class BigShipTest : Node
         await Seconds(1);
         Check("at the big ship's controls", helm.Pilot.Seated && _big.ControlsSource != null && _main.Sector.Ship == _big);
         Shot("bridge_helm");
+        // Away from the station's mass, the cruise's own key, as a player presses it
+        ShipState moored = _big.State;
+        _big.State = moored with { Position = moored.Position + new Vector3(0, 60000, 0) };
+        await Seconds(1);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Y, Pressed = true });
+        await Seconds(0.3);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Y, Pressed = false });
+        CruiseDevice cruise = _big.Device<CruiseDevice>();
+        Check("its key turns the cruise on, and leaves the pilot in the seat", helm.Pilot.Seated && await Until(() => cruise.On, cruise.Spec.SpoolSeconds + 3) && helm.Pilot.Seated);
+        cruise.TakeOver(new GeneratorState(), _big);
+        _big.State = moored;
+        await Seconds(0.5);
         float speed = _big.LinearVelocity.Length();
         Input.ActionPress("throttle_up");
         await Seconds(3);

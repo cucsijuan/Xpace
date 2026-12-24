@@ -47,10 +47,12 @@ public partial class GameSettings : Node
     /// <summary>
     /// The bindings' version: settings saved by an older one keep their keys
     /// except for the actions whose default moved since (version 2: the
-    /// arrows went from pitch and roll to the power distributor).
+    /// arrows went from pitch and roll to the power distributor; version 3:
+    /// leaving the seat went off the cruise's key, as a big ship's helm has both).
     /// </summary>
-    private const int BindingsVersion = 2;
+    private const int BindingsVersion = 3;
     private static readonly string[] MovedInVersion2 = { FlightInput.PitchUp, FlightInput.PitchDown, FlightInput.RollLeft, FlightInput.RollRight };
+    private static readonly string[] MovedInVersion3 = { Xpace.OnFoot.OnFootInput.LeaveSeat };
 
     /// <summary>Resolutions offered (those that fit the screen, and the screen's own).</summary>
     public static readonly Vector2I[] Resolutions =
@@ -301,7 +303,7 @@ public partial class GameSettings : Node
         int version = file.GetValue("bindings", "version", 1).AsInt32();
         foreach (var (action, _) in ControlSets.All)
         {
-            if (version < 2 && MovedInVersion2.Contains(action))
+            if (version < 2 && MovedInVersion2.Contains(action) || version < 3 && MovedInVersion3.Contains(action))
                 continue;
             string[] saved = file.GetValue("bindings", action, "").AsString().Split(':');
             if (saved.Length != 2 || !long.TryParse(saved[1], out long code))

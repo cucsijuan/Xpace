@@ -257,7 +257,7 @@ screen shows it (refitting at a station: docs/universe.md, `tests/arms_test`).
 
 A ship big enough has an inside: rooms and corridors to walk, and a hangar where smaller ships dock. The first is the
 transport, `scenes/ships/transport_01.tscn` (Synty's Transport_01, 49 x 137 x 45 m, 2,400 t). To try it, run
-`scenes/debug/big_ship_trial.tscn` (F6): the game with your fighter docked in its hangar. Leave the seat (Y), walk to the
+`scenes/debug/big_ship_trial.tscn` (F6): the game with your fighter docked in its hangar. Leave the seat (Backspace), walk to the
 lift (E), go to the bridge at the bow and sit at the controls. It is in no sector of the game yet: nobody sells it.
 
 **The interior** is a scene of its own (`ShipSpec.Interior`, a path: `scenes/interiors/transport_01_interior.tscn`),

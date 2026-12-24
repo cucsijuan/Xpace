@@ -18,7 +18,7 @@ public static class OnFootInput
     {
         (Forward, "Walk forward"), (Back, "Walk back"), (Left, "Walk left"), (Right, "Walk right"),
         (Sprint, "Sprint"), (Jump, "Jump"), (Aim, "Aim"), (Interact, "Use, board the ship"),
-        (LeaveSeat, "Leave the seat (docked)"),
+        (LeaveSeat, "Leave the seat"),
     };
 
     public static void Register()
@@ -31,7 +31,7 @@ public static class OnFootInput
         Add(Jump, Key(Godot.Key.Space), Button(JoyButton.A));
         Add(Aim, new InputEventMouseButton { ButtonIndex = MouseButton.Right }, Joy(JoyAxis.TriggerLeft, 1));
         Add(Interact, Key(Godot.Key.E), Button(JoyButton.X));
-        Add(LeaveSeat, Key(Godot.Key.Y), Button(JoyButton.Start));
+        Add(LeaveSeat, Key(Godot.Key.Backspace), Button(JoyButton.Start));
     }
 
     private static void Add(string action, params InputEvent[] events)
