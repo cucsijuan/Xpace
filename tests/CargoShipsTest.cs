@@ -43,6 +43,13 @@ public partial class CargoShipsTest : Node
         GD.Print($"Station to Drydock: {empty / 60:0.0} min empty, {laden / 60:0.0} laden; Station to Quartz {book.Seconds(first, quartz, model, 0) / 60:0.0} min");
         Check("a laden ship takes longer", laden > empty && empty > model.HandlingSeconds);
 
+        // The map as it is laid out, before any owner builds on it.
+        // Registry data comes out of stations' registries, as fast as people copy them: no factory makes it
+        foreach (string good in book.Stations.SelectMany(st => st.Goods).Select(g => g.Good.Id).Distinct().Where(g => g != Xpace.Space.StationRegistry.Good.Id))
+        {
+            double net = book.Stations.Sum(st => Market.Net(good, st.Goods, st.Factories));
+            Check($"{good}: made as fast as it is used ({net:+0.0;-0.0} t/h)", net >= 0);
+        }
         (UniverseState state, Dictionary<string, OrganisationRecord> owners) = Run(book, 1);
         foreach (StationBook.Station station in book.Stations)
             GD.Print($"  {station.Id}: " + string.Join(", ", station.Goods.Where(g => Market.Net(g.Good.Id, station.Goods, station.Factories) < 0)
@@ -58,12 +65,6 @@ public partial class CargoShipsTest : Node
             long here = Market.BuyPrice(state.Station("ALPHA"), line), away = Market.SellPrice(there, state.Station("DRYDOCK").Stock[line.Good.Id]);
             long fetch = Market.BuyPrice(state.Station("DRYDOCK"), there), home = Market.SellPrice(line, state.Station("ALPHA").Stock[line.Good.Id]);
             GD.Print($"  {line.Good.Id}: to Drydock {away - here:+0;-0}, to Station {home - fetch:+0;-0} a tonne");
-        }
-        // Registry data comes out of stations' registries, as fast as people copy them: no factory makes it
-        foreach (string good in book.Stations.SelectMany(st => st.Goods).Select(g => g.Good.Id).Distinct().Where(g => g != Xpace.Space.StationRegistry.Good.Id))
-        {
-            double net = book.Stations.Sum(st => Market.Net(good, st.Goods, st.Factories));
-            Check($"{good}: made as fast as it is used ({net:+0.0;-0.0} t/h)", net >= 0);
         }
         // What they have built with it is theirs too
         long Built(string owner) => Construction.Invested(state, book, owner);

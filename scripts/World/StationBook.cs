@@ -406,9 +406,14 @@ public sealed class StationBook
     /// <summary>Where the ship with that berth lies beside a station: under it and out of the way of its hangars.</summary>
     public static Vector3 BerthOf(Station station, int berth)
     {
-        float turn = berth * Mathf.Tau * 0.2f;
-        return station.At + new Vector3(Mathf.Cos(turn) * 0.7f, -0.7f, Mathf.Sin(turn) * 0.7f).Normalized() * (station.Radius * 1.5f + 250);
+        float turn = berth * Mathf.Tau / BerthsInRing;
+        int ring = Math.Max(0, berth - 1) / BerthsInRing;
+        return station.At + new Vector3(Mathf.Cos(turn) * 0.7f, -0.7f, Mathf.Sin(turn) * 0.7f).Normalized() * (station.Radius * 1.5f + 250 + ring * RingMeters);
     }
+
+    /// <summary>Berths round a station, and how much further out each ring of them is, metres.</summary>
+    public const int BerthsInRing = 5;
+    private const float RingMeters = 350;
 
     /// <summary>How long a ship leaving a pad takes to be out of the hangar and clear of its door, of its <see cref="Departure"/>: the wait for the door, up, across the hangar, and out.</summary>
     public static double OutSeconds(List<Leg> departure) => departure.Take(4).Sum(l => l.Seconds);
@@ -441,6 +446,11 @@ public sealed class StationBook
             {
                 legs.Add(Stretch(from.Sector, pad.Inside, pad.Door, model, tonnes, model.HangarSpeed));
                 at = pad.Door;
+                if (berth > 0 && to == from)            // to lie beside the same station: straight out first, clear of its hull
+                {
+                    at += (pad.Door - pad.Inside).Normalized() * from.Radius;
+                    legs.Add(Stretch(from.Sector, pad.Door, at, model, tonnes));
+                }
             }
         }
         string sector = from.Sector;

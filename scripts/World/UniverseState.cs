@@ -109,7 +109,7 @@ public sealed class CargoShipRecord : ICrewed
     public const string Parked = "parked", Flying = "flying", Holding = "holding", Landing = "landing";
     /// <summary>Off its way, a real ship flown by its pilot: an escort fighting.</summary>
     public const string Loose = "loose";
-    /// <summary>A construction ship lying beside a station, too big for its pads (<see cref="Berth"/>).</summary>
+    /// <summary>Lying beside a station (<see cref="Berth"/>): a construction ship, too big for its pads, or one with nothing to do that left its pad to others.</summary>
     public const string Moored = "moored";
     /// <summary>An escape pod in its bay, its people getting in: it leaves at <see cref="Arrives"/>, drifting with the wreck until then.</summary>
     public const string Boarding = "boarding";
@@ -150,9 +150,11 @@ public sealed class CargoShipRecord : ICrewed
     public double Arrives { get; set; }
     /// <summary>The ship it goes with (an escort).</summary>
     public string Ward { get; set; } = "";
-    /// <summary>The site a construction ship is hired for (empty: none), and its berth beside the station it is at or goes to (0: it takes pads).</summary>
+    /// <summary>The site a construction ship is hired for (empty: none), and the berth beside the station it is at or goes to (0: it takes a pad).</summary>
     public string Site { get; set; } = "";
     public int Berth { get; set; }
+    /// <summary>On its pad with nothing to do, as far as its crew knew when it last looked: it can be asked to wait outside.</summary>
+    [JsonIgnore] public bool Unoccupied { get; set; }
     /// <summary>Whose way it flies at: the model and the load of the ship it goes with (empty: its own).</summary>
     public string PaceModel { get; set; } = "";
     public int PaceTonnes { get; set; }

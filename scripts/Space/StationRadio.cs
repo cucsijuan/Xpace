@@ -514,6 +514,9 @@ public partial class StationRadio : Node3D, IRadio
         if (_waiting.Count == 0 || _sinceTurns < 0.5)
             return;
         _sinceTurns = 0;
+        // Whoever is on a pad with nothing to do leaves it to the first in line
+        if (On && Carrier == null && Universe.Current is { IsGuest: false, Book: StationBook book } universe && book.Find(Id) is StationBook.Station here)
+            CargoShips.MakeRoom(here, p => _waiting[0].Wait.Fits((p.Dock, p.Number)), universe.State, book, universe.Account);
         foreach (Waiting w in _waiting.ToList())
         {
             if (!On || w.Ship is not GodotObject o || !IsInstanceValid(o) || !w.Ship.RadioOn || w.Ship.RadioPosition.DistanceTo(GlobalPosition) > w.Ship.RadioRange ||

@@ -82,6 +82,13 @@ public partial class CargoView : Node
         _wait = LookEverySeconds;
         foreach (CargoShipRecord record in universe.State.CargoShips.Values.ToList())
             Look(record, universe, host);
+        // One whose record is gone (its owner sold up and left, a pod that landed) doesn't stay on its pad for ever
+        foreach (string gone in _shown.Keys.Where(id => !universe.State.CargoShips.ContainsKey(id)).ToList())
+        {
+            if (IsInstanceValid(_shown[gone]) && _shown[gone].Holder is CargoRun)
+                _shown[gone].QueueFree();
+            _shown.Remove(gone);
+        }
         Meet(universe, host);
         foreach (ShipBody wreck in _wrecks.Keys.ToList())
             if (!IsInstanceValid(wreck))
