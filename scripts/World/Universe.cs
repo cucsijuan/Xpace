@@ -142,6 +142,7 @@ public partial class Universe : Node
         Answer(Crews.Topic, Crews.Desk);
         Answer(Xpace.Space.StaffDesk.Topic, Xpace.Space.StaffDesk.Desk);
         Answer(CrewDisk.Topic, CrewDisk.Desk);
+        Answer(Escapes.Topic, Escapes.Desk);
         CargoShips.Muster(State, Book, Account);
         Populate(map);
         Answer(FuelTopic, (pilot, text) =>
@@ -441,6 +442,7 @@ public partial class Universe : Node
                 TellCrew(lost);
             pilot.Ship.Magazine.Clear();
             pilot.Ship.Fuel = -1;
+            Escapes.Insure(pilot);
             Touch(pilot);
         }
     }
@@ -781,6 +783,8 @@ public partial class Universe : Node
             _crews[view.Ship] = view;
             CrewChanged?.Invoke(view.Ship);
         }
+        if (topic == Escapes.Topic)
+            Escapes.Answered(text);
         Changed?.Invoke(topic);
     }
 

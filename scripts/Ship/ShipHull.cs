@@ -65,8 +65,11 @@ public partial class ShipHull : Node, IDamageable
 
     public override void _Ready()
     {
-        Left = Integrity;
         _ship = GetParent<ShipBody>();
+        _own = Integrity;
+        Integrity = _ship.Spec?.Integrity is > 0 and float given ? given : _own;
+        Left = Integrity;
+        _ship.SpecChanged += Rehulled;
         Spawn = _ship.GlobalTransform;
         _ship.Impact += Crash;
         _subscribed = true;
@@ -74,6 +77,18 @@ public partial class ShipHull : Node, IDamageable
     }
 
     private bool _subscribed;
+    private float _own;
+
+    // Another hull (a player's: a courtesy ship, a pod): a new one, if it takes more or less than the last
+    private void Rehulled()
+    {
+        float integrity = _ship.Spec?.Integrity is > 0 and float given ? given : _own;
+        if (integrity == Integrity)
+            return;
+        Integrity = integrity;
+        if (!Wrecked)
+            Left = Integrity;
+    }
 
     // Moved to another sector: it leaves the tree and enters again
     public override void _EnterTree()
@@ -119,22 +134,26 @@ public partial class ShipHull : Node, IDamageable
             return;
         Left -= damage;
         if (Left <= 0)
-            Destroy();
+            Destroy(-Left / Integrity);
     }
 
-    /// <summary>Blown up: an explosion where it was, and a wreck from now on.</summary>
-    public void Destroy()
+    /// <summary>
+    /// The hull gave way: a wreck from now on, its systems dead. A small one blows up at once; a big one holds together for
+    /// a while (<see cref="ShipSpec.BreakUpSeconds"/>), the less the further the last blow went past what was left
+    /// of it (<paramref name="beyond"/>, of its integrity), and whoever is aboard has that long to get to a pod.
+    /// </summary>
+    public void Destroy(float beyond = 0)
     {
         if (Wrecked)
             return;
         Left = 0;
         Wrecked = true;
         Losses++;
-        RespawnIn = RespawnSeconds;
         _ship.Wrecked = true;
+        _ship.BreakUp((_ship.Spec?.BreakUpSeconds ?? 0) * Mathf.Clamp(1 - beyond, 0, 1));
+        RespawnIn = System.Math.Max(RespawnSeconds, _ship.BreakUpSeconds + 1);
         foreach (Node n in _ship.FindChildren("*", "", true, false))
             (n as RadarDevice)?.Silence();
-        Explosion.Spawn(_ship.GetParent(), _ship.GlobalPosition, 30f, 1.6, 16f);
         EmitSignal(SignalName.Destroyed);
         Combat.Down(_ship, _ship.GlobalPosition);
     }

@@ -68,6 +68,8 @@ public partial class ShipSeat : Node, IWalkerUse
         foreach (Node3D n in Outside)
             if (n != null)
                 n.Visible = !seated;
+        if (Interior == null && _ship != null)
+            _ship.ShellSeen = !seated;
     }
 
     private LandingPad DockedPad =>
@@ -101,7 +103,7 @@ public partial class ShipSeat : Node, IWalkerUse
             return;
         if (Interior != null)
         {
-            Pilot.Hint = Pilot.Seated ? $"{Key(OnFootInput.LeaveSeat)}: leave the seat" : "";
+            Pilot.Hint = Pilot.Seated ? $"{Interior.Alarm}{(Interior.Alarm != "" ? "    " : "")}{Key(OnFootInput.LeaveSeat)}: leave the seat" : "";
             return;
         }
         if (Walker == null)

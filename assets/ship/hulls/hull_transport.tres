@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/World/CrewPlace.cs" id="6_place"]
 [ext_resource type="Resource" path="res://assets/crew/posts/pilot.tres" id="7_pilot"]
 [ext_resource type="Resource" path="res://assets/crew/posts/docking_operator.tres" id="8_operator"]
+[ext_resource type="Script" path="res://scripts/Ship/PodBay.cs" id="pod_bay"]
+[ext_resource type="Resource" path="res://assets/ship/models/escape_pod.tres" id="pod_model"]
 
 [sub_resource type="Resource" id="Pilot"]
 script = ExtResource("6_place")
@@ -18,6 +20,87 @@ Post = ExtResource("7_pilot")
 script = ExtResource("6_place")
 Id = "docking_operator"
 Post = ExtResource("8_operator")
+
+[sub_resource type="Resource" id="pod_1"]
+script = ExtResource("pod_bay")
+Id = "pod_1"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 5, 24.5)
+
+[sub_resource type="Resource" id="pod_2"]
+script = ExtResource("pod_bay")
+Id = "pod_2"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 11, 24.5)
+
+[sub_resource type="Resource" id="pod_3"]
+script = ExtResource("pod_bay")
+Id = "pod_3"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, -1, 24.5)
+
+[sub_resource type="Resource" id="pod_4"]
+script = ExtResource("pod_bay")
+Id = "pod_4"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 5, 19.5)
+
+[sub_resource type="Resource" id="pod_5"]
+script = ExtResource("pod_bay")
+Id = "pod_5"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 11, 19.5)
+
+[sub_resource type="Resource" id="pod_6"]
+script = ExtResource("pod_bay")
+Id = "pod_6"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, -1, 19.5)
+
+[sub_resource type="Resource" id="pod_7"]
+script = ExtResource("pod_bay")
+Id = "pod_7"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 5, 14.5)
+
+[sub_resource type="Resource" id="pod_8"]
+script = ExtResource("pod_bay")
+Id = "pod_8"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, 11, 14.5)
+
+[sub_resource type="Resource" id="pod_9"]
+script = ExtResource("pod_bay")
+Id = "pod_9"
+Pod = ExtResource("pod_model")
+Room = "pods"
+ReachSeconds = 4.0
+FarSeconds = 14.0
+Launch = Vector3(32, -1, 14.5)
 
 [resource]
 script = ExtResource("1_spec")
@@ -42,3 +125,5 @@ Fitting = Dictionary[String, Resource]({
 Exterior = ExtResource("5_exterior")
 Inertia = Vector3(3.5e+09, 3.6e+09, 7e+08)
 FuelTank = 60
+Pods = Array[Object]([SubResource("pod_1"), SubResource("pod_2"), SubResource("pod_3"), SubResource("pod_4"), SubResource("pod_5"), SubResource("pod_6"), SubResource("pod_7"), SubResource("pod_8"), SubResource("pod_9")])
+BreakUpSeconds = 40.0

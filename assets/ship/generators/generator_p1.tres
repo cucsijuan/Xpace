@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GeneratorSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/GeneratorSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "P-1"
+Thinning = 12.0
+Push = 150000.0
+Megawatts = 1.2
+FuelPerHour = 0.0
+SpoolSeconds = 6.0
+WakeEcho = 60.0

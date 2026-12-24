@@ -48,7 +48,15 @@ public partial class CruiseDevice : Node, IShipDevice, IRearmable
     private const float WakeFullAt = 500f;      // m/s
     public const byte StatusOn = 1, StatusCharging = 2, StatusLocked = 4, StatusDropped = 8, StatusBeam = 16, StatusDry = 32;
 
-    [Export] public GeneratorSpec Spec { get; set; }
+    /// <summary>The generator: the hull's own, if it brings one (<see cref="ShipSpec.Generator"/>), else the one fitted here.</summary>
+    [Export]
+    public GeneratorSpec Spec
+    {
+        get => (_ship ??= ShipBody.Of(this))?.Spec?.Generator ?? _fitted;
+        set => _fitted = value;
+    }
+    private GeneratorSpec _fitted;
+    private ShipBody _ship;
 
     /// <summary>What the veil's drag is multiplied by now: 1 as normal.</summary>
     public float Thin { get; private set; } = 1;
@@ -93,7 +101,7 @@ public partial class CruiseDevice : Node, IShipDevice, IRearmable
     /// <summary>The contact it steers for, or null.</summary>
     public IRadio Course { get; private set; }
 
-    private GeneratorSpec S => Spec ??= new GeneratorSpec();
+    private GeneratorSpec S => Spec ?? (_fitted = new GeneratorSpec());
     private GeneratorState _generator = new();
     private const float BeamFloor = 0.05f, BeamGoneSeconds = 0.5f;
     private float _sinceBeam;

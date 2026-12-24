@@ -39,6 +39,7 @@ set(MODELS
   SM_Ship_Stealth_03
   SM_Ship_Stealth_04
   SM_Ship_Cruiser_03
+  SM_Veh_EscapePod_Large_01
   FX_Meshes/SM_Flame_Mesh_New
   FX_Meshes/SM_Pebble_Debris_03
   SM_Prop_Missile_01

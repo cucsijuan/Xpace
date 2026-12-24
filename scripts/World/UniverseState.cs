@@ -40,6 +40,8 @@ public sealed class UniverseState
     public bool PeopleMustered { get; set; }
     /// <summary>How many people were ever hired to fly for others (it numbers them).</summary>
     public int CrewEver { get; set; }
+    /// <summary>How many escape pods have left a ship so far.</summary>
+    public int PodsEver { get; set; }
     /// <summary>What each pilot gave the crews of their ships of their own software: the files of the pilot's diskette that differ from the factory's (<see cref="CrewDisk"/>), by the pilot's id.</summary>
     public Dictionary<string, Dictionary<string, byte[]>> CrewDisks { get; set; } = new();
     /// <summary>When someone new may come for each line of the population.</summary>
@@ -96,6 +98,8 @@ public sealed class CargoShipRecord : ICrewed
     public const string Parked = "parked", Flying = "flying", Holding = "holding", Landing = "landing";
     /// <summary>Off its way, a real ship flown by its pilot: an escort fighting.</summary>
     public const string Loose = "loose";
+    /// <summary>An escape pod in its bay, its people getting in: it leaves at <see cref="Arrives"/>, drifting with the wreck until then.</summary>
+    public const string Boarding = "boarding";
 
     public string Id { get; set; }
     /// <summary>Its <see cref="ShipModel"/>, by resource path.</summary>
@@ -139,6 +143,9 @@ public sealed class CargoShipRecord : ICrewed
     public double FromX { get; set; }
     public double FromY { get; set; }
     public double FromZ { get; set; }
+    /// <summary>A pod in its bay: how it goes, m/s, since <see cref="Left"/>. And the model of the ship its people left (empty: not a pod).</summary>
+    public double[] Drift { get; set; } = new double[3];
+    public string Lost { get; set; } = "";
     /// <summary>Its generator, on its way.</summary>
     public Xpace.Ship.GeneratorState Generator { get; set; } = new() { On = true };
     /// <summary>How fast it goes now if something is holding it back (below 0: as its way says).</summary>
@@ -414,6 +421,9 @@ public sealed class ShipRecord : ICrewed
 
     /// <summary>The hull's spec (a <see cref="Xpace.Ship.ShipSpec"/> resource's path).</summary>
     public string Hull { get; set; } = StarterHull;
+
+    /// <summary>In an escape pod: the hull of the ship they lost, which the insurer has ready wherever they dock (empty: not in one). See <see cref="Escapes"/>.</summary>
+    public string Escaped { get; set; } = "";
 
     /// <summary>Who is aboard (<see cref="Crews"/>).</summary>
     public List<CrewMember> Aboard { get; set; } = new();

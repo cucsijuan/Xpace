@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Veh_EscapePod_Large_01.fbx" id="1_model"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="2_paint"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="3_atlas"]
+[ext_resource type="Script" path="res://scripts/Space/HitArea.cs" id="4_hit"]
+[ext_resource type="Script" path="res://scripts/Space/EnginePlume.cs" id="5_plume"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Flame_Mesh_New.fbx" id="6_flame"]
+[ext_resource type="Texture2D" path="res://assets/synty/Gradient_Boost.png" id="7_boost"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(2.4, 2.8, 3.4)
+
+[sub_resource type="BoxShape3D" id="Shoulders"]
+size = Vector3(3.1, 0.7, 2.6)
+
+[node name="EscapePod" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("2_paint")
+Material = ExtResource("3_atlas")
+
+[node name="Hitboxes" type="Area3D" parent="."]
+script = ExtResource("4_hit")
+
+[node name="Body" type="CollisionShape3D" parent="Hitboxes"]
+shape = SubResource("Body")
+
+[node name="Shoulders" type="CollisionShape3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Shoulders")
+
+[node name="Plume" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1.75)
+script = ExtResource("5_plume")
+FlameModel = ExtResource("6_flame")
+FlameTexture = ExtResource("7_boost")
+FlameSize = 5.0
+LightRange = 6.0

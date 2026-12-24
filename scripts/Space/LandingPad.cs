@@ -432,6 +432,8 @@ public partial class LandingPad : Node3D, IShipHold
     {
         if (ship is ShipBody body)
             return body.Bounds;
+        if (ship is RemoteShip remote)
+            return remote.Bounds;
         ulong id = ship.GetInstanceId();
         if (!s_bounds.TryGetValue(id, out Aabb box))
         {

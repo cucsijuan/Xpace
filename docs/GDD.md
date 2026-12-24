@@ -258,9 +258,9 @@ Engines are products: a manufacturer can close a flaw in a newer firmware, so an
   - **As built.** Traders, hunters and pirates live by `People`, set up in assets/people/population.tres. Hunters take what is on the boards, for anyone, and trade with nothing better; traders take delivery contracts they can fill on an ordinary run; pirates are worth a bounty too, and owners post them as wanted notices any hunter, pilot or person, may take. Not built yet: a person founding a company, pirates' overlords.
 - **Crews (decided).** Everyone who works aboard a ship is a person with a name, a character, a memory and skills (piloting, combat, engineering, trading; more as they are needed), hired by whoever owns the ship: companies, free people and players by the same rules. Skill rolls no dice: it changes how finely and how soon they act, and grows by doing. What a ship needs aboard depends on its hull, from one pilot to many posts.
   - The software counts: a crew works the ship's computer as a player does, so good programs make up for a poor pilot.
-  - A ship lost takes its crew with it, for good, unless it carries escape pods they can reach (later): pods are ships like any other, and a pod destroyed kills who is in it.
+  - A ship lost takes its crew with it, for good, unless it carries escape pods they can reach: pods are ships like any other, and a pod destroyed kills who is in it.
   - Employees are paid a wage; those who trade may also get a share (later).
-  - **As built.** Skills, posts, who is aboard, and a pilot for every ship the companies own (docs/universe.md "Crews"). Wages for everyone, hiring at a station's personnel terminal, and a pilot's own cargo ships with an employee aboard, simple orders and the pilot's own software. Not built yet: a share for those who trade, escorts of a player's own, pods.
+  - **As built.** Skills, posts, who is aboard, and a pilot for every ship the companies own (docs/universe.md "Crews"). Wages for everyone, hiring at a station's personnel terminal, and a pilot's own cargo ships with an employee aboard, simple orders and the pilot's own software. Escape pods, for crews and players (docs/universe.md "Escape pods"). Not built yet: a share for those who trade, escorts of a player's own.
 - **They remember you (decided).** In the style of Shadow of Mordor, people keep a memory of what they did with you. The important ones remember in more detail, but the lesser ones remember too, and may take revenge, or become a rival or an ally company, depending on what happened in their lives with you.
 
 - **What a base needs (decided).** A base needs **workforce** (water, food, medicines), **energy** (for now every base makes its own, with a solar module; later a surplus can be exported or turned into other products, for bases that make none), and whatever its production uses, which depends on what it makes. Without workforce or energy it makes nothing; without a material only what needs it stops.
@@ -464,7 +464,7 @@ Missiles, blasts and countermeasures (`tests/net_missile_test.tscn`, from both s
 | Ships | Factory hulls, with modular parts if the kit allows it. |
 | Politics | An Elite Dangerous-style base (influence and faction states), expanded later. |
 | Planets | No landing for now; only stations and structures. Landing is for the future. |
-| Death | No permadeath; Elite-style insurance. |
+| Death | No permadeath; Elite-style insurance: a player who loses their ship is always rescued. Getting away in an escape pod costs much less: they keep their place and their diskette. |
 | Software and insurance | The ship's diskette is lost with the ship. The pilot keeps backup copies (at a station, once there are stations); the insurer's new ship comes with the last backup. |
 | Travel between sectors | Jumps: owned gates and the ship's own jump drive. |
 | Sectors in a session | The host runs every sector a player of the session is in; each player goes where they like. Gates come before the jump drive; going through one is a tunnel of a few seconds. |

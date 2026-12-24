@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Space/CruiseWake.cs" id="cruise_wake"]
+[ext_resource type="Script" path="res://scripts/Ship/ShipBody.cs" id="1_ship"]
+[ext_resource type="Script" path="res://scripts/Net/NetBody.cs" id="3_netbody"]
+[ext_resource type="PackedScene" path="res://scenes/ships/escape_pod_exterior.tscn" id="4_model"]
+[ext_resource type="Script" path="res://scripts/Ship/ShipHull.cs" id="7_hull"]
+[ext_resource type="Script" path="res://scripts/Computer/ShipComputer.cs" id="8_computer"]
+[ext_resource type="Script" path="res://scripts/Ship/DisplayDevice.cs" id="9_display"]
+[ext_resource type="Script" path="res://scripts/Ship/DisplayScreen.cs" id="10_screen"]
+[ext_resource type="Resource" path="res://assets/ship/displays/radar.tres" id="11_radar_screen"]
+[ext_resource type="Resource" path="res://assets/ship/displays/weapon.tres" id="12_weapon_screen"]
+[ext_resource type="Resource" path="res://assets/ship/displays/rwr.tres" id="13_rwr_screen"]
+[ext_resource type="Script" path="res://scripts/Ship/RadarDevice.cs" id="15_radar"]
+[ext_resource type="Script" path="res://scripts/Space/RadarEmitter.cs" id="16_emitter"]
+[ext_resource type="Script" path="res://scripts/Ship/RwrDevice.cs" id="21_rwr"]
+[ext_resource type="Script" path="res://scripts/Ship/ShipSignature.cs" id="22_signature"]
+[ext_resource type="Script" path="res://scripts/Ship/FighterAi.cs" id="26_ai"]
+[ext_resource type="Script" path="res://scripts/Space/Datalink.cs" id="27_datalink"]
+[ext_resource type="Script" path="res://scripts/Space/RockSensor.cs" id="28_rock_sensor"]
+[ext_resource type="Script" path="res://scripts/Ship/PowerDevice.cs" id="40_power"]
+[ext_resource type="Script" path="res://scripts/Ship/HeatDevice.cs" id="42_heat"]
+[ext_resource type="Script" path="res://scripts/Ship/EngineDevice.cs" id="46_engine"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_p6.tres" id="47_d50"]
+[ext_resource type="Resource" path="res://assets/ship/hulls/hull_pod.tres" id="48_hull"]
+[ext_resource type="Script" path="res://scripts/Ship/RadioDevice.cs" id="49_radio"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="walk_surface"]
+
+[ext_resource type="Script" path="res://scripts/Ship/CruiseDevice.cs" id="cruise"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="generator"]
+[ext_resource type="Script" path="res://scripts/Space/PaintTheme.cs" id="paint_theme"]
+
+[node name="EscapePod" type="AnimatableBody3D"]
+script = ExtResource("1_ship")
+Spec = ExtResource("48_hull")
+HideWhenDestroyed = Array[NodePath]([NodePath("Exterior")])
+
+[node name="Systems" type="Node3D" parent="."]
+
+[node name="Sensors" type="Node3D" parent="."]
+
+[node name="Effects" type="Node3D" parent="."]
+
+[node name="NetBody" type="Node" parent="."]
+script = ExtResource("3_netbody")
+
+[node name="Exterior" parent="." instance=ExtResource("4_model")]
+
+[node name="Walk" type="Node3D" parent="Exterior"]
+script = ExtResource("walk_surface")
+OnlyBoxes = true
+
+[node name="Hull" type="Node" parent="."]
+script = ExtResource("7_hull")
+
+[node name="ShipComputer" type="Node" parent="Systems"]
+script = ExtResource("8_computer")
+
+[node name="Display" type="Node" parent="Systems"]
+script = ExtResource("9_display")
+Screens = Array[ExtResource("10_screen")]([ExtResource("11_radar_screen"), ExtResource("12_weapon_screen"), ExtResource("13_rwr_screen")])
+
+[node name="Radar" type="Node3D" parent="Sensors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.7)
+script = ExtResource("15_radar")
+EmitterPath = NodePath("Emitter")
+
+[node name="Emitter" type="Node3D" parent="Sensors/Radar"]
+script = ExtResource("16_emitter")
+Signature = "F"
+PowerAt1Km = 40000.0
+
+[node name="Engine" type="Node" parent="Systems"]
+script = ExtResource("46_engine")
+Spec = ExtResource("47_d50")
+
+[node name="Rwr" type="Node3D" parent="Sensors"]
+script = ExtResource("21_rwr")
+
+[node name="Radio" type="Node3D" parent="Sensors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("49_radio")
+
+[node name="Power" type="Node" parent="Systems"]
+script = ExtResource("40_power")
+
+[node name="Heat" type="Node" parent="Systems"]
+script = ExtResource("42_heat")
+
+[node name="Signature" type="Node3D" parent="."]
+script = ExtResource("22_signature")
+RadarCrossSection = 2.0
+HullHeat = 4.0
+MotorHeat = 10.0
+
+[node name="Datalink" type="Node" parent="."]
+script = ExtResource("27_datalink")
+Channel = "pods"
+
+[node name="RockSensor" type="Node3D" parent="."]
+script = ExtResource("28_rock_sensor")
+
+[node name="Pilot" type="Node" parent="."]
+script = ExtResource("26_ai")
+Peaceful = true
+RadarUse = 1
+
+[node name="Wake" type="MeshInstance3D" parent="Effects"]
+script = ExtResource("cruise_wake")
+
+[node name="Theme" type="Node" parent="."]
+script = ExtResource("paint_theme")
+
+[node name="Cruise" type="Node" parent="Systems"]
+script = ExtResource("cruise")
+Spec = ExtResource("generator")

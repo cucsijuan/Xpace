@@ -18,7 +18,7 @@ namespace Xpace.Interiors;
 ///     and puts them on the ship's list or takes them off it.
 ///   - Every machine asks for the post its own player is at: the seat of the controls, a <see cref="DutyPost"/>'s desk.
 ///   - The crew at a post are shown at it (<see cref="DutyPost.Crewed"/>), on every machine.
-///   - The ship lost, its crew is lost with it.
+///   - The ship lost, those of its crew who can get to an escape pod leave in it (<see cref="Escapes"/>); the rest are lost with it.
 ///
 /// A ship on a record has its people there (<see cref="Universe.CrewOf(Node3D)"/>); one on none keeps them here.
 /// </summary>
@@ -104,6 +104,8 @@ public partial class ShipCrew : Node, ICrewed
         {
             if (down && !_lost)
             {
+                if (Escapes.Abandon(universe.State, crewed, Owner(universe, crewed), "", Escapes.WreckOf(_ship), universe.Book, universe.Account, _ship.PodsGone).Count > 0)
+                    universe.Touch();
                 Crews.Lost(universe.State, crewed);
                 Told();
             }
@@ -142,6 +144,11 @@ public partial class ShipCrew : Node, ICrewed
         }
         return changed;
     }
+
+    // Whose people they are: who pays them, or their own masters
+    private static string Owner(Universe universe, ICrewed crewed) =>
+        crewed.Aboard.Where(IsCrew).Select(m => universe.State.People.GetValueOrDefault(m.Actor)).Where(p => p != null)
+            .Select(p => p.Employer != "" ? p.Employer : p.Id).FirstOrDefault() ?? "";
 
     private string RoomAt(bool inside, Vector3 at) => inside ? _interior?.At(at)?.Id ?? "" : HangarRoom;
 

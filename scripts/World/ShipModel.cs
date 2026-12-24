@@ -53,6 +53,8 @@ public partial class ShipModel : Resource
     /// of those stations takes against how long news stays good (<see cref="NewsHours"/>).
     /// </summary>
     [Export] public bool Scout;
+    /// <summary>An escape pod: it takes whoever is in it to a station, and there it is done with (<see cref="Escapes"/>).</summary>
+    [Export] public bool Pod;
     /// <summary>Its pilot fights back under attack; else it runs (see <see cref="Xpace.Space.CargoView"/>).</summary>
     [Export] public bool Fights;
     /// <summary>How far from a station it asks for a pad, and how soon it asks again one that won't have it, metres and seconds.</summary>

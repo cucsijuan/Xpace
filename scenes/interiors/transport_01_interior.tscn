@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://scripts/Interiors/SpaceWindow.cs" id="38"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/captain_seat.tscn" id="39"]
 [ext_resource type="Script" path="res://scripts/Interiors/InteriorSun.cs" id="40"]
+[ext_resource type="Script" path="res://scripts/Interiors/PodHatch.cs" id="pod_hatch"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -1029,3 +1030,48 @@ script = ExtResource("40")
 Rooms = [NodePath("../Bridge")]
 directional_shadow_mode = 0
 directional_shadow_max_distance = 40.0
+
+[node name="Hatch1" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 5)
+script = ExtResource("pod_hatch")
+Bay = "pod_1"
+
+[node name="Hatch2" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 6.6)
+script = ExtResource("pod_hatch")
+Bay = "pod_2"
+
+[node name="Hatch3" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 3.4)
+script = ExtResource("pod_hatch")
+Bay = "pod_3"
+
+[node name="Hatch4" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 0)
+script = ExtResource("pod_hatch")
+Bay = "pod_4"
+
+[node name="Hatch5" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 1.6)
+script = ExtResource("pod_hatch")
+Bay = "pod_5"
+
+[node name="Hatch6" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -1.6)
+script = ExtResource("pod_hatch")
+Bay = "pod_6"
+
+[node name="Hatch7" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -5)
+script = ExtResource("pod_hatch")
+Bay = "pod_7"
+
+[node name="Hatch8" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -3.4)
+script = ExtResource("pod_hatch")
+Bay = "pod_8"
+
+[node name="Hatch9" type="Node3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -6.6)
+script = ExtResource("pod_hatch")
+Bay = "pod_9"

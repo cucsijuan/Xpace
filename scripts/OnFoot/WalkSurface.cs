@@ -79,7 +79,7 @@ public partial class WalkSurface : Node3D
         if (Boxes && parent != null && parent is not Solid)
             foreach (CollisionShape3D box in parent.FindChildren("*", nameof(CollisionShape3D), true, false).OfType<CollisionShape3D>())
                 if (box.Shape is BoxShape3D && !IsAncestorOf(box))
-                    Body.AddChild(new CollisionShape3D { Shape = box.Shape, Transform = toLocal * box.GlobalTransform });
+                    Body.AddChild(new CollisionShape3D { Shape = box.Shape, Transform = toLocal * box.GlobalTransform, Disabled = box.Disabled });
     }
 
     private static void Meshes(Node node, Transform3D parent, List<Vector3> faces, Transform3D toLocal, string[] except)

@@ -697,7 +697,7 @@ public static class Contracts
         if (kind == "callsign")
         {
             List<CargoShipRecord> fleet = state.CargoShips.Values
-                .Where(r => r.Owner == arg && CargoShips.ModelOf(r) is ShipModel { Scout: false, Escort: false }).OrderBy(r => r.Id, StringComparer.Ordinal).ToList();
+                .Where(r => r.Owner == arg && CargoShips.ModelOf(r) is ShipModel { Scout: false, Escort: false, Pod: false }).OrderBy(r => r.Id, StringComparer.Ordinal).ToList();
             if (fleet.Count > 0)
                 return CargoShips.CallsignOf(fleet[(int)(Hash(pilot.Id) % (uint)fleet.Count)].Id);
         }

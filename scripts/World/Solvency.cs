@@ -101,7 +101,7 @@ public static class Solvency
     {
         // a person's own ship is how they live: never theirs to sell
         string own = state.People.TryGetValue(owner, out PersonRecord person) ? People.OwnShip(person) : null;
-        List<CargoShipRecord> ships = state.CargoShips.Values.Where(s => s.Owner == owner && s.Id != own).ToList();
+        List<CargoShipRecord> ships = state.CargoShips.Values.Where(s => s.Owner == owner && s.Id != own && ModelOf(s)?.Pod != true).ToList();
         List<CargoShipRecord> working = ships.Where(s => ModelOf(s)?.Escort == false).OrderBy(s => s.Delivered).ThenBy(s => s.Id, StringComparer.Ordinal).ToList();
         CargoShipRecord spare = ships.Where(s => ModelOf(s)?.Escort == true).OrderBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault() ?? (working.Count > 1 ? working[0] : null);
         if (spare != null && ModelOf(spare) is ShipModel model)

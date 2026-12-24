@@ -46,7 +46,15 @@ public partial class EngineDevice : Node, IShipDevice, IRearmable
     public const byte Type = 17;
     public const byte StatusCut = 1, StatusBench = 4, StatusBoost = 8, StatusCalibration = 16, StatusWorn = 32, StatusFailed = 64;
 
-    [Export] public EngineSpec Spec { get; set; }
+    /// <summary>The engine: the hull's own, if it brings one (<see cref="ShipSpec.Engine"/>), else the one fitted here.</summary>
+    [Export]
+    public EngineSpec Spec
+    {
+        get => _ship?.Spec?.Engine ?? _fitted;
+        set => _fitted = value;
+    }
+    private EngineSpec _fitted;
+    private ShipBody _ship;
 
     // The truth
     public float CoreTemperature { get; private set; }
@@ -71,7 +79,7 @@ public partial class EngineDevice : Node, IShipDevice, IRearmable
     public float Glow => Failed ? 0 : S.RadiatorGlowPerMegawatt * Radiated +
         S.CoreGlow * Math.Clamp((CoreTemperature - S.SafeTemperature) / (S.FailTemperature - S.SafeTemperature), 0, 1);
 
-    private EngineSpec S => Spec ??= new EngineSpec();
+    private EngineSpec S => Spec ?? (_fitted = new EngineSpec());
     private Microcontroller _mcu;
     private byte[] _firmware;
     private PowerDevice _power;
@@ -86,7 +94,19 @@ public partial class EngineDevice : Node, IShipDevice, IRearmable
     {
         _power = ShipBody.Part<PowerDevice>(this);
         _hull = ShipBody.Part<ShipHull>(this);
+        _ship = ShipBody.Of(this);
+        if (_ship != null)
+            _ship.SpecChanged += Rehulled;
         Rearm();
+    }
+
+    private EngineSpec _running;
+
+    // Another hull with an engine of its own, or back to the one fitted here: that one, as new
+    private void Rehulled()
+    {
+        if (S != _running)
+            Rearm();
     }
 
     public override void _Notification(int what)
@@ -100,6 +120,7 @@ public partial class EngineDevice : Node, IShipDevice, IRearmable
     /// <summary>A new engine, or the old one repaired (insurance): cold, unworn, its controller as from the factory.</summary>
     public void Rearm()
     {
+        _running = S;
         CoreTemperature = CoolantTemperature = S.SinkTemperature;
         Wear = 0;
         Failed = false;

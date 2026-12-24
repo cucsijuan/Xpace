@@ -38,7 +38,7 @@ public partial class PlacesTest : Node
     };
 
     // Coordinates of a sector, which never shift: a record's, a map's
-    private static readonly Regex SectorCoordinates = new(@"^World\.(StationBook|Voyage)");
+    private static readonly Regex SectorCoordinates = new(@"^World\.(StationBook|Voyage|Escapes)");
 
     // Worked out again each step or frame, and read within it (the origin moves at the end of the step, after everyone)
     private static readonly HashSet<string> PerStep = new()

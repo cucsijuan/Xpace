@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EngineSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/EngineSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "P-6"
+RatedThrust = 120000.0
+MaxThrust = 160000.0
+HeatAtRated = 1.0
+CoreCapacity = 0.0375
+CoreConductance = 0.0125
+CoolantCapacity = 0.056
+RadiatorConductance = 0.007
+BoostMegawatts = 0.3

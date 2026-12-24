@@ -37,7 +37,7 @@ public struct Hitbox
     {
         var boxes = new List<Hitbox>();
         foreach (Node n in root.FindChildren("*", nameof(CollisionShape3D), true, false))
-            if (n is CollisionShape3D { Shape: BoxShape3D box } shape && !OtherUse(shape, root))
+            if (n is CollisionShape3D { Shape: BoxShape3D box, Disabled: false } shape && !OtherUse(shape, root))
             {
                 Transform3D t = shape.Transform;
                 for (Node up = shape.GetParent(); up != root && up != null; up = up.GetParent())

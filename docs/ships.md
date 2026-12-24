@@ -96,6 +96,18 @@ In a session each machine works out its own ships against what it sees of the ot
 
 A destroyed ship stays where it was, a cold radar echo as big as its hull (`WreckEcho`, made by `ShipSignature` for a ShipBody and by `RemoteShip` for a player's puppet: no heat, no wake, `Alive` stays false for everything else that asks, such as missiles, spawner counts and the network's destroyed bit). Puppets of destroyed ShipBody ships stay shown on every machine, so each sees the wreck and its echo. AI pilots and drones tell a dead hull, a pod or chaff by sight: a locked contact within `SightRange` that is no working ship is let go and left alone (`FighterAi.Dead`, `Drone.Junk`).
 
+## Escape pods
+
+A hull that gives way is a wreck at once, but a big one holds together for a while: `ShipSpec.BreakUpSeconds` if the last blow took no more than what was left of it, less in proportion the further it went past that (a blow of the hull's whole integrity past it leaves no time). Lasers wear a hull down and leave time; a warhead on a ship nearly gone does not. Fires run along it until it blows up. A hull with 0, all the small ones, blows up at once as before.
+
+In that time whoever is aboard can get away in the hull's pods, `ShipSpec.Pods`. Each is a `PodBay`: the `Pod` in it (a `ShipModel`), its `Seats`, the `Room` it is in, `ReachSeconds` from there and `FarSeconds` from any other room, and where the pod is `Launch`ed, in the ship's frame, clear of the hull. The freighter has one; the transport nine, behind the hatches of its pods' room. Who gets to them, and what becomes of them, is in [universe.md](universe.md), "Escape pods".
+
+A pod is a ship like any other: `assets/ship/models/escape_pod.tres`, `hull_pod.tres`, `scenes/ships/escape_pod.tscn`, with its own small engine and generator, no weapons, no shield, 100 points of hull. It burns no hydrogen.
+
+**A ship that changes hulls** (a player's, which becomes the pod) keeps its scene and takes what the hull brings: `Exterior` in place of the scene's own (`HullShell`: hitboxes, plumes and hardpoints too), `Integrity`, `Echo`, `Shielded`, `Engine`, `Generator` and `PlantMegawatts`. All of these are optional: a hull that leaves them out has what its scene has. Other machines are told the hull with the fitting (`RemoteShip.Fit`), and how long a wreck will hold with its snapshots.
+
+`tests/escape_records_test` (records), `tests/escape_pod_test` (the game's own scene), `tests/session_big_ship_test` (a guest).
+
 ## Hull (`ShipSpec`)
 
 | Field | Units | What it does |
@@ -284,8 +296,9 @@ the ship's list, each machine asks for the post its own player is at (the helm, 
 shown at it everywhere. `ShipCrew.Enlist(post)` brings somebody new for a post: there is no way to hire in the game yet.
 
 **Travel and loss.** Through a gate or in cruise the ships on the pads and whoever is inside go with it
-(`SectorHost.Vessel`, `Jump`). Blown up, it takes the ships in its hangar and its crew with it, and the player wakes in the ship the
-insurer gives them.
+(`SectorHost.Vessel`, `Jump`). When its hull gives way the lamps go red and everyone aboard is told how long it
+will hold: at a hatch of the pods' room (`PodHatch`) a player gets into an escape pod and flies it out. When it breaks up it takes
+the ships in its hangar and whoever is still aboard with it, and the player wakes in the ship the insurer gives them.
 
 **In a session** the big ship belongs to whoever flies it and the host decides its hangar's clearances, as for stations.
 See GDD 10.1, "Aboard a big ship".

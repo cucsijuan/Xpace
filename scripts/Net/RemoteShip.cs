@@ -28,7 +28,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     /// <summary>The hull's echo (m²), and in cruise the wake's on top of it, as its owner's snapshots say.</summary>
     [Export] public float RadarCrossSection
     {
-        get => Carrier != null ? 0 : _hullEcho + WakeLevel * WakeEcho;      // in another's hangar, its hull hides it
+        get => Carrier != null ? 0 : (Hull?.Echo > 0 ? Hull.Echo : _hullEcho) + WakeLevel * WakeEcho;      // in another's hangar, its hull hides it
         set => _hullEcho = value;
     }
     private float _hullEcho = 4f;
@@ -111,7 +111,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     {
         ProcessPhysicsPriority = NetBody.PuppetPriority;
         Track.TickSeconds = 1f / Engine.PhysicsTicksPerSecond;
-        Hitboxes = Hitbox.FromShapes(this);
+        Measure();
         Visible = false;                        // until there is something to show
         RadarId = RadarIds.Next();
         AddToGroup(Xpace.Ship.ShipCollision.Group);
@@ -124,6 +124,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
         AddChild(_jammer);
         _jammer.Follow(JamMode.Off, false, Vector3.Forward);
         _plumes = FindChildren("*", "", true, false).OfType<EnginePlume>().ToArray();
+        _own = Hull;
         // As its owner has it, or as it came from the factory until its owner says
         if (Fitted == null)
             Factory();
@@ -140,7 +141,8 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
 
     /// <summary>
     /// Shows what its owner has on its hardpoints (<see cref="Xpace.Ship.ShipBody.Fitted"/>) and, after a '|', the
-    /// missiles on its rails (<see cref="Xpace.Ship.LauncherDevice.Loads"/>): looks only.
+    /// missiles on its rails (<see cref="Xpace.Ship.LauncherDevice.Loads"/>): looks only. Before a '>', the hull it has in
+    /// place of its own (<see cref="Xpace.Ship.ShipBody.Shell"/>).
     /// </summary>
     public void Fit(string fitted)
     {
@@ -154,8 +156,38 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
 
     private System.Collections.Generic.List<Node3D> _rails = new();
 
+    private Xpace.Ship.ShipSpec _own;
+    private Node3D _shell;
+
+    /// <summary>The box round its hitboxes, in its own frame.</summary>
+    public Aabb Bounds { get; private set; } = new(new Vector3(-2.5f, -1.5f, -5), new Vector3(5, 3, 10));
+
+    private void Measure()
+    {
+        Hitboxes = Hitbox.FromShapes(this);
+        _reach = null;
+        if (Hitboxes.Length > 0)
+            Bounds = Hitbox.Bounds(Hitboxes);
+    }
+
+    // The hull it has now: its own, or the one its owner says (an escape pod)
+    private void Wear(string hull)
+    {
+        Xpace.Ship.ShipSpec spec = hull.StartsWith("res://assets/ship/hulls/") && ResourceLoader.Exists(hull)
+            ? Xpace.World.ResourceCache.Load<Resource>(hull) as Xpace.Ship.ShipSpec ?? _own : _own;
+        if (spec == Hull)
+            return;
+        Hull = spec;
+        _shell = HullShell.Wear(this, _shell, spec == _own ? null : spec.Exterior, seen: true);
+        _plumes = ((Node)_shell ?? this).FindChildren("*", "", true, false).OfType<EnginePlume>().ToArray();
+        Measure();
+    }
+
     private void Show(string fitted)
     {
+        int hull = fitted.IndexOf('>');
+        Wear(hull < 0 ? "" : fitted[..hull]);
+        fitted = fitted[(hull + 1)..];
         int bar = fitted.IndexOf('|');
         Mount(Xpace.Ship.Fittings.Parse(bar < 0 ? fitted : fitted[..bar]));
         var loads = new System.Collections.Generic.List<(PackedScene Look, int Count)>();

@@ -160,7 +160,7 @@ public sealed class RemoteTrack
             AngularVelocity = a.AngularVelocity.Lerp(b.AngularVelocity, u),
             Destroyed = a.Destroyed || b.Destroyed,
             Thrust = u < 0.5f ? a.Thrust : b.Thrust,
-            Heat = u < 0.5f ? a.Heat : b.Heat,
+            Heat = a.Destroyed != b.Destroyed ? (a.Destroyed ? a : b).Heat : u < 0.5f ? a.Heat : b.Heat,      // (a wreck's says something else)
             Wake = u < 0.5f ? a.Wake : b.Wake,
             Radar = u < 0.5f ? a.Radar : b.Radar,
             RadarTarget = u < 0.5f ? a.RadarTarget : b.RadarTarget,

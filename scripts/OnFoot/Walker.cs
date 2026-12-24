@@ -367,7 +367,7 @@ public partial class Walker : CharacterBody3D
     {
         float dt = (float)delta;
         Offered = null;
-        Prompt = "";
+        Prompt = Interiors.ShipInterior.AlarmOf(Ship.ShipBody.Of(this));
         foreach (Node n in Busy ? new Godot.Collections.Array<Node>() : Space.Sectors.InGroup(this, UsesGroup))
             if (n is IWalkerUse use && use.Offer(this) is string offer)
             {

@@ -193,7 +193,7 @@ public partial class CargoView : Node
             _killers.Remove(ship, out Node3D killer);
             Tell(record, ship, killer, lost: true, universe);
             Spill(record, ship);
-            CargoShips.Lose(universe.State, record.Id);
+            CargoShips.Destroyed(universe.State, record, Escapes.WreckOf(ship), universe.Book, universe.Account);
             _shown.Remove(record.Id);
             _wrecks[ship] = WreckSeconds;
             universe.Touch();
@@ -209,6 +209,8 @@ public partial class CargoView : Node
             else if (left.Fraction < record.Hull)
                 left.Mend(record.Hull);                 // mended at a station while shown
         }
+        Escapes.Drift(record, universe.State);
+        Escapes.Launch(record, universe.State, universe.Book, universe.Account);
         if (record.Phase == CargoShipRecord.Loose)
         {
             Fighting(record, model, ship, universe, host);
@@ -617,6 +619,9 @@ public partial class CargoView : Node
         if (by is ShipBody { RecordId.Length: > 0 } winner && universe.State.CargoShips.TryGetValue(winner.RecordId, out CargoShipRecord hunter))
             Crews.Learn(hunter, universe.State, Crews.Killed);
         if (universe.ActorOf(victim) is not string killed)
+            return;
+        // Nobody is dead who has a pod to get to and the time: whoever wants what is on their head goes after the pod
+        if (victim is ShipBody { RecordId.Length: > 0 } left && universe.State.CargoShips.TryGetValue(left.RecordId, out CargoShipRecord crewed) && Escapes.GetsAway(crewed, killed, left.BreakUpSeconds))
             return;
         Contracts.Killed(universe.State, killed, universe.ActorOf(by), universe.Account);
         if (universe.AccountOfActor(universe.ActorOf(by)) is IAccount killer && Reactions.Collect(universe.State, killed, killer) > 0)
