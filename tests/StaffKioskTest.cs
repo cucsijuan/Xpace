@@ -12,9 +12,8 @@ using Xpace.World;
 namespace Xpace.Tests;
 
 /// <summary>
-/// The personnel terminal in the game's own scene: docked at Miltec Alpha, out of the seat, a pilot hires someone at it,
-/// and sees their ships; a ship of theirs with an employee aboard and orders to trade flies off its pad as a real one,
-/// its computer with the diskette the pilot gave the crews.
+/// The personnel terminal in the game's own scene: docked at Miltec Alpha, out of the seat, a pilot hires someone at it
+/// and sees the ships on sale. What comes after is at the fleet terminal (fleet_terminal_test).
 ///
 /// Run: Godot --headless --fixed-fps 60 --path . res://tests/staff_kiosk_test.tscn (XPACE_STAFF_SHOTS=dir, in a window: pictures of its pages)
 /// Exits with 0 if every check passed.
@@ -80,30 +79,8 @@ public partial class StaffKioskTest : Node
         await Shot(window, 0);
         window.Ask(new StaffRequest { Do = StaffRequest.Hire, Person = first.Id });
         await Seconds(0.2);
-        Check($"hired ({window.View.Message})", window.View.Mine.Any(p => p.Id == first.Id && p.Here));
-
-        string owner = PilotRecord.OwnerPrefix + me.Id, model = "res://assets/ship/models/freighter.tres";
-        LandingPad other = dock.Pads.FirstOrDefault(p => p != pad && p.Occupant == null);
-        var record = new CargoShipRecord
-        {
-            Id = "T-1", Model = model, Owner = owner, Home = "ALPHA", At = "ALPHA", Dock = dock.Number, Pad = other?.Number ?? 0,
-            Orders = CargoShipRecord.Hold, State = CargoShipRecord.Waiting, Phase = CargoShipRecord.Parked, Fuel = 8,
-        };
-        universe.State.Station("ALPHA").CargoPads[CargoShips.Key(record.Dock, record.Pad)] = record.Id;
-        universe.State.CargoShips[record.Id] = record;
-        byte[] factory = _ship.Computer.Factory(), mine = (byte[])factory.Clone();
-        Xpace.Computer.FatDisk.Write(mine, "MINE.TXT", new byte[] { 1, 2, 3 });
-        CrewDisk.Give(mine, factory);
-        window.Ask(new StaffRequest { Do = StaffRequest.Assign, Ship = record.Id, Person = first.Id });
-        await Seconds(0.2);
-        Check($"aboard the pilot's ship on the next pad ({window.View.Message})", window.View.Ships.Any(s => s.Id == record.Id && s.Pilot == first.Name && s.Own && s.Here) && window.View.HasCrewDisk);
+        Check($"hired ({window.View.Message})", universe.State.People[first.Id].Employer == PilotRecord.OwnerPrefix + me.Id && window.View.Candidates.All(p => p.Id != first.Id));
         await Shot(window, 1);
-        await Shot(window, 2);
-        ShipBody shown = null;
-        Check("it stands there as a real ship", await Until(() => (shown = main.Sector.FindChildren("*", "", true, false).OfType<ShipBody>().FirstOrDefault(b => b != _ship && b.GlobalPosition.DistanceTo(other.GlobalPosition) < 30)) != null, 8));
-        Check("its computer has the pilot's diskette", shown?.Computer?.Software is byte[] disk && Xpace.Computer.FatDisk.Read(disk, "MINE.TXT")?.Length == 3);
-        window.Ask(new StaffRequest { Do = StaffRequest.Order, Ship = record.Id, Orders = CargoShipRecord.GoTo, To = "QUARTZ" });
-        Check($"sent to Quartz, it goes ({window.View.Message})", await Until(() => record.Phase == CargoShipRecord.Flying && record.Going == "QUARTZ", 40));
         window.Close();
         await Seconds(0.2);
         Check("closed, the walker is free", !walker.Busy);

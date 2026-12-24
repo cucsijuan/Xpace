@@ -73,6 +73,28 @@ def icon_scanner():
     return i
 
 
+def icon_fleet():
+    """Two ships, one behind the other, on a chart's lines."""
+    i = Image.new("P", (32, 32), WHITE)
+    i.putpalette(sum((list(COLOURS[k]) for k in range(4)), []))
+    d = ImageDraw.Draw(i)
+    d.rectangle([1, 1, 30, 30], outline=NAVY, width=2)
+    for k in (11, 20):
+        d.line([(3, k), (28, k)], fill=TEAL, width=1)
+        d.line([(k, 3), (k, 28)], fill=TEAL, width=1)
+    for x, y, colour in ((13, 5, BLACK), (5, 15, NAVY), (18, 16, NAVY)):
+        d.polygon([(x + 4, y), (x, y + 10), (x + 4, y + 7), (x + 8, y + 10)], fill=colour)
+    return i
+
+
+def fleet_icon():
+    with open(os.path.join(ROOT, "software", "fleet", "flticon.h"), "w", newline="\n") as f:
+        f.write("/* flticon.h - FLEET's icon (tools/desk_art.py): 32 x 32, 2 bits a pixel */\n\nchar icon_fleet[] = {\n")
+        for line in rows_of(packed(icon_fleet()), 16):
+            f.write("    " + line + ",\n")
+        f.write("};\n")
+
+
 def logo():
     """A screen on its stand, with a ship climbing across it, on the splash's navy."""
     i = Image.new("P", (64, 64), NAVY)
@@ -113,6 +135,7 @@ def main():
         for line in rows_of([w for w, _ in letters], 16):
             f.write("    " + line + ",\n")
         f.write("};\n")
+    fleet_icon()
     icons = {"comms": icon_comms(), "scanner": icon_scanner()}
     with open(os.path.join(DESK, "icons.h"), "w", newline="\n") as f:
         f.write("/* icons.h - the applications' icons (tools/desk_art.py): 32 x 32, 2 bits a pixel */\n\n")
@@ -147,4 +170,5 @@ def main():
         sheet.resize((256 * 6, 120 * 6), Image.NEAREST).save(sys.argv[1])
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -49,8 +49,15 @@ public partial class StaffTest : Node
         }
     }
 
-    private StaffView Ask(string station, string what, string person = "", string ship = "", string orders = "", string to = "", long credits = 0, bool present = true) =>
-        StaffDesk.Serve(_state, _book, Crew, Account, _pilot, new StaffRequest { Station = station, Do = what, Person = person, Ship = ship, Orders = orders, To = to, Credits = credits }, present, id => id, () => { });
+    private StaffView Ask(string station, string what, string person = "", string ship = "", bool present = true) =>
+        StaffDesk.Serve(_state, _book, Crew, Account, _pilot, new StaffRequest { Station = station, Do = what, Person = person, Ship = ship }, present, id => id, () => { });
+
+    // The pilot is at the station, its sector's radio with them
+    private FleetView Tell(string station, string what, string person = "", string ship = "", string orders = "", string to = "", long credits = 0, bool present = true)
+    {
+        FleetNet.Of(_state, _pilot.Id).Sector = _book.Find(station).Sector;
+        return FleetDesk.Serve(_state, _book, Account, _pilot, new FleetRequest { Station = station, Do = what, Person = person, Ship = ship, Orders = orders, To = to, Credits = credits }, present, id => id, id => id, () => { });
+    }
 
     public override void _Ready()
     {
@@ -94,7 +101,7 @@ public partial class StaffTest : Node
         Ask("ALPHA", StaffRequest.Hire, one.Id, present: false);
         Check("nor with someone who isn't there", one.Employer == "");
         StaffView view = Ask("ALPHA", StaffRequest.Hire, one.Id);
-        Check($"hired ({view.Message})", one.Employer == _owner && one.Wage == wage && view.Mine.Any(p => p.Id == one.Id && p.Here) && view.Candidates.All(p => p.Id != one.Id));
+        Check($"hired ({view.Message})", one.Employer == _owner && one.Wage == wage && Tell("ALPHA", FleetRequest.Look).People.Any(p => p.Id == one.Id && p.Here) && view.Candidates.All(p => p.Id != one.Id));
         Run(5);
         Check($"five hours' pay ({10_000 - _pilot.Credits} of {wage * 5})", Math.Abs(10_000 - _pilot.Credits - wage * 5) <= wage * 0.1 + 5 && one.Credits == 10_000 - _pilot.Credits);
         Run(Crew.ReplaceHours);
@@ -113,7 +120,7 @@ public partial class StaffTest : Node
         long before = Staff.Asks(two, _owner, Crew, _state.Clock);
         Ask("ALPHA", StaffRequest.Hire, two.Id);
         Run(0.5);
-        Ask("ALPHA", StaffRequest.Dismiss, two.Id);
+        Tell("ALPHA", FleetRequest.Dismiss, two.Id);
         Check($"let go and paid up, they think well of it: {before} an hour before, {Staff.Asks(two, _owner, Crew, _state.Clock)} now", two.Employer == "" && two.Credits > 0 && Staff.Asks(two, _owner, Crew, _state.Clock) < before);
         foreach (string skill in two.Skills.Keys.ToList())
             two.Skills[skill] = 1;
@@ -121,7 +128,7 @@ public partial class StaffTest : Node
         two.Wage = 10;
         Run(1.1);
         Check($"one who is worth more than their pay gets a raise ({two.Wage})", two.Wage > 200);
-        Ask("ALPHA", StaffRequest.Dismiss, two.Id);
+        Tell("ALPHA", FleetRequest.Dismiss, two.Id);
     }
 
     private void Company()
@@ -180,11 +187,11 @@ public partial class StaffTest : Node
 
         PersonRecord hand = Staff.Candidates(_state, yard.Id).First();
         Ask(yard.Id, StaffRequest.Hire, hand.Id);
-        Check($"an employee takes the controls ({Ask(yard.Id, StaffRequest.Assign, hand.Id, ship.Id).Message})", Crews.At(ship, CrewPost.Pilot) == hand.Id && hand.Ashore == "");
-        Check("nobody else's ship can be ordered about", Ask(yard.Id, StaffRequest.Order, ship: _state.CargoShips.Values.First(s => s.Owner != _owner).Id, orders: CargoShipRecord.Trade).Message.Contains("yours"));
+        Check($"an employee takes the controls ({Tell(yard.Id, FleetRequest.Assign, hand.Id, ship.Id).Message})", Crews.At(ship, CrewPost.Pilot) == hand.Id && hand.Ashore == "");
+        Check("nobody else's ship can be ordered about", Tell(yard.Id, FleetRequest.Order, ship: _state.CargoShips.Values.First(s => s.Owner != _owner).Id, orders: CargoShipRecord.Trade).Message.Contains("yours"));
         _pilot.Credits = 50_000;
-        Ask(yard.Id, StaffRequest.KeepBack, credits: 10_000);
-        Ask(yard.Id, StaffRequest.Order, ship: ship.Id, orders: CargoShipRecord.Trade);
+        Tell(yard.Id, FleetRequest.KeepBack, credits: 10_000);
+        Tell(yard.Id, FleetRequest.Order, ship: ship.Id, orders: CargoShipRecord.Trade);
         long least = long.MaxValue, earned = 0;
         for (int i = 0; i < 120 * 16; i++)
         {
@@ -200,11 +207,11 @@ public partial class StaffTest : Node
         double skill = Crews.Skilled(hand);
         Check($"and they learn at it ({skill:0.00})", skill > 0 && hand.Skills["trading"] > 0);
 
-        Ask(yard.Id, StaffRequest.Order, ship: ship.Id, orders: CargoShipRecord.GoTo, to: "ALPHA", present: false);
+        Tell(yard.Id, FleetRequest.Order, ship: ship.Id, orders: CargoShipRecord.GoTo, to: "ALPHA", present: false);
         for (int h = 0; h < 8 && !(ship.At == "ALPHA" && ship.Phase == CargoShipRecord.Parked && ship.State == CargoShipRecord.Waiting); h++)
             Run(1);
         Check($"told to go to Alpha, it goes and stays ({ship.Phase} at {ship.At})", ship.At == "ALPHA" && ship.Phase == CargoShipRecord.Parked);
-        Ask("ALPHA", StaffRequest.Order, ship: ship.Id, orders: CargoShipRecord.Supply, to: "QUARTZ");
+        Tell("ALPHA", FleetRequest.Order, ship: ship.Id, orders: CargoShipRecord.Supply, to: "QUARTZ");
         var sold = new HashSet<string>();
         for (int i = 0; i < 120 * 30 && sold.Count < 2 && !(sold.Count == 1 && i > 120 * 10); i++)
         {
@@ -216,12 +223,12 @@ public partial class StaffTest : Node
         }
         Check($"told to trade for Quartz, it sells only there ({string.Join(", ", sold)})", sold.Count == 1 && sold.Contains("QUARTZ"));
 
-        Ask("ALPHA", StaffRequest.Order, ship: ship.Id, orders: CargoShipRecord.Hold);
+        Tell("ALPHA", FleetRequest.Order, ship: ship.Id, orders: CargoShipRecord.Hold);
         for (int h = 0; h < 6 && !(ship.Phase == CargoShipRecord.Parked && ship.State == CargoShipRecord.Waiting); h++)
             Run(0.5);
-        Ask(ship.At, StaffRequest.Relieve, ship: ship.Id);
+        Tell(ship.At, FleetRequest.Relieve, ship: ship.Id);
         Check("the pilot gets off, still employed", ship.Aboard.Count == 0 && hand.Ashore == ship.At && hand.Employer == _owner);
-        Ask(ship.At, StaffRequest.Assign, hand.Id, ship.Id);
+        Tell(ship.At, FleetRequest.Assign, hand.Id, ship.Id);
         CargoShips.Lose(_state, ship.Id);
         Check($"a ship lost: the pilot aboard is dead, and the owner hears of it ({_pilot.Notices[^1].Text})", !_state.People.ContainsKey(hand.Id) && _pilot.Notices[^1].Text.Contains(hand.Name));
 
@@ -230,7 +237,7 @@ public partial class StaffTest : Node
         string aboard = Crews.At(used, CrewPost.Pilot);
         _pilot.Credits = 60_000;
         view = Ask("ALPHA", StaffRequest.Buy, ship: "ship:x");
-        Check($"a used ship is bought with its pilot ({view.Message})", used.Owner == _owner && used.Orders == CargoShipRecord.Hold && _state.People[aboard].Employer == _owner && view.Mine.Any(p => p.Id == aboard));
+        Check($"a used ship is bought with its pilot ({view.Message})", used.Owner == _owner && used.Orders == CargoShipRecord.Hold && _state.People[aboard].Employer == _owner && Tell("ALPHA", FleetRequest.Look).People.Any(p => p.Id == aboard));
     }
 
     private void Diskette()

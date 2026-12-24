@@ -13,4 +13,6 @@ public partial class CommercialBeacon : Node3D
     [Export] public int ReachJumps = 0;
     /// <summary>How far from it a passing cargo ship picks it up (m).</summary>
     [Export] public float HeardMeters = 20000f;
+    /// <summary>How long it takes to relay a message through a gate it stands by (within <see cref="HeardMeters"/>), seconds: it sends when the gate lets it through.</summary>
+    [Export] public double RelaySeconds = 60;
 }

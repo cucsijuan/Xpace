@@ -29,7 +29,7 @@ namespace Xpace.Space;
 /// word, 4 unused)  +1200h the station's name (32)  +1300h the service key  +1340h the station's last word (64)
 /// +2000h the core.
 /// </summary>
-public partial class RegistryDevice : Node
+public partial class RegistryDevice : Node, IStationCard
 {
     public const int Slot = 0;
     public const byte Type = 30, Version = 1;

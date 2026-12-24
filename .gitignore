@@ -37,4 +37,5 @@ scripts/Net/EosProduct.g.cs.uid
 __pycache__/
 disks/spoof.img
 disks/terminal.img
+disks/fleet.img
 docs/manual/*.pdf

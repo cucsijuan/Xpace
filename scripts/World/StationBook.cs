@@ -81,6 +81,7 @@ public sealed class StationBook
         public Vector3 At;
         public int Reach;
         public float Heard;
+        public double Relay;
     }
 
     public readonly List<Station> Stations = new();
@@ -97,7 +98,7 @@ public sealed class StationBook
 
     public static StationBook Read(SectorMap map)
     {
-        var book = new StationBook();
+        var book = new StationBook { CourierSeconds = map?.CourierSeconds ?? 0 };
         foreach (Sector sector in map?.Sectors ?? new Godot.Collections.Array<Sector>())
             if (sector != null)
                 book._sectorTitles[sector.Id] = sector.Title;
@@ -125,7 +126,7 @@ public sealed class StationBook
             Node parent = radio.GetParent();
             Vector3 at = parent is Node3D place ? At(place) : At(radio);
             if (parent is CommercialBeacon beacon)
-                Beacons.Add(new Beacon { Id = radio.Id, Sector = sector, At = at, Reach = beacon.ReachJumps, Heard = beacon.HeardMeters });
+                Beacons.Add(new Beacon { Id = radio.Id, Sector = sector, At = at, Reach = beacon.ReachJumps, Heard = beacon.HeardMeters, Relay = beacon.RelaySeconds });
             if (radio.Laws is StationLaws laws && parent is not JumpGate)
                 space.Limits.Add((at, laws.SpeedRadius, laws.SpeedLimit));
             if (radio.Laws != null)
@@ -226,6 +227,26 @@ public sealed class StationBook
             way.Insert(0, came[at]);
         return way;
     }
+
+    /// <summary>How long a message takes through a gate no beacon stands by (<see cref="SectorMap.CourierSeconds"/>).</summary>
+    public double CourierSeconds { get; private set; }
+
+    /// <summary>The time a radio message takes between two sectors: none within one, through each gate on the way what a beacon beside it (at either end) takes, or a courier. Below 0: there is no way.</summary>
+    public double MailSeconds(string from, string to)
+    {
+        if (from == to || string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to))
+            return 0;
+        if (_mail.TryGetValue((from, to), out double known))
+            return known;
+        return _mail[(from, to)] = Way(from, to)?.Sum(g => Relays(g).Select(b => b.Relay).DefaultIfEmpty(CourierSeconds).Min()) ?? -1;
+    }
+
+    private readonly Dictionary<(string, string), double> _mail = new();
+
+    /// <summary>The beacons that relay through a gate: those by it, or by the one it comes out at.</summary>
+    public IEnumerable<Beacon> Relays(Gate gate) => Beacons.Where(b =>
+        b.Sector == gate.Sector && b.At.DistanceTo(gate.At) <= b.Heard ||
+        b.Sector == gate.Leads && Gates.Any(g => g.Sector == gate.Leads && g.Name == gate.Exit && b.At.DistanceTo(g.At) <= b.Heard));
 
     /// <summary>Those legs pass within reach of a fixed interdictor.</summary>
     public bool Beset(List<Leg> legs) => legs.Any(l => Space[l.Sector].Beams.Any(b =>

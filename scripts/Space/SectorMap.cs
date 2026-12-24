@@ -17,6 +17,9 @@ public partial class SectorMap : Resource
     /// <summary>The story chains told by contracts, each to every pilot.</summary>
     [Export] public Xpace.World.StoryChain[] Story = System.Array.Empty<Xpace.World.StoryChain>();
 
+    /// <summary>How long a message takes through a gate with no beacon by it: carried by whoever crosses next (seconds).</summary>
+    [Export] public double CourierSeconds = 900;
+
     [Export] public string Start = "";
 
     /// <summary>The station (its <see cref="StationRadio.Id"/>, in the start sector) a new pilot starts docked at; empty: in space at the sector's PlayerStart.</summary>

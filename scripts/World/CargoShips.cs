@@ -125,7 +125,7 @@ public static class CargoShips
         if (!state.CargoShips.Remove(id, out CargoShipRecord ship))
             return;
         if (Staff.IsPilot(ship.Owner))
-            Notices.Tell(state, ship.Owner, $"Your {ModelOf(ship)?.Name} {CallsignOf(ship.Id)} was lost{(state.People.TryGetValue(Crews.At(ship, CrewPost.Pilot) ?? "", out PersonRecord pilot) ? $", and {pilot.Name} with it" : "")}.");
+            Notices.Tell(state, ship.Owner, $"Your {ModelOf(ship)?.Name} {CallsignOf(ship.Id)} was lost{(state.People.TryGetValue(Crews.At(ship, CrewPost.Pilot) ?? "", out PersonRecord pilot) ? $", and {pilot.Name} with it" : "")}.", "", FleetNet.LastSector(state, ship.Owner, ship.Id));
         Crews.Lost(state, ship, ship.Owner);
         if (ship.Dock == 0)
             return;
@@ -425,6 +425,8 @@ public static class CargoShips
         Build(state, book, account);
         yield return true;
         Solvency.Work(state, book, account);
+        yield return true;
+        FleetNet.Work(state, book, account);
     }
 
     // What its owner, a pilot, told its crew to do (CargoShipRecord.Orders); false: nothing for now

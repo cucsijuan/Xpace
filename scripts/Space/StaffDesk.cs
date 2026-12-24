@@ -10,17 +10,12 @@ namespace Xpace.Space;
 /// <summary>What a pilot asks a station's personnel terminal (<see cref="Do"/>).</summary>
 public sealed class StaffRequest
 {
-    public const string Look = "look", Hire = "hire", Dismiss = "dismiss", Assign = "assign", Relieve = "relieve", Order = "order",
-                        Build = "build", Cancel = "cancel", Buy = "buy", KeepBack = "keep back";
+    public const string Look = "look", Hire = "hire", Build = "build", Cancel = "cancel", Buy = "buy";
     public string Station { get; set; } = "";
     public string Do { get; set; } = Look;
-    /// <summary>The person, and the ship, order on a yard, sale or model.</summary>
+    /// <summary>Who to hire, and the order on a yard, sale or model.</summary>
     public string Person { get; set; } = "";
     public string Ship { get; set; } = "";
-    /// <summary>For <see cref="Order"/>: what (<see cref="CargoShipRecord.Orders"/>) and at which station; for <see cref="KeepBack"/>: how much.</summary>
-    public string Orders { get; set; } = "";
-    public string To { get; set; } = "";
-    public long Credits { get; set; }
 }
 
 /// <summary>A station's personnel terminal as a pilot sees it.</summary>
@@ -30,19 +25,13 @@ public sealed class StaffView
     public string Title { get; set; } = "";
     public string Message { get; set; } = "";
     public long Credits { get; set; }
-    public long KeepBack { get; set; }
     public bool Present { get; set; }
     /// <summary>What all the pilot's people are paid an hour.</summary>
     public long Payroll { get; set; }
-    public bool HasCrewDisk { get; set; }
     public List<PersonLine> Candidates { get; set; } = new();
-    public List<PersonLine> Mine { get; set; } = new();
-    public List<OwnShipLine> Ships { get; set; } = new();
     public List<YardLine> Yard { get; set; } = new();
     /// <summary>The stations that build ships, by name.</summary>
     public List<string> Yards { get; set; } = new();
-    public List<PlaceLine> Places { get; set; } = new();
-    public List<string> Notices { get; set; } = new();
 }
 
 public sealed class PersonLine
@@ -53,29 +42,8 @@ public sealed class PersonLine
     public string Nature { get; set; } = "";
     /// <summary>How good they are at each skill, 0 to 100, by the skill's name.</summary>
     public Dictionary<string, int> Skills { get; set; } = new();
-    /// <summary>What they ask (below 0: they won't) or are paid an hour, and what they are owed.</summary>
+    /// <summary>What they ask an hour (below 0: they won't).</summary>
     public long Wage { get; set; }
-    public long Owed { get; set; }
-    public string Where { get; set; } = "";
-    /// <summary>They wait ashore at the terminal's station.</summary>
-    public bool Here { get; set; }
-    public bool CanDismiss { get; set; }
-}
-
-public sealed class OwnShipLine
-{
-    public string Id { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string Pilot { get; set; } = "";
-    public string Doing { get; set; } = "";
-    public string Orders { get; set; } = "";
-    public string To { get; set; } = "";
-    public long Earned { get; set; }
-    public int Hull { get; set; }
-    /// <summary>It stands at the terminal's station: people can get on and off.</summary>
-    public bool Here { get; set; }
-    /// <summary>It is the pilot's to order (not one of a station's fleet).</summary>
-    public bool Own { get; set; }
 }
 
 /// <summary>A ship to be had: a model built here, one on sale, or one of the pilot's on the slip.</summary>
@@ -98,8 +66,8 @@ public sealed class PlaceLine
 
 /// <summary>
 /// The universe's owner answering personnel terminals: a pilot present at the station hires whoever looks for work there
-/// (<see cref="Staff"/>), puts them aboard ships of their own that stand there, and orders ships from its yard; orders to
-/// ships already out, and letting people go, are given from any terminal.
+/// (<see cref="Staff"/>) and gets ships there: ordered from its yard, or used ones. What people and ships are told, and who
+/// goes aboard which, goes through a fleet card (<see cref="FleetDesk"/>).
 /// </summary>
 public static class StaffDesk
 {
@@ -123,10 +91,17 @@ public static class StaffDesk
 
     public static StaffView Serve(Universe universe, PilotRecord pilot, StaffRequest request)
     {
-        StationRadio radio = StationRadio.Called(request.Station);
-        Node3D ship = universe.ShipOf(pilot.Id);
-        bool present = radio?.DockedHere(ship) == true || radio?.Inside(ship) == true || universe.OnFootAt(pilot.Id) == request.Station;
-        return Serve(universe.State, universe.Book, universe.Population?.Crew, universe.Account, pilot, request, present, universe.NameOf, () => universe.Touch(pilot));
+        return Serve(universe.State, universe.Book, universe.Population?.Crew, universe.Account, pilot, request, Present(universe, pilot.Id, request.Station), universe.NameOf, () => universe.Touch(pilot));
+    }
+
+    /// <summary>The pilot is at the station: docked, in one of its hangars, or on foot there.</summary>
+    public static bool Present(Universe universe, string pilotId, string station)
+    {
+        if (string.IsNullOrEmpty(station))
+            return false;
+        StationRadio radio = StationRadio.Called(station);
+        Node3D ship = universe.ShipOf(pilotId);
+        return radio?.DockedHere(ship) == true || radio?.Inside(ship) == true || universe.OnFootAt(pilotId) == station;
     }
 
     /// <summary>The same on the records alone.</summary>
@@ -134,9 +109,7 @@ public static class StaffDesk
     {
         string owner = PilotRecord.OwnerPrefix + pilot.Id;
         PersonRecord person = state.People.GetValueOrDefault(request.Person ?? "");
-        CargoShipRecord ship = state.CargoShips.GetValueOrDefault(request.Ship ?? "") is { } s && s.Owner == owner && s.Orders != "" ? s : null;
         StationBook.Station here = book.Find(request.Station);
-        bool mine = person?.Employer == owner;
         string message = "";
         if (request.Do != StaffRequest.Look)
         {
@@ -144,22 +117,12 @@ public static class StaffDesk
             {
                 StaffRequest.Hire when !present => AtStation,
                 StaffRequest.Hire when crew == null || person?.Ashore != request.Station => "Not looking for work here any more.",
-                StaffRequest.Hire => Staff.SignOn(person, owner, state, crew, account) ?? $"{person.Name} works for you now, and waits here for a ship.",
-                StaffRequest.Dismiss when !mine => NotYours,
-                StaffRequest.Dismiss => Staff.Dismiss(person, state, account) ?? $"{person.Name} no longer works for you.",
-                StaffRequest.Assign when !present => AtStation,
-                StaffRequest.Assign when ship?.At != request.Station => NotHere,
-                StaffRequest.Assign => Staff.Assign(person, ship, state) ?? Boarded(ship, person, pilot, state),
-                StaffRequest.Relieve when !present => AtStation,
-                StaffRequest.Relieve when ship?.At != request.Station => NotHere,
-                StaffRequest.Relieve => Staff.Relieve(ship, state) ?? "The pilot got off, and waits here.",
-                StaffRequest.Order => GiveOrders(ship, request, state, book),
+                StaffRequest.Hire => Staff.SignOn(person, owner, state, crew, account) ?? $"{person.Name} works for you now, and waits here for a ship (see the fleet terminal).",
                 StaffRequest.Build when !present => AtStation,
                 StaffRequest.Build => OrderShip(pilot, owner, here, request.Ship, state),
                 StaffRequest.Cancel => Cancel(owner, request.Ship, state),
                 StaffRequest.Buy when !present => AtStation,
                 StaffRequest.Buy => BuyUsed(owner, request.Ship, state, book, account),
-                StaffRequest.KeepBack => Keep(pilot, request.Credits),
                 _ => "",
             };
             touch();
@@ -167,31 +130,7 @@ public static class StaffDesk
         return View(state, book, crew, account, pilot, owner, here, present, message, nameOf);
     }
 
-    private const string AtStation = "You have to be at the station.", NotYours = "Not one of yours.", NotHere = "That ship isn't standing here.";
-
-    // They bring what the owner knows of markets aboard, to start with
-    private static string Boarded(CargoShipRecord ship, PersonRecord person, PilotRecord pilot, UniverseState state)
-    {
-        foreach ((string station, StationNews news) in pilot.Known)
-            if (!ship.News.TryGetValue(station, out StationNews old) || old.AsOf < news.AsOf)
-                ship.News[station] = news;
-        return $"{person.Name} has the controls.";
-    }
-
-    private static string GiveOrders(CargoShipRecord ship, StaffRequest request, UniverseState state, StationBook book)
-    {
-        if (ship == null)
-            return NotYours;
-        bool place = request.Orders is CargoShipRecord.Supply or CargoShipRecord.GoTo;
-        if (request.Orders is not (CargoShipRecord.Hold or CargoShipRecord.Trade) && !place || place && book.Find(request.To) == null)
-            return "Orders to where?";
-        if (request.Orders is CargoShipRecord.Trade or CargoShipRecord.Supply && (CargoShips.ModelOf(ship)?.Hull.CargoCapacity ?? 0) <= 0)
-            return "It has no hold to trade with.";
-        ship.Orders = request.Orders;
-        ship.OrderStation = place ? request.To : "";
-        ship.NextLook = Math.Min(ship.NextLook, state.Clock);
-        return ship.Phase == CargoShipRecord.Parked ? "Orders given." : "Orders given: once it is where it is going.";
-    }
+    private const string AtStation = "You have to be at the station.", NotYours = "Not one of yours.";
 
     private static string OrderShip(PilotRecord pilot, string owner, StationBook.Station yard, string path, UniverseState state)
     {
@@ -223,12 +162,6 @@ public static class StaffDesk
         return Solvency.Buy(sale, owner, state, book, account) ? "Yours, with whoever flies it." : "You haven't the money.";
     }
 
-    private static string Keep(PilotRecord pilot, long credits)
-    {
-        pilot.KeepBack = Math.Max(0, credits);
-        return $"Your ships leave you {pilot.KeepBack:N0} cr.";
-    }
-
     // What a pilot can have built for themselves: what carries cargo, which they can give orders to
     private static IEnumerable<ShipModel> ForSale(StationBook.Station yard) =>
         (yard?.Shipyard ?? Array.Empty<ShipModel>()).Where(m => m is { Escort: false, Scout: false, Hull: not null, Recipe: not null } && m.Hull.CargoCapacity > 0);
@@ -237,29 +170,13 @@ public static class StaffDesk
     {
         var view = new StaffView
         {
-            Station = here.Id, Title = nameOf(here.Id), Message = message, Credits = pilot.Credits, KeepBack = pilot.KeepBack, Present = present,
-            Payroll = (long)Staff.Payroll(owner, state), HasCrewDisk = state.CrewDisks.GetValueOrDefault(pilot.Id)?.Count > 0,
-            Notices = Enumerable.Reverse(pilot.Notices).Take(5).Select(n => $"{Ago(state.Clock - n.Clock)}: {n.Text}").ToList(),
+            Station = here.Id, Title = nameOf(here.Id), Message = message, Credits = pilot.Credits, Present = present,
+            Payroll = (long)Staff.Payroll(owner, state),
             Yards = book.Stations.Where(s => ForSale(s).Any()).Select(s => nameOf(s.Id)).ToList(),
-            Places = book.Stations.Select(s => new PlaceLine { Id = s.Id, Name = nameOf(s.Id) }).ToList(),
         };
         if (crew != null)
             foreach (PersonRecord p in Staff.Candidates(state, here.Id))
-                view.Candidates.Add(Line(p, Staff.Asks(p, owner, crew, state.Clock), "", true));
-        foreach (PersonRecord p in Staff.Of(state, owner))
-        {
-            CargoShipRecord on = Staff.ShipOf(p, state);
-            view.Mine.Add(Line(p, p.Wage, on != null ? $"{CargoShips.ModelOf(on)?.Name} {CargoShips.CallsignOf(on.Id)}" : $"waiting at {nameOf(p.Ashore)}", on == null && p.Ashore == here.Id,
-                on == null || on.Phase == CargoShipRecord.Parked));
-        }
-        foreach (CargoShipRecord s in state.CargoShips.Values.Where(s => s.Owner == owner).OrderBy(s => s.Id, StringComparer.Ordinal))
-            view.Ships.Add(new OwnShipLine
-            {
-                Id = s.Id, Name = $"{CargoShips.ModelOf(s)?.Name} {CargoShips.CallsignOf(s.Id)}", Own = s.Orders != "",
-                Pilot = state.People.GetValueOrDefault(Crews.At(s, CrewPost.Pilot) ?? "")?.Name ?? "",
-                Doing = Doing(s, nameOf), Orders = s.Orders, To = s.OrderStation, Earned = s.Earned, Hull = (int)Math.Round(s.Hull * 100),
-                Here = s.Phase == CargoShipRecord.Parked && s.At == here.Id,
-            });
+                view.Candidates.Add(Line(p, Staff.Asks(p, owner, crew, state.Clock)));
         foreach (ShipModel m in ForSale(here))
         {
             long price = CargoShips.PriceOf(m, here, state, book, account);
@@ -287,9 +204,9 @@ public static class StaffDesk
         return view;
     }
 
-    private static PersonLine Line(PersonRecord p, long wage, string where, bool here, bool dismiss = false) => new()
+    private static PersonLine Line(PersonRecord p, long wage) => new()
     {
-        Id = p.Id, Name = p.Name, Nature = p.Personality?.Name ?? "", Wage = wage, Owed = (long)p.Owed, Where = where, Here = here, CanDismiss = dismiss,
+        Id = p.Id, Name = p.Name, Nature = p.Personality?.Name ?? "", Wage = wage,
         Skills = SkillCatalog.All.Skills.ToDictionary(s => s.Name, s => (int)Math.Round(Crews.Level(p, s.Id) * 100)),
     };
 
@@ -298,6 +215,4 @@ public static class StaffDesk
         string load = s.Tonnes > 0 ? $", {s.Tonnes} t of {GoodsCatalog.Find(s.Good)?.Name ?? s.Good}" : "";
         return s.Phase == CargoShipRecord.Parked ? $"at {nameOf(s.At)}{load}" : s.Phase == CargoShipRecord.Loose ? "in a fight" : $"on its way to {nameOf(s.Going)}{load}";
     }
-
-    private static string Ago(double seconds) => seconds < 3600 ? $"{Math.Max(0, seconds) / 60:0} min ago" : $"{seconds / 3600:0} h ago";
 }

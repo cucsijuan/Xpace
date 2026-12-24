@@ -48,7 +48,7 @@ public partial class RegistryTerminalTest : Node3D
         security.PoliceCount = 0;
         Node hangar = station.GetNode("HangarBig1");
         var dock = hangar.GetNode<HangarDock>("Dock");
-        _terminal = hangar.FindChildren("*", "", true, false).OfType<StationTerminal>().First();
+        _terminal = hangar.FindChildren("*", "", true, false).OfType<StationTerminal>().First(t => t.Registry != null);
         _terminal.AlwaysOn = true;
         _pc = _terminal.Computer;
         _card = _terminal.Registry;

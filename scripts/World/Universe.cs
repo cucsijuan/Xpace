@@ -142,6 +142,7 @@ public partial class Universe : Node
         Answer(Crews.Topic, Crews.Desk);
         Answer(Xpace.Space.StaffDesk.Topic, Xpace.Space.StaffDesk.Desk);
         Answer(CrewDisk.Topic, CrewDisk.Desk);
+        Answer(Xpace.Space.FleetDesk.Topic, Xpace.Space.FleetDesk.Desk);
         CargoShips.Muster(State, Book, Account);
         Populate(map);
         Answer(FuelTopic, (pilot, text) =>
@@ -883,9 +884,10 @@ public partial class Universe : Node
     {
         foreach (string id in playing)
         {
-            if (!Contracts.Taken(State, id).Any(c => c.Kind == ContractRecord.Visit) || ShipOf(id) is not Node3D ship || !IsInstanceValid(ship) || !ship.IsInsideTree())
+            if (ShipOf(id) is not Node3D ship || !IsInstanceValid(ship) || !ship.IsInsideTree() || Xpace.Space.SectorHost.Current?.SectorIdOf(ship) is not string sector)
                 continue;
-            if (Xpace.Space.SectorHost.Current?.SectorIdOf(ship) is not string sector || Xpace.Space.FloatingOrigin.Of(ship) is not Xpace.Space.FloatingOrigin origin)
+            FleetNet.Of(State, id).Sector = sector;     // where their ships' reports go to
+            if (!Contracts.Taken(State, id).Any(c => c.Kind == ContractRecord.Visit) || Xpace.Space.FloatingOrigin.Of(ship) is not Xpace.Space.FloatingOrigin origin)
                 continue;
             Xpace.Space.SectorPoint at = origin.Origin + origin.ToLocal(ship.GlobalPosition);
             Contracts.Reached(State, id, sector, new Vector3((float)at.X, (float)at.Y, (float)at.Z), State.Pilot(id), Account);

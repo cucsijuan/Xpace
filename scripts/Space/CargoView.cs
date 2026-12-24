@@ -125,6 +125,11 @@ public partial class CargoView : Node
             }
     }
 
+    // Where a ship shown now is, off its way or on it
+    private StationBook.Fix? RealFix(string id) =>
+        _shown.TryGetValue(id, out ShipBody ship) && IsInstanceValid(ship) && ship.IsInsideTree() && SectorHost.Current?.SectorIdOf(ship) is string sector
+            ? new StationBook.Fix(sector, ToSector(ship), -ship.GlobalBasis.Z, ship.LinearVelocity.Length()) : null;
+
     private static Vector3 ToSector(Node3D ship)
     {
         SectorPoint at = FloatingOrigin.Of(ship).Origin + ship.Position;
@@ -513,6 +518,7 @@ public partial class CargoView : Node
     public override void _EnterTree()
     {
         Current = this;
+        FleetNet.Real = RealFix;
         Combat.Damaged += Struck;
         Combat.Destroyed += Destroyed;
         JumpGate.Entered += PlayerThroughGate;
@@ -521,7 +527,10 @@ public partial class CargoView : Node
     public override void _ExitTree()
     {
         if (Current == this)
+        {
             Current = null;
+            FleetNet.Real = null;
+        }
         Combat.Damaged -= Struck;
         Combat.Destroyed -= Destroyed;
         JumpGate.Entered -= PlayerThroughGate;

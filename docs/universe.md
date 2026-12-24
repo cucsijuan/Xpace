@@ -146,16 +146,18 @@ Every ship of the universe has people aboard (`ICrewed.Aboard`, on a cargo ship'
 
 ### A pilot's own ships
 
-The personnel terminal in every hangar (`scenes/stations/props/staff_kiosk.tscn`, `StaffWindow`, answered by `StaffDesk` on the host) is where a pilot hires, orders a ship from a yard or buys a used one, and puts an employee aboard a ship standing there. A ship of a pilot's own has `CargoShipRecord.Orders`, and works by the rules everyone's do:
+The personnel terminal in every hangar (`scenes/stations/props/staff_kiosk.tscn`, `StaffWindow`, answered by `StaffDesk` on the host) is where a pilot hires, orders a ship from a yard or buys a used one. The fleet terminal beside it (`fleet_terminal.tscn`) puts an employee aboard a ship standing there; orders are given there or from the ship, with the same program, FLEET. A ship of a pilot's own has `CargoShipRecord.Orders`, and works by the rules everyone's do:
 
 - stay put, trade anywhere (`People.Wander`), trade for one station (selling only there; the pilot's own station it supplies as its fleet does), or go to one. With nothing that pays, and the markets it can reach known, it waits.
 - Its crew deals with the pilot's money through a `ShipPurse`: never what the pilot keeps back (`PilotRecord.KeepBack`; pay comes out of all of it), counting what the ship brings in (`Earned`). It knows the markets it has seen itself, not what the pilot has.
-- `Notices` tell the pilot who walked out, and which ship is ready or lost.
-- **The pilot's software.** From the terminal a pilot gives the crews a copy of their own ship's diskette: `CrewDisk` keeps the files that differ from the factory's, and a ship of theirs shown near a player boots the factory's with those on it. A guest's goes to the host in parts. It counts where a ship really flies: out of sight only the crew's skills do.
+- `Notices` tell the pilot who walked out, and which ship is ready or lost, when word of it gets to them.
+- **The radio (`FleetNet`).** A pilot knows a ship as its last report told it (`ShipReport`, `FleetRecord` in the universe's state), and what they tell a ship or an employee is a message (`FleetMessage`) that has to get there. Within a sector it is heard at once. Between sectors it goes through each gate on the way (`StationBook.MailSeconds`): a commercial beacon within `HeardMeters` of either end relays it in its `RelaySeconds`; a gate with none waits for whoever goes through (`SectorMap.CourierSeconds`), so sectors without beacons are dark. A message goes after a ship that has moved on; nothing gets in or out of a gate's tunnel; a ship lost stays on the list, and can be told things nobody hears, until word comes.
+- **FLEET** (software/fleet/fleet.c) is one program for two computers: an application of the ship's desktop, and what a station's fleet terminal boots (disks/fleet.img). Both have a fleet card (`FleetDevice`, slot 21), a client of `FleetDesk` on the host, so a guest's works the same. The terminal (`StationTerminal`) works any `IStationCard` among its children, as it does the registry's.
+- **The pilot's software.** From the fleet terminal a pilot gives the crews a copy of their own ship's diskette: `CrewDisk` keeps the files that differ from the factory's, and a ship of theirs shown near a player boots the factory's with those on it. A guest's goes to the host in parts. It counts where a ship really flies: out of sight only the crew's skills do.
 
-`tests/staff_test` (records), `tests/staff_kiosk_test` (the game's own scene), `tests/session_people_test` and `tests/session_pad_test` (guests).
+`tests/staff_test` and `tests/fleet_test` (records), `tests/staff_kiosk_test` and `tests/fleet_terminal_test` (the game's own scene), `tests/session_people_test` and `tests/session_pad_test` (guests).
 
-Not built yet: a share of the profits for those who trade, orders from the ship, fighters that escort their employer, and escape pods.
+Not built yet: a share of the profits for those who trade, other orders (go to a point, patrol, attack, come back now), fighters that escort their employer, and escape pods.
 
 ## Stores
 

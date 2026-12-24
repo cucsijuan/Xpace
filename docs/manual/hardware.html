@@ -233,8 +233,9 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 <tr><td>18</td><td>220h</td><td>20</td><td>Cruise generator</td></tr>
 <tr><td>19</td><td>230h</td><td>21</td><td>Interdictor</td></tr>
 <tr><td>20</td><td>240h</td><td>22</td><td>Cargo scanner</td></tr>
+<tr><td>21</td><td>250h</td><td>23</td><td>Fleet card</td></tr>
 </table>
-<p>Slots 21 to 31 are free for devices still to come.</p>
+<p>Slots 22 to 31 are free for devices still to come.</p>
 <p>Not every ship has every device: a ship may have a laser and no turret, or no jammer. Before a program uses a device, it reads the device's type register and checks it. A program that writes to an empty slot does nothing; one that reads from it reads zeros, which may be taken for real readings.</p>
 <pre class="listing">    mov dx, 1D0h            ; a heat sink launcher?
     in al, dx
@@ -271,7 +272,8 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 <tr><td>D000:1B00</td><td>The turret's magazine (Chapter 4)</td></tr>
 <tr><td>D000:1C00</td><td>The cargo scanner's reading (Chapter 7)</td></tr>
 <tr><td>D000:1D00</td><td>The callsign the radio's transponder sends (Chapter 7)</td></tr>
-<tr><td>D000:2000</td><td>The screens' memory, from here up</td></tr>
+<tr><td>D000:2000</td><td>The screens' memory, up to DFFF</td></tr>
+<tr><td>D000:E000</td><td>The fleet card's ships, people, places and notices (Chapter 7)</td></tr>
 </table>
 <p>These are written by the devices at each step. A program reads them, and writes only the screens' memory (and, in the screen table, a screen's mode and its lending mark).</p>
 
@@ -341,7 +343,7 @@ SCANNER
 </ul>
 
 <h2>Changing a Program in Flight</h2>
-<p>The sources of the ship's programs are on the ship's diskette (<code>FLIGHT.ASM</code>, <code>FIRECTL.ASM</code>, <code>RWR.ASM</code>, <code>POWER.ASM</code>, <code>COMMS.ASM</code>, <code>TUNE.ASM</code>; the desktop's, in Small-C, are <code>DESK.C</code> and <code>SCANNER.C</code> with their headers: see Appendix A). To change one, edit its source with EDIT, assemble it with ASM, and start the new program in place of the old one. Assemble it to a new name, so that the program that works stays on the diskette:</p>
+<p>The sources of the ship's programs are on the ship's diskette (<code>FLIGHT.ASM</code>, <code>FIRECTL.ASM</code>, <code>RWR.ASM</code>, <code>POWER.ASM</code>, <code>COMMS.ASM</code>, <code>TUNE.ASM</code>; the desktop's, in Small-C, are <code>DESK.C</code>, <code>SCANNER.C</code> and <code>FLEET.C</code> with their headers: see Appendix A). To change one, edit its source with EDIT, assemble it with ASM, and start the new program in place of the old one. Assemble it to a new name, so that the program that works stays on the diskette:</p>
 <pre class="screen">A:\&gt;<b>edit firectl.asm</b>
 
 A:\&gt;<b>asm firectl.asm new.com</b>
@@ -796,6 +798,38 @@ COOL resident.
 </table>
 <p>The window: +0 the ship's callsign (8 characters), +8 its capacity in tonnes, +10 what it carries, +12 the kinds of good, +14 the stolen tonnes of all goods, +16 up to eight entries laid out as the hold's list, stolen tonnes included, +144 a pod's seal (8 characters, blank for a ship). Stolen goods are those taken out of space that were not the crew's own; a scanner tells them by their pods' seals, so stolen tonnes stay stolen whoever holds them. A pod opened and sealed again carries the seal of whoever opened it, and what is in it is stolen. A pod's callsign and capacity read blank and 0. Version 3.</p>
 
+<h2 class="cmd">Fleet Card<span>250h &middot; type 23</span></h2>
+<p>Keeps what the pilot's other ships and employees were last heard to be doing, and sends them their orders, through the ship's radio: with the radio off it does nothing. Across a sector the radio is heard at once. Between sectors a message goes from gate to gate: a commercial beacon beside a gate relays it in about a minute; at a gate that has none it waits for a ship that will carry it, about a quarter of an hour. So a ship in another sector is known where it was then, and an order takes as long to get to it, and goes after it if it has moved on. The card asks only when a program tells it to.</p>
+<p>A station's fleet terminal has the same card. There, and only there, people standing at the station can be put aboard ships standing there or taken off them, and the pilot's diskette copied for the crews.</p>
+<table class="ref">
+<tr><th>Register</th><th>Contents</th></tr>
+<tr><td>+2</td><td>Status: bit 0 the window is filled in, bit 1 waiting for an answer, bit 2 the card is a station's, bit 3 the radio is off</td></tr>
+<tr><td>+3</td><td>Counts up with every answer</td></tr>
+<tr><td>+4</td><td>Write a command, one a step: 1 look (ask for news), 2 give a ship orders, 3 put a person aboard a ship, 4 take a ship's pilot off, 5 let a person go, 6 change what is kept back, 7 copy the pilot's diskette for the crews (3, 4 and 7 at a station only)</td></tr>
+<tr><td>+5</td><td>The ship, by its place in the window</td></tr>
+<tr><td>+6</td><td>Its orders: 1 stay put, 2 trade anywhere, 3 trade for a station, 4 go to a station</td></tr>
+<tr><td>+7</td><td>The station, by its place in the window</td></tr>
+<tr><td>+8</td><td>The person, by their place in the window</td></tr>
+<tr><td>+10</td><td>For command 6: how many times 500 credits more to keep back (a word; negative, less)</td></tr>
+<tr><td>+12, +14</td><td>Segment and offset of the window</td></tr>
+</table>
+<p>The window. Text is in capitals, ends in zeros and is never longer than given less one; positions are words from the middle of the sector, in tenths of a kilometre; 255 stands for no ship, place or sector.</p>
+<table class="ref">
+<tr><th>Offset</th><th>Contents</th></tr>
+<tr><td>+0 to +4</td><td>How many ships, people, places, notices, sectors</td></tr>
+<tr><td>+5</td><td>The sector the card is in</td></tr>
+<tr><td>+6</td><td>Bit 0 the pilot is at the station, bit 1 the crews have a diskette of the pilot's, bit 2 the position at +56 is good</td></tr>
+<tr><td>+7</td><td>Counts up with every message</td></tr>
+<tr><td>+16, +28, +40</td><td>Credits, pay an hour, credits kept back from the crews' trading (text, 12 each)</td></tr>
+<tr><td>+56, +58, +60</td><td>Where the card is: x, height, z</td></tr>
+<tr><td>+64, +88</td><td>The station's name (24), the last message (64)</td></tr>
+<tr><td>+160</td><td>The sectors' names, 16 each</td></tr>
+<tr><td>+100h</td><td>Up to 24 ships, 96 bytes each: +0 callsign (8), +8 model (16), +24 pilot (20), +44 bit 0 takes orders, bit 1 stands at this station, bit 2 orders on their way, +45 what it does (0 on a pad, 1 under way, 2 waiting for a pad, 3 landing, 4 fighting), +46 sector, +47 the station it is at or going to, +48 orders, +49 their station, +50 hull in percent, +52 cargo in tonnes (word), +54, +56, +58 position, +60 seconds since then (word), +62 what it carries (12), +74 what it has earned (10), +84 seconds until its orders get there (word)</td></tr>
+<tr><td>+A00h</td><td>Up to 32 people, 48 bytes each: +0 name (20), +20 piloting, combat, engineering, trading (0 to 100, a byte each), +24 pay an hour, +26 pay owed (words), +28 the ship they are aboard, +29 the station they wait at, +30 bit 0 they wait at this one, +32 character (16)</td></tr>
+<tr><td>+1000h</td><td>Up to 48 places, 32 bytes each: +0 callsign (8), +8 name (16), +24 kind (1 station, 2 gate, 3 beacon), +25 sector, +26, +28, +30 position</td></tr>
+<tr><td>+1600h</td><td>Up to 10 notices, newest first, 128 bytes each: +0 minutes ago (word), +2 text</td></tr>
+</table>
+
 </section>
 
 <!-- ================================================================== -->
@@ -863,6 +897,11 @@ COOL resident.
 <h2 class="cmd">SCANNER<span>Cargo scanner</span></h2>
 <p>An application of the desktop, also in Small-C. With a ship or a cargo pod locked on the radar, SELECT starts a reading and stops it. It shows the lock, how far the reading has gone, then the ship, what its hold carries and what it can carry, and how much of it is stolen; for a pod, its seal and what is in it. BACK returns to the desktop.</p>
 
+<h2 class="cmd">FLEET<span>Ships and people</span></h2>
+<p>An application of the desktop, in Small-C, for a pilot with ships of their own. It lists them: callsign, what each was doing, and how long ago that was heard (an asterisk: orders on their way to it). SELECT opens a ship's page, with its pilot, hull, cargo and what it has made, and the orders it can be given: stay put, trade anywhere, trade for a station, go to a station. The last two open the map to choose the station on. After the ships come the map, the people, the news, and the credits kept back: SELECT, then UP and DOWN to change them, SELECT when done.</p>
+<p>The map shows a sector from above with its stations (squares), gates (rings) and beacons (crosses), the ships where they were last heard, and this ship. UP and DOWN go from one thing to the next, and on to the next sector after the last; the lines below say what it is. BACK goes back a page.</p>
+<p>Started on a station's fleet terminal, the same program has the terminal's own screen and keyboard: the arrows, Enter and Esc. There it can also put people aboard the ships standing at the station, and give the crews a copy of the diskette in the pilot's ship; a ship starts from it the next time its computer is switched on.</p>
+
 <h2 class="cmd">COMMS<span>Radio contacts</span></h2>
 <p>An application of the desktop: BACK on the list returns to it. Works the radio from the COMMS screen and its keys. It lists the contacts: callsign, station or ship, range in kilometres, and LAWS beside the station whose laws the radio holds (DOCK if it cleared the ship to a dock). UP and DOWN move the cursor, SELECT gives the contact's options (a station: request docking, request laws, request launch; a gate: request transit, request laws; a beacon: request data; any of them, ships too: set course) and SELECT again sends the one under the cursor; BACK returns to the list. Below, the last message heard and the hangar the ship is cleared to; in line for a pad, QUEUE and its place; its turn come, CONFIRM and the seconds left, and the station's first option is CONFIRM DOCKING. The bottom line gives the speed limit where the ship is and whose it is, PROTECTED ZONE inside a zone but outside its speed limit, OPEN SPACE outside the zone of the laws held, NO LAWS RECEIVED with none.</p>
 
@@ -880,6 +919,7 @@ COOL resident.
 <tr><td>COMMS</td><td>XPCM19</td></tr>
 <tr><td>DESK</td><td>XPDK10</td></tr>
 <tr><td>SCANNER</td><td>XPSC12</td></tr>
+<tr><td>FLEET</td><td>XPFT10</td></tr>
 <tr><td>TUNE</td><td>XPTU10</td></tr>
 </table>
 <p>The last two characters are the version. Change them when you change a program, so that a new version is not taken for the old one; a program that finds another version of itself on the chain does not take it out.</p>

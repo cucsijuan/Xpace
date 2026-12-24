@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Xpace.Computer;
 using Xpace.Space;
@@ -7,7 +9,8 @@ namespace Xpace.OnFoot;
 /// <summary>
 /// A computer of the station's own a walker can use (scenes/stations/props/registry_terminal.tscn): a pc86 machine
 /// (<see cref="ShipComputer"/>, its diskette the terminal's software) with its screen (<see cref="Cockpit.CockpitScreen"/>)
-/// and its cards: a <see cref="RegistryDevice"/> links it to the station's registry. It runs while a walker is within
+/// and its cards (<see cref="IStationCard"/>, children too): a <see cref="RegistryDevice"/> links it to the station's registry,
+/// a <see cref="Xpace.Ship.FleetDevice"/> to the user's ships. It runs while a walker is within
 /// <see cref="PowerRange"/> (it boots when one comes near) and stops when nobody is.
 ///
 /// Using it is typing on it, as a pilot types on the ship's computer: the view moves in front of its screen, the keys
@@ -32,11 +35,13 @@ public partial class StationTerminal : Node3D, IWalkerUse, IComputerHost
     [Export] public float FocusSeconds = 0.5f;
 
     public ShipComputer Computer { get; private set; }
-    public RegistryDevice Registry { get; private set; }
+    public IReadOnlyList<IStationCard> Cards => _cards;
+    public RegistryDevice Registry => _cards.OfType<RegistryDevice>().FirstOrDefault();
 
     /// <summary>The walker typing on it, or null.</summary>
     public Walker User { get; private set; }
 
+    private readonly List<IStationCard> _cards = new();
     private Camera3D _view;
     private Transform3D _from;
     private float _lean;
@@ -48,12 +53,13 @@ public partial class StationTerminal : Node3D, IWalkerUse, IComputerHost
         foreach (Node n in GetChildren())
         {
             Computer ??= n as ShipComputer;
-            Registry ??= n as RegistryDevice;
+            if (n is IStationCard card)
+                _cards.Add(card);
         }
         if (Computer != null)
             Computer.RunsItself = false;
-        if (Registry != null)
-            Registry.Station = StationRadio.Above(this)?.Id;
+        foreach (IStationCard card in _cards)
+            card.Station = StationRadio.Above(this)?.Id;
         _view = new Camera3D { Current = false };
         AddChild(_view);
     }
@@ -114,9 +120,11 @@ public partial class StationTerminal : Node3D, IWalkerUse, IComputerHost
             Computer.PowerOff();
         if (!Computer.Powered)
             return;
-        Registry?.BeforeStep(Computer, delta);
+        foreach (IStationCard card in _cards)
+            card.BeforeStep(Computer, delta);
         Computer.Advance(delta);
-        Registry?.AfterStep(Computer, delta);
+        foreach (IStationCard card in _cards)
+            card.AfterStep(Computer, delta);
     }
 
     public override void _Process(double delta)

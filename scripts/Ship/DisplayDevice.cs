@@ -91,8 +91,8 @@ public partial class DisplayDevice : Node, IShipDevice
             o.Texture = ImageTexture.CreateFromImage(o.Image);
             _outputs[i] = o;
         }
-        if (memory > 0x10000)
-            GD.PushError($"{Name}: the screens need more than segment D000 holds");
+        if (memory > ShipMemory.Fleet)
+            GD.PushError($"{Name}: the screens need more than their part of segment D000 holds");
     }
 
     /// <summary>The picture of the screen with that name, or null.</summary>

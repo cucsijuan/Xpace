@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://assets/ship/generators/generator_g8.tres" id="generator"]
 [ext_resource type="Script" uid="uid://do3qdnfgn8bxk" path="res://scripts/Space/CruiseWake.cs" id="cruise_wake"]
 [ext_resource type="Script" uid="uid://co2r7e2mkcti4" path="res://scripts/Ship/ScannerDevice.cs" id="scanner"]
+[ext_resource type="Script" path="res://scripts/Ship/FleetDevice.cs" id="fleet"]
 [ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="scanner_cs1"]
 [ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="spec_dispenser"]
 [ext_resource type="PackedScene" path="res://scenes/ships/transport_01_hangar.tscn" id="hangar"]
@@ -92,6 +93,9 @@ EmitterPath = NodePath("Emitter")
 script = ExtResource("16_emitter")
 Signature = "F"
 PowerAt1Km = 160000.0
+
+[node name="Fleet" type="Node" parent="Sensors"]
+script = ExtResource("fleet")
 
 [node name="Scanner" type="Node" parent="Sensors"]
 script = ExtResource("scanner")

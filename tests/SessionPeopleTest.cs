@@ -124,7 +124,21 @@ public partial class SessionPeopleTest : Node
         await Run(90);
         staff = null;
         _code.Ask(StaffDesk.Topic, System.Text.Json.JsonSerializer.Serialize(new StaffRequest { Station = "ALPHA", Do = StaffRequest.Hire, Person = hand }));
-        Check("and in its hangar hires one, on the host's universe", await Run(180, () => staff != null) && staff.Mine.Any(p => p.Id == hand) && Universe.Current.State.People[hand].Employer == PilotRecord.OwnerPrefix + "ace-pilot");
+        Check("and in its hangar hires one, on the host's universe", await Run(180, () => staff != null) && staff.Payroll > 0 && Universe.Current.State.People[hand].Employer == PilotRecord.OwnerPrefix + "ace-pilot");
+        FleetView fleet = null;
+        _code.DocumentArrived += (topic, text) => fleet = topic == FleetDesk.Topic ? System.Text.Json.JsonSerializer.Deserialize<FleetView>(text) : fleet;
+        _code.Ask(FleetDesk.Topic, System.Text.Json.JsonSerializer.Serialize(new FleetRequest()));
+        Check("a guest's fleet card shows their people and the map", await Run(180, () => fleet != null) && fleet.People.Any(p => p.Id == hand && p.Ashore == "ALPHA") && fleet.Places.Any(p => p.Id == "KESTREL") && fleet.Sector == "sector_01");
+        Universe.Current.State.CargoShips["T-G"] = new CargoShipRecord
+        {
+            Id = "T-G", Model = "res://assets/ship/models/freighter.tres", Owner = PilotRecord.OwnerPrefix + "ace-pilot", Home = "KESTREL", At = "KESTREL", Orders = CargoShipRecord.Hold,
+            State = CargoShipRecord.Waiting, Phase = CargoShipRecord.Parked, Fuel = 8,
+        };
+        fleet = null;
+        _code.Ask(FleetDesk.Topic, System.Text.Json.JsonSerializer.Serialize(new FleetRequest { Do = FleetRequest.Order, Ship = "T-G", Orders = CargoShipRecord.GoTo, To = "DRYDOCK" }));
+        Check($"orders to a guest's ship in another sector go by the relay ({fleet?.Message})", await Run(180, () => fleet != null) && fleet.Message.StartsWith("Sent") && Universe.Current.State.CargoShips["T-G"].Orders == CargoShipRecord.Hold);
+        Universe.Current.State.Clock += 61;
+        Check("and are followed once they get there", await Run(900, () => Universe.Current.State.CargoShips["T-G"].Orders == CargoShipRecord.GoTo));
         _ship.Position = away;
         await Run(90);
 

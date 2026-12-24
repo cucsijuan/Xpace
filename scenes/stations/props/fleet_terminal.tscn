@@ -1,0 +1,75 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/OnFoot/StationTerminal.cs" id="1_terminal"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Prop_Desk_02.fbx" id="2_desk"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Prop_Kiosk_05.fbx" id="3_crt"]
+[ext_resource type="Material" path="res://assets/materials/synty_horror_atlas.tres" id="4_atlas"]
+[ext_resource type="Material" path="res://assets/materials/kiosk_screen.tres" id="5_screen"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="6_paint"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="7_walk"]
+[ext_resource type="Script" path="res://scripts/Computer/ShipComputer.cs" id="8_computer"]
+[ext_resource type="Script" path="res://scripts/Ship/FleetDevice.cs" id="9_fleet"]
+[ext_resource type="Script" path="res://scripts/Cockpit/CockpitScreen.cs" id="10_screen"]
+
+[sub_resource type="BoxShape3D" id="Desk"]
+size = Vector3(2.31, 0.79, 0.85)
+
+[sub_resource type="BoxShape3D" id="Crt"]
+size = Vector3(0.85, 0.86, 0.76)
+
+[node name="FleetTerminal" type="Node3D" node_paths=PackedStringArray("Front", "Screen")]
+script = ExtResource("1_terminal")
+Prompt = "see to your ships"
+Front = NodePath("Front")
+Screen = NodePath("Screen")
+
+[node name="Desk" parent="." instance=ExtResource("2_desk")]
+
+[node name="Paint" type="Node" parent="Desk"]
+script = ExtResource("6_paint")
+Material = ExtResource("4_atlas")
+
+[node name="Crt" parent="." instance=ExtResource("3_crt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.785, -0.03)
+
+[node name="Paint" type="Node" parent="Crt"]
+script = ExtResource("6_paint")
+Material = ExtResource("4_atlas")
+BySurface = Dictionary[int, Material]({
+1: ExtResource("5_screen")
+})
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3816, 0.1046)
+script = ExtResource("10_screen")
+Size = Vector2(0.295, 0.244)
+
+[node name="Computer" type="Node" parent="."]
+script = ExtResource("8_computer")
+DiskPath = "res://disks/fleet.img"
+PowerOnAtStart = false
+RunsItself = false
+
+[node name="Fleet" type="Node" parent="."]
+script = ExtResource("9_fleet")
+
+[node name="Front" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.395, 0)
+shape = SubResource("Desk")
+
+[node name="CrtBody" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.215, -0.03)
+shape = SubResource("Crt")
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("7_walk")
+OnlyBoxes = true
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.45)
+light_color = Color(0.55, 0.8, 1, 1)
+light_energy = 0.3
+omni_range = 1.5

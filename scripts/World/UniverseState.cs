@@ -42,6 +42,8 @@ public sealed class UniverseState
     public int CrewEver { get; set; }
     /// <summary>What each pilot gave the crews of their ships of their own software: the files of the pilot's diskette that differ from the factory's (<see cref="CrewDisk"/>), by the pilot's id.</summary>
     public Dictionary<string, Dictionary<string, byte[]>> CrewDisks { get; set; } = new();
+    /// <summary>What each pilot knows of their ships and has told them (<see cref="FleetNet"/>), by the pilot's id.</summary>
+    public Dictionary<string, FleetRecord> Fleets { get; set; } = new();
     /// <summary>When someone new may come for each line of the population.</summary>
     public Dictionary<int, double> NextArrival { get; set; } = new();
     /// <summary>What is on sale now (<see cref="Solvency"/>).</summary>

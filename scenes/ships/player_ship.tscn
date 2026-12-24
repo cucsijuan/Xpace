@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/walker.tscn" id="walker_scene"]
 [ext_resource type="Script" uid="uid://dgrvmekmojxsh" path="res://scripts/OnFoot/WalkSurface.cs" id="walk_surface"]
 [ext_resource type="Script" path="res://scripts/Ship/ScannerDevice.cs" id="scanner"]
+[ext_resource type="Script" path="res://scripts/Ship/FleetDevice.cs" id="fleet"]
 [ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="scanner_cs1"]
 [ext_resource type="Script" path="res://scripts/Cockpit/ComputerSpeaker.cs" id="speaker"]
 [ext_resource type="PackedScene" path="res://scenes/cockpits/pilot.tscn" id="pilot_scene"]
@@ -145,6 +146,9 @@ Spec = ExtResource("interdictor_i1")
 
 [node name="ComputerSpeaker" type="AudioStreamPlayer" parent="Systems"]
 script = ExtResource("speaker")
+
+[node name="Fleet" type="Node" parent="Sensors"]
+script = ExtResource("fleet")
 
 [node name="Scanner" type="Node" parent="Sensors"]
 script = ExtResource("scanner")
