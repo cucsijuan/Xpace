@@ -114,6 +114,28 @@ public partial class LandingPad : Node3D, IShipHold
     /// <summary>The hangar it is in (the nearest dock above it).</summary>
     public HangarDock Dock { get; private set; }
 
+    /// <summary>The ship the pad is on (a carrier's hangar), or null: a station's.</summary>
+    public ShipBody Carrier { get; private set; }
+
+    // How the pad itself moves (a carrier's hangar flies), and turns
+    private Vector3 VelocityHere => Carrier != null && IsInstanceValid(Carrier) ? Carrier.VelocityAt(GlobalPosition) : Vector3.Zero;
+    /// <summary>
+    /// On a ship: the most it may be speeding up, slowing down or being pushed round for the clamps to let a ship go
+    /// (m/s²). Free of them, the ship stays behind while the hangar's walls go on.
+    /// </summary>
+    [Export] public float SteadyWithin = 1.5f;
+
+    /// <summary>The pad isn't being pushed about (a station's never is).</summary>
+    public bool Steady => Carrier == null || _push <= SteadyWithin;
+
+    private Vector3 _went;
+    private float _push;
+
+    /// <summary>How hard the ship it is on pushes it about now (m/s²).</summary>
+    public float Pushed => _push;
+
+    private Vector3 SpinHere => Carrier != null && IsInstanceValid(Carrier) ? Carrier.AngularVelocity : Vector3.Zero;
+
     /// <summary>The ship its clamps hold, or null.</summary>
     public ShipBody HeldShip { get; private set; }
 
@@ -150,6 +172,7 @@ public partial class LandingPad : Node3D, IShipHold
 
     public override void _Ready()
     {
+        Carrier = ShipBody.Of(this);
         for (Node n = GetParent(); n != null && Dock == null; n = n.GetParent())
             foreach (Node c in n.GetChildren())
                 if (c is HangarDock d)
@@ -168,6 +191,13 @@ public partial class LandingPad : Node3D, IShipHold
                     _glows.Add((null, l));
             }
         ShowGlow();
+    }
+
+    // The pad goes (the ship it is on left the game): its clamps hold nothing any more
+    public override void _ExitTree()
+    {
+        if (!Sectors.Moving && HeldShip != null)
+            Let(go: false);
     }
 
     /// <summary>The ship fits on it.</summary>
@@ -219,6 +249,12 @@ public partial class LandingPad : Node3D, IShipHold
     {
         if (Dock == null)
             return;
+        if (Carrier != null)
+        {
+            Vector3 going = VelocityHere;
+            _push = Mathf.Lerp(_push, (going - _went).Length() / (float)delta, 0.1f);
+            _went = going;
+        }
         if (HeldShip != null && (!IsInstanceValid(HeldShip) || HeldShip.Wrecked || HeldShip.Holder != this))
             Let(go: false);
         Occupant = HeldShip;
@@ -254,7 +290,7 @@ public partial class LandingPad : Node3D, IShipHold
 
     // A cargo ship of the universe's has it (on its way here, or only just gone): the clamps keep for it
     private bool CargoWaiting() =>
-        Dock.Station is StationRadio station && Xpace.World.Universe.Current is { IsGuest: false } universe &&
+        Dock.Station is StationRadio { Carrier: null } station && Xpace.World.Universe.Current is { IsGuest: false } universe &&
         Xpace.World.CargoShips.Taken(universe.State, station.Id, Dock.Number, Number);
 
     // Nobody is cleared to it: a ship resting in its place is whoever's, and the clamps take one of this machine's that
@@ -263,7 +299,7 @@ public partial class LandingPad : Node3D, IShipHold
     {
         foreach (Node n in Sectors.InGroup(this, Radio.Group))
         {
-            if (Combat.ShipOf(n) is not Node3D ship || ship.GlobalPosition.DistanceSquaredTo(GlobalPosition) > 40 * 40)
+            if (Combat.ShipOf(n) is not Node3D ship || ship == Carrier || ship.GlobalPosition.DistanceSquaredTo(GlobalPosition) > 40 * 40)
                 continue;
             if (ship is ShipBody body && !body.Wrecked && body.Holder == null && !NetBody.IsPuppet(body) &&
                 body.Device<RadioDevice>() is not { Dock: > 0 })     // cleared elsewhere: it is going to its own pad
@@ -301,7 +337,7 @@ public partial class LandingPad : Node3D, IShipHold
             Transform3D lifted = rest.Translated(new Vector3(0, LaunchHeight, 0));
             float k = Smooth(_t / Math.Max(LaunchSeconds, 0.01));
             at = _from.InterpolateWith(lifted, k);
-            if (k >= 1)
+            if (k >= 1 && (Carrier == null || Steady && (Dock.Door == null || Dock.Door.At >= Dock.PassableAt)))
                 Let(go: true);
         }
         Transform3D world = GlobalTransform * at;
@@ -309,8 +345,8 @@ public partial class LandingPad : Node3D, IShipHold
         {
             Position = world.Origin,
             Orientation = world.Basis.Orthonormalized().GetRotationQuaternion(),
-            Velocity = Vector3.Zero,
-            AngularVelocity = Vector3.Zero,
+            Velocity = Carrier == null ? Vector3.Zero : Carrier.VelocityAt(world.Origin),
+            AngularVelocity = SpinHere,
         };
     }
 
@@ -339,8 +375,8 @@ public partial class LandingPad : Node3D, IShipHold
                   Mathf.Abs(Heading(local.Basis)) <= Mathf.DegToRad(HeadingLeeway) &&
                   Tilt(local.Basis) <= Mathf.DegToRad(TiltLeeway);
         low = off.Y <= CaptureHeight && off.Y >= -CaptureHeight;
-        slow = ship is ShipBody body && body.LinearVelocity.Length() <= CaptureSpeed &&
-               body.AngularVelocity.Length() <= Mathf.DegToRad(CaptureSpin);
+        slow = ship is ShipBody body && (body.LinearVelocity - VelocityHere).Length() <= CaptureSpeed &&
+               (body.AngularVelocity - SpinHere).Length() <= Mathf.DegToRad(CaptureSpin);
     }
 
     /// <summary>Puts a ship down on it, docked at once (a game starting with the ship here).</summary>
@@ -358,8 +394,8 @@ public partial class LandingPad : Node3D, IShipHold
         HeldShip = ship;
         Expected = ship;
         ship.Holder = this;
-        ship.LinearVelocity = Vector3.Zero;
-        ship.AngularVelocity = Vector3.Zero;
+        ship.LinearVelocity = VelocityHere;
+        ship.AngularVelocity = SpinHere;
         _from = GlobalTransform.AffineInverse() * ship.GlobalTransform;
         _t = 0;
         State = PadState.Holding;

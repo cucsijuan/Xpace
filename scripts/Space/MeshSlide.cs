@@ -50,7 +50,8 @@ public partial class MeshSlide : Node
         Place();
     }
 
-    private void Place()
+    /// <summary>Puts the meshes where <see cref="At"/> says.</summary>
+    protected virtual void Place()
     {
         for (int i = 0; i < _parts.Length; i++)
             if (_parts[i] != null)

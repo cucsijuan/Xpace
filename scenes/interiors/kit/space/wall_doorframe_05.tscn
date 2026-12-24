@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/KitModule.cs" id="1"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Wall_Doorframe_05.fbx" id="2"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="3"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/Interiors/AutoDoor.cs" id="5"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="6"]
+
+[node name="WallDoorframe05" type="Node3D"]
+script = ExtResource("1")
+Kit = "space"
+Function = "door"
+Cell = 5.0
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("3")
+Material = ExtResource("4")
+
+[node name="Door" type="Node" parent="Model"]
+script = ExtResource("5")
+Meshes = PackedStringArray("SM_Bld_Wall_Door_01", "SM_Bld_Wall_Door_02")
+Travels = PackedVector3Array(-1.5, 0, 0, 1.5, 0, 0)
+Open = 0.0
+Seconds = 0.6
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("6")
+Except = PackedStringArray("SM_Bld_Wall_Door_01", "SM_Bld_Wall_Door_02")

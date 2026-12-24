@@ -104,11 +104,37 @@ public partial class JumpGate : Node3D
         if (!_cleared.Remove(ship))
             Radio?.Security?.UnpaidTransit(ship);
         Entered?.Invoke(ship, this);
-        if (ship is ShipBody body && body == SectorHost.Current?.Ship && !body.Held)
+        // (aboard another machine's ship, its owner takes it through and says so)
+        if (ship is ShipBody body && body == SectorHost.Current?.Vessel && !body.Held && !Net.NetBody.IsPuppet(body))
             Transit(body, at);
     }
 
-    // The player's ship to the other sector, out of the exit gate as it came in here
+    private Node3D Tunnel(ShipBody ship, Vector3 going)
+    {
+        Node3D tunnel = TunnelScene?.Instantiate<Node3D>();
+        if (tunnel == null)
+            return null;
+        Vector3 way = going.Normalized();
+        ship.AddChild(tunnel);
+        tunnel.Basis = way.LengthSquared() > 0.5f && Mathf.Abs(way.Dot(Vector3.Up)) < 0.99f
+            ? Basis.LookingAt(way, Vector3.Up) : Basis.Identity;
+        return tunnel;
+    }
+
+    /// <summary>
+    /// The player came out of this gate aboard a ship another machine flies: they see the tunnel as its owner does,
+    /// while it is in there.
+    /// </summary>
+    public void ShowTransit(ShipBody ship)
+    {
+        if (Tunnel(ship, ship.GlobalBasis.Orthonormalized().Inverse() * (ship.GlobalPosition - GlobalPosition)) is not Node3D tunnel)
+            return;
+        var timer = new Timer { WaitTime = TransitSeconds, OneShot = true, Autostart = true, ProcessCallback = Timer.TimerProcessCallback.Physics };
+        timer.Timeout += tunnel.QueueFree;
+        tunnel.AddChild(timer);
+    }
+
+    // The ship the player is in to the other sector, out of the exit gate as it came in here
     private void Transit(ShipBody ship, Vector3 at)
     {
         SectorHost host = SectorHost.Current;
@@ -121,7 +147,7 @@ public partial class JumpGate : Node3D
         Basis turn = entry.Inverse() * ship.GlobalBasis.Orthonormalized();
         Vector3 velocity = entry.Inverse() * ship.LinearVelocity;
         Vector3 spin = entry.Inverse() * ship.AngularVelocity;
-        host.Jump(Destination, ship.GlobalTransform);
+        host.Jump(Destination, ship.GlobalTransform, ship);
 
         if (host.Sector.FindChild(ExitGate, true, false) is not JumpGate exit)
         {
@@ -130,16 +156,9 @@ public partial class JumpGate : Node3D
         }
         Basis outward = exit.GlobalBasis.Orthonormalized();
         float side = velocity.Z > 0 ? 1 : -1;
-        var pose = new Transform3D(outward * turn, exit.ToGlobal(new Vector3(at.X, at.Y, side * exit.ExitMargin)));
-        Node3D tunnel = TunnelScene?.Instantiate<Node3D>();
-        if (tunnel != null)
-        {
-            Vector3 way = (turn.Inverse() * velocity).Normalized();
-            ship.AddChild(tunnel);
-            tunnel.Basis = way.LengthSquared() > 0.5f && Mathf.Abs(way.Dot(Vector3.Up)) < 0.99f
-                ? Basis.LookingAt(way, Vector3.Up) : Basis.Identity;
-        }
-        ship.GlobalTransform = pose;
+        var pose = new Transform3D(outward * turn, exit.ToGlobal(new Vector3(at.X, at.Y, side * Mathf.Max(exit.ExitMargin, ship.SolidReach + 10))));
+        Node3D tunnel = Tunnel(ship, turn.Inverse() * velocity);
+        ship.Place(pose);
         ship.LinearVelocity = Vector3.Zero;
         ship.AngularVelocity = Vector3.Zero;
         ship.Holder = new GateTransit(ship, pose, outward * velocity, outward * spin, TransitSeconds, tunnel);

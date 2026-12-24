@@ -21,6 +21,8 @@ public partial class ShipSignature : Node3D, IRadarTarget, IDamageable, IHeatSou
     {
         get
         {
+            if (Sheltered)
+                return 0;
             _cruise ??= _ship?.Device<CruiseDevice>();
             return _hullEcho + Mathf.Max(_cruise?.WakeEcho ?? 0, ShownWake * RemoteWakeEcho);
         }
@@ -41,6 +43,8 @@ public partial class ShipSignature : Node3D, IRadarTarget, IDamageable, IHeatSou
     public Vector3 Velocity => _ship?.LinearVelocity ?? Vector3.Zero;
     /// <summary>The ship works: not a wreck, here or (a puppet) on its owner's machine.</summary>
     public bool Alive => !(_hull?.Wrecked ?? false) && !(_ship?.ShownDestroyed ?? false);
+    /// <summary>In another ship's hangar: its hull is all there is to see.</summary>
+    public bool Sheltered => _ship?.Carrier != null;
     public int Hits { get; private set; }
     public float DamageTaken { get; private set; }
 
@@ -92,7 +96,7 @@ public partial class ShipSignature : Node3D, IRadarTarget, IDamageable, IHeatSou
 
     public float HeatAt(Vector3 from, out Vector3 direction)
     {
-        if (!Alive)
+        if (!Alive || Sheltered)
         {
             direction = Vector3.Zero;
             return 0;

@@ -20,6 +20,8 @@ public struct WalkerState
     /// <summary>Metres a second, in the station's frame.</summary>
     public Vector3 Velocity;
     public bool Grounded;
+    /// <summary>Inside a ship one can walk in (its interior, whose frame the position is in), not in its hangar.</summary>
+    public bool Inside;
     /// <summary>The sender's tick when it was so.</summary>
     public uint Tick;
 
@@ -29,7 +31,7 @@ public struct WalkerState
     {
         var body = new List<byte>(Bytes);
         body.AddRange(BitConverter.GetBytes(Tick));
-        body.Add((byte)(Grounded ? 1 : 0));
+        body.Add((byte)((Grounded ? 1 : 0) | (Inside ? 2 : 0)));
         foreach (char c in (Station ?? "").PadRight(Radio.CallsignLength)[..Radio.CallsignLength])
             body.Add(c is >= ' ' and <= '~' ? (byte)c : (byte)'?');
         foreach (float f in new[] { Position.X, Position.Y, Position.Z, Facing.X, Facing.Y, Facing.Z, Facing.W, Velocity.X, Velocity.Y, Velocity.Z })
@@ -45,7 +47,8 @@ public struct WalkerState
         var s = new WalkerState
         {
             Tick = BitConverter.ToUInt32(bytes, at),
-            Grounded = bytes[at + 4] != 0,
+            Grounded = (bytes[at + 4] & 1) != 0,
+            Inside = (bytes[at + 4] & 2) != 0,
             Station = System.Text.Encoding.ASCII.GetString(bytes, at + 5, Radio.CallsignLength).TrimEnd(),
         };
         int f = at + 5 + Radio.CallsignLength;

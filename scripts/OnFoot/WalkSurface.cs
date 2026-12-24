@@ -27,6 +27,9 @@ public partial class WalkSurface : Node3D
     /// <summary>Only those: not the meshes under the parent (a ship's hull made of parts).</summary>
     [Export] public bool OnlyBoxes;
 
+    /// <summary>Meshes under the parent to leave out, by name (a door's leaves, which move).</summary>
+    [Export] public string[] Except = [];
+
     public StaticBody3D Body { get; private set; }
 
     public const string Group = "walk_surfaces";
@@ -49,7 +52,7 @@ public partial class WalkSurface : Node3D
         if (Shape != null)
         {
             Node model = Shape.Instantiate();
-            Meshes(model, GlobalTransform, faces, toLocal);
+            Meshes(model, GlobalTransform, faces, toLocal, Except);
             model.Free();
         }
         else if (parent is Solid solid)
@@ -67,7 +70,7 @@ public partial class WalkSurface : Node3D
         else if (parent is Node3D owner && !OnlyBoxes)
             foreach (Node child in owner.GetChildren())
                 if (child != this)
-                    Meshes(child, owner.GlobalTransform, faces, toLocal);
+                    Meshes(child, owner.GlobalTransform, faces, toLocal, Except);
 
         Body = new StaticBody3D { Name = "Body", CollisionLayer = Layer, CollisionMask = 0 };
         AddChild(Body);
@@ -79,16 +82,16 @@ public partial class WalkSurface : Node3D
                     Body.AddChild(new CollisionShape3D { Shape = box.Shape, Transform = toLocal * box.GlobalTransform });
     }
 
-    private static void Meshes(Node node, Transform3D parent, List<Vector3> faces, Transform3D toLocal)
+    private static void Meshes(Node node, Transform3D parent, List<Vector3> faces, Transform3D toLocal, string[] except)
     {
         Transform3D at = node is Node3D n3 ? parent * n3.Transform : parent;
-        if (node is MeshInstance3D { Mesh: not null } mesh)
+        if (node is MeshInstance3D { Mesh: not null } mesh && System.Array.IndexOf(except, node.Name.ToString()) < 0)
         {
             Transform3D to = toLocal * at;
             foreach (Vector3 v in mesh.Mesh.GetFaces())
                 faces.Add(to * v);
         }
         foreach (Node child in node.GetChildren())
-            Meshes(child, at, faces, toLocal);
+            Meshes(child, at, faces, toLocal, except);
     }
 }

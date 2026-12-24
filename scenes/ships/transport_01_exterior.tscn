@@ -1,0 +1,260 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShipPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://assets/synty/cut/SM_Ship_Transport_01_Hangar.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/Space/LeafDoor.cs" id="leaves"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="atlas"]
+[ext_resource type="Material" path="res://assets/materials/interior_glass.tres" id="glass"]
+[ext_resource type="Script" path="res://scripts/Space/HitArea.cs" id="area"]
+[ext_resource type="Script" path="res://scripts/Space/EnginePlume.cs" id="plume"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Flame_Mesh_New.fbx" id="flame"]
+[ext_resource type="Texture2D" path="res://assets/synty/Gradient_Boost.png" id="boost"]
+[ext_resource type="Script" path="res://scripts/Ship/Hardpoint.cs" id="hardpoint"]
+[ext_resource type="Resource" path="res://assets/weapons/turrets/gun_1.tres" id="gun"]
+
+[sub_resource type="BoxShape3D" id="BoxBow"]
+size = Vector3(11, 23, 17.6)
+
+[sub_resource type="BoxShape3D" id="BoxNeck"]
+size = Vector3(24, 17.5, 12)
+
+[sub_resource type="BoxShape3D" id="BoxNeckKeel"]
+size = Vector3(9, 35.5, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShoulder"]
+size = Vector3(30, 20, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShoulderKeel"]
+size = Vector3(22, 32, 12)
+
+[sub_resource type="BoxShape3D" id="BoxCollar"]
+size = Vector3(30, 35, 6.8)
+
+[sub_resource type="BoxShape3D" id="BoxSpine"]
+size = Vector3(5.2, 35.7, 47.2)
+
+[sub_resource type="BoxShape3D" id="BoxUnder"]
+size = Vector3(29.4, 5.65, 47.2)
+
+[sub_resource type="BoxShape3D" id="BoxOver"]
+size = Vector3(26.8, 15.4, 47.2)
+
+[sub_resource type="BoxShape3D" id="BoxKeelFore"]
+size = Vector3(24, 7.4, 19)
+
+[sub_resource type="BoxShape3D" id="BoxKeelAft"]
+size = Vector3(12, 7.4, 23)
+
+[sub_resource type="BoxShape3D" id="BoxCrestFore"]
+size = Vector3(24, 5, 24)
+
+[sub_resource type="BoxShape3D" id="BoxCrestAft"]
+size = Vector3(12, 5, 18)
+
+[sub_resource type="BoxShape3D" id="BoxPortPods"]
+size = Vector3(12.4, 33, 47.2)
+
+[sub_resource type="BoxShape3D" id="BoxHangarFore"]
+size = Vector3(29.2, 11.95, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxHangarAft"]
+size = Vector3(29.2, 11.95, 2.6)
+
+[sub_resource type="BoxShape3D" id="BoxStern"]
+size = Vector3(44, 24, 30)
+
+[sub_resource type="BoxShape3D" id="BoxSternDeep"]
+size = Vector3(30, 37, 24)
+
+[sub_resource type="BoxShape3D" id="BoxEngines"]
+size = Vector3(32, 24, 6)
+
+[sub_resource type="BoxShape3D" id="BoxEngineMain"]
+size = Vector3(18, 17, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxLeaf1"]
+size = Vector3(1.8, 11.5, 10.8)
+
+[sub_resource type="BoxShape3D" id="BoxLeaf2"]
+size = Vector3(1.8, 11.5, 10.8)
+
+[sub_resource type="BoxShape3D" id="BoxLeaf3"]
+size = Vector3(1.8, 11.5, 10.8)
+
+[sub_resource type="BoxShape3D" id="BoxLeaf4"]
+size = Vector3(1.8, 11.5, 10.8)
+
+[node name="Transport01" type="Node3D"]
+
+[node name="Hull" type="Node3D" parent="."]
+script = ExtResource("part")
+Mass = 2400000.0
+
+[node name="Model" parent="Hull" instance=ExtResource("model")]
+
+[node name="Paint" type="Node" parent="Hull/Model"]
+script = ExtResource("paint")
+Material = ExtResource("atlas")
+ByMesh = Dictionary[String, Material]({
+"RoomGlass": ExtResource("glass")
+})
+
+[node name="DoorFore" type="Node" parent="Hull/Model" node_paths=PackedStringArray("Boxes")]
+script = ExtResource("leaves")
+Boxes = NodePath("../../Hit")
+Meshes = PackedStringArray("Leaf1", "Leaf2")
+Open = 0.0
+Seconds = 10.0
+
+[node name="DoorAft" type="Node" parent="Hull/Model" node_paths=PackedStringArray("Boxes")]
+script = ExtResource("leaves")
+Boxes = NodePath("../../Hit")
+Meshes = PackedStringArray("Leaf3", "Leaf4")
+Open = 0.0
+Seconds = 10.0
+
+[node name="Hit" type="Area3D" parent="Hull"]
+script = ExtResource("area")
+
+[node name="Bow" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -59.8)
+shape = SubResource("BoxBow")
+
+[node name="Neck" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -45)
+shape = SubResource("BoxNeck")
+
+[node name="NeckKeel" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -45)
+shape = SubResource("BoxNeckKeel")
+
+[node name="Shoulder" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -33)
+shape = SubResource("BoxShoulder")
+
+[node name="ShoulderKeel" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -33)
+shape = SubResource("BoxShoulderKeel")
+
+[node name="Collar" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -23.6)
+shape = SubResource("BoxCollar")
+
+[node name="Spine" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, -0.15, 3.4)
+shape = SubResource("BoxSpine")
+
+[node name="Under" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, -12.475, 3.4)
+shape = SubResource("BoxUnder")
+
+[node name="Over" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 10, 3.4)
+shape = SubResource("BoxOver")
+
+[node name="KeelFore" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19, -5.5)
+shape = SubResource("BoxKeelFore")
+
+[node name="KeelAft" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19, 15.5)
+shape = SubResource("BoxKeelAft")
+
+[node name="CrestFore" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20.2, -3)
+shape = SubResource("BoxCrestFore")
+
+[node name="CrestAft" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20.2, 18)
+shape = SubResource("BoxCrestAft")
+
+[node name="PortPods" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 1.2, 3.5)
+shape = SubResource("BoxPortPods")
+
+[node name="HangarFore" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, -3.675, -19.3)
+shape = SubResource("BoxHangarFore")
+
+[node name="HangarAft" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, -3.675, 25.7)
+shape = SubResource("BoxHangarAft")
+
+[node name="Stern" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 42)
+shape = SubResource("BoxStern")
+
+[node name="SternDeep" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 39)
+shape = SubResource("BoxSternDeep")
+
+[node name="Engines" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 60)
+shape = SubResource("BoxEngines")
+
+[node name="EngineMain" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 65.8)
+shape = SubResource("BoxEngineMain")
+
+[node name="Leaf1" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, -3.85, -14.56)
+shape = SubResource("BoxLeaf1")
+
+[node name="Leaf2" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, -3.85, -2.5)
+shape = SubResource("BoxLeaf2")
+
+[node name="Leaf3" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, -3.85, 9.56)
+shape = SubResource("BoxLeaf3")
+
+[node name="Leaf4" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, -3.85, 21.62)
+shape = SubResource("BoxLeaf4")
+
+[node name="PlumeMain" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 66)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 70.0
+LightRange = 70.0
+
+[node name="PlumePortHigh" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 3.7, 61)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 36.0
+LightRange = 30.0
+
+[node name="PlumePortLow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, -5.4, 61)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 36.0
+LightRange = 30.0
+
+[node name="PlumeStarHigh" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 3.7, 61)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 36.0
+LightRange = 30.0
+
+[node name="PlumeStarLow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, -5.4, 61)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 36.0
+LightRange = 30.0
+
+[node name="Dorsal" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.7, -6)
+script = ExtResource("hardpoint")
+Accepts = 3
+Preview = ExtResource("gun")

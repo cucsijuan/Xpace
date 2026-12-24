@@ -44,7 +44,15 @@ public static class NetIds
 
     public static bool IsPlayerShip(ushort id) => (id & Mask) == 0;
 
-    public static bool IsDynamic(ushort id) => (id & Mask) >= FirstDynamic;
+    public static bool IsDynamic(ushort id) => (id & Mask) is >= FirstDynamic and < Mask;
+
+    /// <summary>
+    /// The peer's player themselves: only a name for the sector they are in while it isn't their ship's (aboard
+    /// somebody else's). Nothing has it for its id.
+    /// </summary>
+    public static ushort Person(byte peer) => (ushort)(PlayerShip(peer) | Mask);
+
+    public static bool IsPerson(ushort id) => (id & Mask) == Mask;
 }
 
 /// <summary>
@@ -103,7 +111,7 @@ public sealed class Session
     private const byte KindSnapshot = 1, KindFire = 2, KindHit = 3, KindPing = 4, KindPong = 5,
                        KindSpawn = 6, KindDespawn = 7, KindBlast = 8, KindDrop = 9, KindDelta = 10, KindAck = 11, KindRadio = 12,
                        KindRadioState = 13, KindRequest = 14, KindCleared = 15, KindDock = 16, KindPilot = 17, KindDocument = 18,
-                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24, KindQueued = 25;
+                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24, KindQueued = 25, KindBeside = 26;
 
     /// <summary>The longest fitting message taken (hardpoint names and model paths).</summary>
     public const int MaxFittingBytes = 1024;
@@ -236,6 +244,8 @@ public sealed class Session
     private readonly Dictionary<byte, WalkerState> _walkers = new();      // others on foot, by peer
     private readonly Dictionary<byte, uint> _walkerTicks = new();           // the newest of each peer's, by their tick
     private readonly Dictionary<byte, uint> _walkerHeard = new();           // when each was last heard, by this one's
+    private readonly Dictionary<ushort, (BesideState State, uint Heard)> _beside = new();   // others' ships beside a big one
+    private readonly Dictionary<ushort, BesideState> _besideHere = new();   // this machine's, to send
     private WalkerState? _walking;
     private bool _walked;
     private ushort _sequence, _documents;
@@ -257,6 +267,9 @@ public sealed class Session
     /// <summary>The sector something is in (unheard of: the first).</summary>
     public byte PlaceOf(ushort id) => _places.GetValueOrDefault(id);
 
+    /// <summary>The sector a machine's player is in: their ship's, unless they are aboard another in some other sector.</summary>
+    public byte PlaceOfPeer(byte peer) => _places.TryGetValue(NetIds.Person(peer), out byte place) ? place : PlaceOf(NetIds.PlayerShip(peer));
+
     /// <summary>The sectors a player is in (this machine's and those heard of).</summary>
     public IEnumerable<byte> Occupied
     {
@@ -264,7 +277,7 @@ public sealed class Session
         {
             var places = new HashSet<byte> { Place };
             foreach (byte peer in _transport.Peers)
-                places.Add(PlaceOf(NetIds.PlayerShip(peer)));
+                places.Add(PlaceOfPeer(peer));
             return places;
         }
     }
@@ -273,7 +286,7 @@ public sealed class Session
     private IEnumerable<byte> PeersIn(byte place)
     {
         foreach (byte peer in _transport.Peers)
-            if (!IsHost || PlaceOf(NetIds.PlayerShip(peer)) == place)
+            if (!IsHost || PlaceOfPeer(peer) == place)
                 yield return peer;
     }
 
@@ -281,17 +294,23 @@ public sealed class Session
     /// This machine's player is in that sector now (and says so at the start).
     /// A guest stops showing what is not there and shows what was spawned there.
     /// </summary>
-    public void Move(byte place)
+    public void Move(byte place) => Move(place, place);
+
+    /// <summary>The same, with the player in one sector and their ship in another (they are aboard somebody else's).</summary>
+    public void Move(byte ship, byte player)
     {
+        byte place = player;
+        ushort me = NetIds.PlayerShip(LocalPeer), person = NetIds.Person(LocalPeer);
         Place = place;
-        ushort me = NetIds.PlayerShip(LocalPeer);
-        _places[me] = place;
-        byte[] body = PlaceBody(me, place);
-        if (IsHost)
-            Broadcast(KindPlace, body, reliable: true, except: null);
-        else
+        if (ship != player || _places.ContainsKey(person))
         {
-            Send(HostPeer, KindPlace, body, reliable: true);
+            _places[person] = player;           // first: a sector nobody is known to be in is let go
+            SendPlace(person, player);
+        }
+        _places[me] = ship;
+        SendPlace(me, ship);
+        if (!IsHost)
+        {
             foreach (INetEntity e in new List<INetEntity>(_entities.Values))
                 if (!e.IsLocal && PlaceOf(e.NetId) != place)
                     Hide(e);
@@ -299,8 +318,57 @@ public sealed class Session
                 if (PlaceOf(id) == place)
                     Show(id, scene, look, _now);
         }
-        Moved?.Invoke(me, place);
+        Moved?.Invoke(me, ship);
     }
+
+    // Where something of this machine's is now and, if it is something that flies, how it got there: whoever goes with it
+    // (aboard it) goes at once
+    private void SendPlace(ushort id, byte place)
+    {
+        byte[] body = PlaceBody(id, place);
+        if (Entity(id) is { IsLocal: true } e)
+        {
+            var w = new BitWriter();
+            e.Snapshot(_now).Encode().Write(w);
+            byte[] snapshot = w.ToArray();
+            body = new byte[3 + snapshot.Length];
+            PlaceBody(id, place).CopyTo(body, 0);
+            snapshot.CopyTo(body, 3);
+        }
+        if (IsHost)
+            Broadcast(KindPlace, body, reliable: true, except: null);
+        else
+            Send(HostPeer, KindPlace, body, reliable: true);
+    }
+
+    /// <summary>
+    /// Something shown here went to another sector: whether to go on showing it (it was moved there with what is aboard
+    /// it, or went there aboard something), instead of hiding it and making it again if this machine shows that sector.
+    /// </summary>
+    public Func<INetEntity, byte, ShipSnapshot, bool> KeepShown;
+
+    /// <summary>What can be hit of something changed (a hangar's leaves opened).</summary>
+    public void Reshaped(INetEntity e)
+    {
+        if (Judge != null && _entities.GetValueOrDefault(e.NetId) == e)
+            Judge.Reshape(e.NetId, e.Hitboxes);
+    }
+
+    /// <summary>A ship of this machine beside a big one (each tick), or no longer (null).</summary>
+    public void SetBeside(ushort ship, BesideState? state)
+    {
+        if (state is BesideState s)
+            _besideHere[ship] = s;
+        else
+            _besideHere.Remove(ship);
+    }
+
+    /// <summary>Another machine's ship beside a big one, as last heard, and how long ago (s); null: it isn't.</summary>
+    public (BesideState State, float Age)? Beside(ushort ship) =>
+        _beside.TryGetValue(ship, out var b) && (int)(_now - b.Heard) * TickSeconds is float age && age < BesideSeconds ? (b.State, age) : null;
+
+    /// <summary>With nothing heard for this long a ship is no longer beside the other.</summary>
+    public float BesideSeconds = 0.4f;
 
     /// <summary>Something of this machine's other than its player's ship (a ship the host flies) is in that sector now.</summary>
     public void Move(ushort id, byte place)
@@ -311,10 +379,7 @@ public sealed class Session
             return;
         }
         _places[id] = place;
-        if (IsHost)
-            Broadcast(KindPlace, PlaceBody(id, place), reliable: true, except: null);
-        else
-            Send(HostPeer, KindPlace, PlaceBody(id, place), reliable: true);
+        SendPlace(id, place);
         Moved?.Invoke(id, place);
     }
 
@@ -368,6 +433,8 @@ public sealed class Session
         _fittings.Remove(id);
         _histories.Remove(id);
         _heard.Remove(id);
+        _beside.Remove(id);
+        _besideHere.Remove(id);
         _sent.Remove(id);
         _got.Remove(id);
         foreach ((byte, ushort Id) key in new List<(byte, ushort)>(_acked.Keys))
@@ -382,7 +449,7 @@ public sealed class Session
         for (int tries = 0; tries <= NetIds.Mask; tries++)
         {
             ushort n = _nextDynamic;
-            _nextDynamic = (ushort)(n >= NetIds.Mask ? NetIds.FirstDynamic : n + 1);
+            _nextDynamic = (ushort)(n >= NetIds.Mask - 1 ? NetIds.FirstDynamic : n + 1);
             ushort id = (ushort)(NetIds.PlayerShip(LocalPeer) | n);
             if (!_entities.ContainsKey(id))
                 return id;
@@ -753,6 +820,15 @@ public sealed class Session
             }
         }
         SendWalker(now);
+        if (Synced && now % (uint)SnapshotInterval == 0)
+            foreach (BesideState b in _besideHere.Values)
+            {
+                BesideState sent = b;
+                sent.Tick = now;
+                byte[] body = sent.ToBytes();
+                foreach (byte peer in PeersIn(PlaceOf(b.Ship)))
+                    Send(peer, KindBeside, body, reliable: false);
+            }
         SendAcks();
         if (Judge != null)
         {
@@ -800,6 +876,9 @@ public sealed class Session
     /// <summary>The host: a guest that has just come hears of everything spawned that still flies.</summary>
     private void Welcome()
     {
+        foreach (byte gone in _known)
+            if (!((ICollection<byte>)new List<byte>(_transport.Peers)).Contains(gone))
+                _places.Remove(NetIds.Person(gone));        // the next with that number is someone else
         _known.IntersectWith(_transport.Peers);
         foreach (byte peer in _transport.Peers)
             if (_known.Add(peer))
@@ -808,7 +887,7 @@ public sealed class Session
                     if (key.Peer == peer)
                         _acked.Remove(key);         // a new guest with an old one's number has none of it
                 foreach ((ushort id, byte place) in _places)
-                    if (NetIds.IsPlayerShip(id) && NetIds.Owner(id) != peer)
+                    if ((NetIds.IsPlayerShip(id) || NetIds.IsPerson(id)) && NetIds.Owner(id) != peer)
                         Send(peer, KindPlace, PlaceBody(id, place), reliable: true);
                 foreach ((ushort id, (byte scene, byte look)) in _spawned)
                     if (NetIds.Owner(id) != peer)
@@ -1200,10 +1279,33 @@ public sealed class Session
                 break;
             }
 
+            case KindBeside:
+            {
+                if (BesideState.Read(body) is not BesideState beside || !theirs(beside.Ship) || NetIds.Owner(beside.Ship) == LocalPeer)
+                    return;
+                if (_beside.TryGetValue(beside.Ship, out var had) && (int)(beside.Tick - had.State.Tick) <= 0 && (int)(now - had.Heard) * TickSeconds < 1)
+                    return;
+                _beside[beside.Ship] = (beside, now);
+                if (IsHost)
+                    foreach (byte other in PeersIn(PlaceOf(beside.Ship)))
+                        if (other != peer)
+                            Send(other, KindBeside, body, reliable: false);
+                break;
+            }
+
             case KindPlace:
             {
-                if (body.Length != 3)
+                if (body.Length < 3)
                     return;
+                ShipSnapshot? there = null;
+                if (body.Length > 3)
+                {
+                    var reader = new BitReader(body[3..]);
+                    ShipSnapshot.Wire wire = ShipSnapshot.Wire.Read(reader);
+                    if (reader.Overrun)
+                        return;
+                    there = wire.Decode();
+                }
                 ushort id = BitConverter.ToUInt16(body, 0);
                 byte place = body[2];
                 if (!theirs(id) || NetIds.Owner(id) == LocalPeer)
@@ -1217,7 +1319,12 @@ public sealed class Session
                 // What showed it is in the sector it left: the host makes it again in the new one (a player's ship with
                 // its next snapshot), a guest only if that is its player's
                 if (_entities.GetValueOrDefault(id) is INetEntity shown && !shown.IsLocal)
-                    Hide(shown);
+                {
+                    if (there is ShipSnapshot first && KeepShown?.Invoke(shown, place, first) == true)
+                        shown.Track.Restart(first);
+                    else
+                        Hide(shown);
+                }
                 if ((IsHost || place == Place) && _spawned.TryGetValue(id, out var spawned))
                     Show(id, spawned.Scene, spawned.Look, now);
                 Moved?.Invoke(id, place);

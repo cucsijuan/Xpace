@@ -29,6 +29,8 @@ public partial class HangarDock : Node3D
 {
     [Export] public int Number;
     [Export] public MeshSlide Door;
+    /// <summary>A ship's hangar whose door is part of its hull, in another scene: the name of its node (used with no <see cref="Door"/>).</summary>
+    [Export] public string DoorOnShip = "";
     /// <summary>What blocks the doorway while the door is not open.</summary>
     [Export] public Solid DoorSolid;
     /// <summary>Hides what is behind the mouth while the door is shut, and only then.</summary>
@@ -42,6 +44,9 @@ public partial class HangarDock : Node3D
     [Export] public Vector3 Approach = new(0, 0, 250);
     /// <summary>How near <see cref="Inside"/> a ship counts as in the hangar, metres.</summary>
     [Export] public float InsideRadius = 60f;
+
+    /// <summary>The room itself, its mouth's way out included (this node's frame): a ship in it is in the hangar. None: <see cref="InsideRadius"/> says.</summary>
+    [Export] public Aabb Room;
 
     /// <summary>Whom it is cleared for (null: free).</summary>
     public Node ClearedFor { get; private set; }
@@ -70,6 +75,8 @@ public partial class HangarDock : Node3D
     {
         if (Beacon != null)
             Beacon.Visible = IsOpen;
+        if (Door == null && DoorOnShip != "")
+            Door = Ship.ShipBody.Of(this)?.FindChildren(DoorOnShip, "", true, false).OfType<MeshSlide>().FirstOrDefault();
         Node hangar = GetParent() ?? this;
         _pads = hangar.FindChildren("*", "", true, false).OfType<LandingPad>().ToList();
         int[] numbers = LandingPad.Numbers(_pads);
@@ -105,7 +112,8 @@ public partial class HangarDock : Node3D
             Beacon.Visible = open;
     }
 
-    public bool Holds(Node3D ship) => ship != null && ship.GlobalPosition.DistanceTo(InsidePoint) < InsideRadius;
+    public bool Holds(Node3D ship) => ship != null &&
+        (Room.HasVolume() ? Room.HasPoint(GlobalTransform.AffineInverse() * ship.GlobalPosition) : ship.GlobalPosition.DistanceTo(InsidePoint) < InsideRadius);
 
     public override void _PhysicsProcess(double delta)
     {

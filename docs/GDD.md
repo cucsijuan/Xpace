@@ -25,18 +25,18 @@ A space sandbox of trade, combat and factions, in the vein of X4, Elite Dangerou
 - **Always first person, from the cockpit.** There is no external flight camera.
 - **The computer's screens are in the cockpit.** The multifunction displays (MFDs) show what the ship's CPU draws: CGA text, VGA graphics, the radar, the editor. What runs on the 8086 is physically in front of the pilot, which reinforces pillar 1.
 - **Small ships (fighters):** the player only has the cockpit.
-- **Large ships (future):** the player can get up from the seat and walk around the ship.
+- **Large ships:** the player gets up from the seat and walks around the ship: corridors, rooms and a hangar for small ships. The bridge has a real view outside. The first is a transport; crews, what each room does and how to buy one are still to come.
 
 ### 3.2 The player has a body
 
 - There is a physical character, even if at first it is almost always seated in the cockpit.
-- Walking around large ships and stations comes later. The architecture must allow it from the start: the character is an entity separate from the ship, which "sits" in it.
+- The character is an entity separate from the ship, which "sits" in it. Large ships and station hangars can be walked; station interiors come later.
 
 ### 3.3 Art
 
 - The **Synty POLYGON Sci-Fi Space** kit is used. It has ships and cockpits made for first person, without interiors, which is enough for now.
 - Synty's low-poly style sets the art direction. Our own assets (screens, HUD, new stations) must follow it.
-- Interiors for walking around large ships will need another kit or our own art later.
+- Interiors of large ships are built from the corridor and room pieces of that kit and of POLYGON Sci-Fi Horror, sorted by function (`scenes/interiors/kit`).
 
 ### 3.4 Death and insurance (decided)
 
@@ -378,6 +378,8 @@ Guests keep their sector tick on the host's: they ping it twice a second and mov
 
 Players on foot (`Session.Walk`, shown by `RemoteWalker`): a player on foot is sent with the snapshots, every `SnapshotInterval` ticks and unreliably. The state says the station they walk (its callsign), where their feet are, which way they face, their velocity and whether they are grounded, all in the station's frame, so the floating origin does not matter. Guests send theirs to the host, and the host relays them to the other guests, as it does the snapshots. When a player boards their ship they stop being on foot: that is one reliable message. A state older than the newest one heard from that player is dropped, since unreliable packets come in any order. A player silent for 3 s is gone. Each machine shows the others' players in the station of the same callsign, with their ship's radio callsign over their heads. Between two states a body goes on for 0.25 s at most and eases toward where it should be, and its animations follow its speed over the floor. Tested in `tests/session_walker_test.tscn`.
 
+Aboard a big ship (`tests/session_big_ship_test.tscn` and `session_big_ship_guest_test.tscn`): every machine shows the others' ships about 100 ms late, and at 100 m/s that is 10 m, so by its snapshots alone a fighter docked in a flying hangar would hang behind it. A ship within 40 m of a big one, or on its pads, is also sent in the big ship's frame (`BesideState`, with the snapshots), and shown there: 0.1 mm from its place on the pad at 100 m/s. People inside are sent in the interior's frame, and shown to whoever is in there. When the big ship changes sector its owner says so with its first snapshot there, and the machines with a player or a ship aboard go with it, their pilots seeing the same tunnel. The session knows the sector each player is in apart from their ship's, which may have stayed elsewhere. If the big ship's owner leaves, whoever was aboard goes on without it, in their own ships.
+
 For playing now, on a LAN or with an open port, `EnetTransport` carries the session over UDP through ENet (snapshots unsequenced, events reliable; the host numbers the guests and turns away other versions of the game). `NetLauncher` in the main scene starts it from the command line: `-- --host [port]` on one machine, `-- --join address[:port]` on the others (port 24680 by default). A guest's ship starts 40 m to the side per player number. Tested over real sockets on the loopback with a host and two guests (`tests/udp_test.tscn`). 
 
 Over the internet, Epic Online Services (through the shared [godot-eos](https://github.com/cucsijuan/godot-eos) library) carries it with no ports to open: players sign in with the computer's device account; the host makes a lobby in a bucket named after the network version, so only games that speak the same packets find each other; guests search it and join; the session goes over EOS peer-to-peer connections (direct when the networks allow it, through Epic's relays when not), channels 0 unreliable, 1 reliable, 2 the transport's own word. `StarTransport` numbers guests like `EnetTransport` does, but only the ones the host admits, the lobby's members: anyone else gets no connection and no answer, a guest says hello again every second until the host knows it is a member, and a member who leaves the lobby leaves the session; a peer silent for 10 s is gone whatever the link says (a crashed game sends no goodbye), and a guest's number is not given again for 5 s, so the sessions have forgotten its ship. A guest only takes packets from the lobby's owner. No host migration: when the host goes, the lobby closes and the session ends. For now there is one way in: Multiplayer in the main menu (or `-- --online`) joins the first game with room whose host answers within 12 s (a lobby can outlive a crashed host for a while), and with none hosts one. A new lobby takes a few seconds to show in searches, so it searches three times about two seconds apart before hosting; a new host searches once more five seconds later, and of two games made at the same moment the one with the smaller lobby id stays: the other's host leaves its own and joins it. The EOS platform lives for the whole run of the game (the SDK cannot start again in a process once shut down): leaving a game only leaves its lobby and connections. Tested on links in memory (`tests/star_test.tscn`), and by hand with two games on one computer.
@@ -457,8 +459,8 @@ Missiles, blasts and countermeasures (`tests/net_missile_test.tscn`, from both s
 | Topic | Decision |
 |---|---|
 | Camera | Always first person, from the cockpit. |
-| Body | The player has a body. Fighters have only the cockpit; walking around large ships and stations is for the future. |
-| Art | Synty POLYGON Sci-Fi Space: ships and first-person cockpits, no interiors for now. |
+| Body | The player has a body. Fighters have only the cockpit; large ships and hangars can be walked. |
+| Art | Synty POLYGON Sci-Fi Space: ships and first-person cockpits; interiors with its pieces and Sci-Fi Horror's. |
 | Ships | Factory hulls, with modular parts if the kit allows it. |
 | Politics | An Elite Dangerous-style base (influence and faction states), expanded later. |
 | Planets | No landing for now; only stations and structures. Landing is for the future. |
@@ -473,6 +475,12 @@ Missiles, blasts and countermeasures (`tests/net_missile_test.tscn`, from both s
 | Saving | The owner of the universe (the host, or the player alone) keeps its whole state as a folder of documents, one for each record, stamped with universe time so that what nobody looks at can be simulated later. A guest's pilot lives in the host's universe. |
 | Organisations | A sandbox: organisations and pilots are the same kind of actor, under the same rules. Everything has an owner with money. Set up as data. See 8.2. |
 | Name | Codename Xpace. |
+
+### Decided for large ships (2026-12-23)
+
+- They need crew to be flown and kept up. If the ship is lost, crew who don't reach a pod die for good; a player comes back by insurance.
+- A docking operator, one of the crew, works in the hangar. With nobody at that post no ship can dock or leave, the owner's included, unless a player aboard takes it.
+- Rooms will do something: what is installed in them is the ship's equipment.
 
 ### Pending
 

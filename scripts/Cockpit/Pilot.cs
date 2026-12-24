@@ -48,6 +48,9 @@ public partial class Pilot : Node3D
     /// <summary>How much wider the view opens at a full cruise, degrees.</summary>
     [Export] public float CruiseFovKick = 5f;
 
+    /// <summary>The throttle stays where it is when the pilot gets up (a big ship's bridge: it goes on as it was left).</summary>
+    [Export] public bool LeverStays;
+
     /// <summary>Mouse travel, in pixels, from the centre to full stick.</summary>
     [Export] public float StickTravel = 300f;
     [Export] public float StickDeadZone = 0.05f;
@@ -158,7 +161,7 @@ public partial class Pilot : Node3D
             GameMenu.Opened -= HideBar;
             GameMenu.Closed -= Resume;
         };
-        _ship = GetParentOrNull<ShipBody>();
+        _ship = ShipBody.Of(this);
         if (_ship != null)
             _ship.ControlsSource = () => _controls;
         ProcessPhysicsPriority = -1;            // the controls are ready before the ship moves
@@ -634,8 +637,9 @@ public partial class Pilot : Node3D
         _hovered?.Hover(false);
         _hovered = null;
         _stick = Vector2.Zero;
-        _throttle = 0;
-        _controls = new PilotControls();
+        if (!LeverStays)
+            _throttle = 0;
+        _controls = new PilotControls { Throttle = _throttle };
         Seated = false;
         _camera.Current = false;
         if (GetNodeOrNull<CanvasLayer>("Hud") is CanvasLayer hud)

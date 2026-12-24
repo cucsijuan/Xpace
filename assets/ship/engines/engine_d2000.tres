@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EngineSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/EngineSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "D-2000"
+RatedThrust = 20000000.0
+MaxThrust = 26000000.0
+RadiatorGlowPerMegawatt = 12.0
+CoreGlow = 240.0

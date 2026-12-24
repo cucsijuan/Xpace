@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ShipSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShipSpec.cs" id="1_spec"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_c900.tres" id="2_thrusters"]
+[ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="3_dispenser"]
+[ext_resource type="Resource" path="res://assets/weapons/turrets/gun_1.tres" id="4_gun"]
+[ext_resource type="PackedScene" path="res://scenes/ships/transport_01_exterior.tscn" id="5_exterior"]
+[ext_resource type="Script" path="res://scripts/World/CrewPlace.cs" id="6_place"]
+[ext_resource type="Resource" path="res://assets/crew/posts/pilot.tres" id="7_pilot"]
+[ext_resource type="Resource" path="res://assets/crew/posts/docking_operator.tres" id="8_operator"]
+
+[sub_resource type="Resource" id="Pilot"]
+script = ExtResource("6_place")
+Id = "pilot"
+Post = ExtResource("7_pilot")
+
+[sub_resource type="Resource" id="Operator"]
+script = ExtResource("6_place")
+Id = "docking_operator"
+Post = ExtResource("8_operator")
+
+[resource]
+script = ExtResource("1_spec")
+Mass = 2400000.0
+MainThrust = 20000000.0
+Thrusters = ExtResource("2_thrusters")
+VeilDrag = 0.00032
+VeilCross = Vector2(0.003, 0.003)
+VeilSpin = Vector3(2.7, 2.7, 1.5)
+RatedAcceleration = 15.0
+Posts = Array[Object]([SubResource("Pilot"), SubResource("Operator")])
+Interior = "res://scenes/interiors/transport_01_interior.tscn"
+Compartments = PackedInt32Array(6, 6, 5)
+CargoRacks = PackedInt32Array(6, 6)
+MissileRack = 0
+RepairMetals = 200
+RepairElectronics = 60
+Dispenser = ExtResource("3_dispenser")
+Fitting = Dictionary[String, Resource]({
+"Dorsal": ExtResource("4_gun")
+})
+Exterior = ExtResource("5_exterior")
+Inertia = Vector3(3.5e+09, 3.6e+09, 7e+08)
+FuelTank = 60

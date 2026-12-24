@@ -49,6 +49,38 @@ public struct Hitbox
         return boxes.ToArray();
     }
 
+    /// <summary>Whether a segment, in the boxes' frame, goes into any of them, and the share of it before the first.</summary>
+    public static bool Enters(Hitbox[] boxes, Vector3 a, Vector3 b, out float enter)
+    {
+        enter = float.MaxValue;
+        foreach (Hitbox box in boxes)
+        {
+            Basis turn = box.ToBox == default ? Basis.Identity : box.ToBox;
+            if (Segment(turn * (a - box.Centre), turn * (b - box.Centre), box.HalfSize, out float at))
+                enter = MathF.Min(enter, at);
+        }
+        return enter <= 1;
+    }
+
+    /// <summary>
+    /// How far a blast is from a hull, <paramref name="at"/> in its frame: from its middle, or for a hull that reaches
+    /// further out than <see cref="Core"/>, that much more than from the nearest of its skin. A warhead against the side
+    /// of a big ship is as close to it as one beside a fighter.
+    /// </summary>
+    public static float BlastDistance(Hitbox[] boxes, Vector3 at)
+    {
+        float near = at.Length();
+        foreach (Hitbox box in boxes)
+        {
+            Vector3 p = (box.ToBox == default ? Basis.Identity : box.ToBox) * (at - box.Centre);
+            near = MathF.Min(near, Core + (p.Abs() - box.HalfSize).Max(Vector3.Zero).Length());
+        }
+        return near;
+    }
+
+    /// <summary>A small ship's half span (m).</summary>
+    public const float Core = 10f;
+
     /// <summary>The box round them all, in their frame (empty: none).</summary>
     public static Aabb Bounds(Hitbox[] boxes)
     {
@@ -83,19 +115,26 @@ public struct Hitbox
     /// taken into the ship's frame at their own time: the relative motion
     /// across the step counts, not just where the ship was at one instant.
     /// </summary>
-    public readonly bool Swept(SectorPoint from, SectorPoint to, RemoteTrack.Pose before, RemoteTrack.Pose after)
+    public readonly bool Swept(SectorPoint from, SectorPoint to, RemoteTrack.Pose before, RemoteTrack.Pose after) =>
+        Swept(from, to, before, after, out _);
+
+    /// <summary>The same, and how much of the step had gone when it went in.</summary>
+    public readonly bool Swept(SectorPoint from, SectorPoint to, RemoteTrack.Pose before, RemoteTrack.Pose after, out float enter)
     {
         Basis toBox = ToBox == default ? Basis.Identity : ToBox;
         Vector3 a = toBox * (before.Orientation.Inverse() * before.Position.To(from) - Centre);
         Vector3 b = toBox * (after.Orientation.Inverse() * after.Position.To(to) - Centre);
-        return Segment(a, b, HalfSize);
+        return Segment(a, b, HalfSize, out enter);
     }
 
     /// <summary>Slab test: the segment a..b against the box ±half about the origin.</summary>
-    public static bool Segment(Vector3 a, Vector3 b, Vector3 half)
+    public static bool Segment(Vector3 a, Vector3 b, Vector3 half) => Segment(a, b, half, out _);
+
+    public static bool Segment(Vector3 a, Vector3 b, Vector3 half, out float enter)
     {
         Vector3 d = b - a;
-        float enter = 0, leave = 1;
+        enter = 0;
+        float leave = 1;
         for (int axis = 0; axis < 3; axis++)
         {
             float start = a[axis], move = d[axis], h = half[axis];

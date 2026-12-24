@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Space/HangarDock.cs" id="dock"]
+[ext_resource type="PackedScene" path="res://scenes/ships/parts/hangar_pad.tscn" id="pad"]
+[ext_resource type="PackedScene" path="res://scenes/stations/props/dock_beacon.tscn" id="beacon"]
+[ext_resource type="Script" path="res://scripts/Interiors/Passage.cs" id="passage"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/operator_desk.tscn" id="desk"]
+
+[sub_resource type="BoxShape3D" id="Deck"]
+size = Vector3(31, 1, 44)
+
+[sub_resource type="BoxShape3D" id="Roof"]
+size = Vector3(31, 1, 44)
+
+[sub_resource type="BoxShape3D" id="InnerWall"]
+size = Vector3(1, 13, 44)
+
+[sub_resource type="BoxShape3D" id="Mouth"]
+size = Vector3(1, 13, 44)
+
+[sub_resource type="BoxShape3D" id="Fore"]
+size = Vector3(31, 13, 1)
+
+[sub_resource type="BoxShape3D" id="Aft"]
+size = Vector3(31, 13, 1)
+
+[node name="Hangar" type="Node3D"]
+
+[node name="BayFore" type="Node3D" parent="."]
+
+[node name="Dock" type="Node3D" parent="BayFore" node_paths=PackedStringArray("Beacon")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.6, -3.85, -7.7)
+script = ExtResource("dock")
+Number = 1
+DoorOnShip = "DoorFore"
+PassableAt = 0.98
+Inside = Vector3(0, -2, -14)
+Approach = Vector3(0, 0, 120)
+InsideRadius = 14.0
+Room = AABB(-11, -6, -30, 22, 12, 38)
+Beacon = NodePath("Beacon")
+
+[node name="Beacon" parent="BayFore/Dock" instance=ExtResource("beacon")]
+transform = Transform3D(0.36, 0, 0, 0, 0.46, 0, 0, 0, 0.3, 0, 0, 2)
+
+[node name="Pad" parent="BayFore" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -9.6, -7.7)
+
+[node name="BayAft" type="Node3D" parent="."]
+
+[node name="Dock" type="Node3D" parent="BayAft" node_paths=PackedStringArray("Beacon")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.6, -3.85, 14.2)
+script = ExtResource("dock")
+Number = 2
+DoorOnShip = "DoorAft"
+PassableAt = 0.98
+Inside = Vector3(0, -2, -14)
+Approach = Vector3(0, 0, 120)
+InsideRadius = 14.0
+Room = AABB(-11, -6, -30, 22, 12, 38)
+Beacon = NodePath("Beacon")
+
+[node name="Beacon" parent="BayAft/Dock" instance=ExtResource("beacon")]
+transform = Transform3D(0.36, 0, 0, 0, 0.46, 0, 0, 0, 0.3, 0, 0, 2)
+
+[node name="Pad" parent="BayAft" instance=ExtResource("pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -9.6, 14.2)
+
+[node name="Lift" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.7, -9.55, 16.8)
+script = ExtResource("passage")
+Offering = "take the lift up to the deck"
+
+[node name="OperatorDesk" parent="." instance=ExtResource("desk")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.4, -9.6, 3)
+
+[node name="Walk" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -10.1, 3)
+shape = SubResource("Deck")
+
+[node name="Roof" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 3)
+shape = SubResource("Roof")
+
+[node name="InnerWall" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, -3.85, 3)
+shape = SubResource("InnerWall")
+
+[node name="Mouth" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, -3.85, 3)
+shape = SubResource("Mouth")
+
+[node name="Fore" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.85, -18.9)
+shape = SubResource("Fore")
+
+[node name="Aft" type="CollisionShape3D" parent="Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.85, 24.9)
+shape = SubResource("Aft")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.4, -13)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.4, -8)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.4, 3)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.4, 3)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0
+
+[node name="Lamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.4, 18)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0
+
+[node name="Lamp6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.4, 14)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.6
+omni_range = 17.0
+distance_fade_enabled = true
+distance_fade_begin = 300.0
+distance_fade_length = 60.0

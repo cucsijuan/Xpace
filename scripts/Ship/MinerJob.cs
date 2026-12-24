@@ -196,7 +196,7 @@ public partial class MinerJob : Node, IPilotJob
     private StationMarket NearestMarket()
     {
         World3D world = _ship.GetWorld3D();
-        return StationRadio.All.Where(r => r.World == world && r.Gate == null).OrderBy(r => r.GlobalPosition.DistanceSquaredTo(_ship.GlobalPosition))
+        return StationRadio.All.Where(r => r.World == world && r.Gate == null && r.Carrier == null).OrderBy(r => r.GlobalPosition.DistanceSquaredTo(_ship.GlobalPosition))
                            .Select(r => StationMarket.Of(r.Id)).FirstOrDefault(m => m?.Deals(Ore) == true);
     }
 }

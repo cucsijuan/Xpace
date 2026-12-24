@@ -272,7 +272,7 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
         float nearest = float.MaxValue;
         foreach (StationRadio s in StationRadio.All)
         {
-            if (!IsInstanceValid(s) || s.World != world || (s.Gate != null) != gate || !s.IsVisibleInTree() || !Radio.Hears(this, s))
+            if (!IsInstanceValid(s) || s.World != world || (s.Gate != null) != gate || s.Carrier != null || !s.IsVisibleInTree() || !Radio.Hears(this, s))
                 continue;
             float range = s.GlobalPosition.DistanceTo(GlobalPosition);
             if (range < nearest)

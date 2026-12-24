@@ -687,6 +687,9 @@ public partial class Universe : Node
         _mine = null;
     }
 
+    /// <summary>The guests whose pilots the host knows.</summary>
+    public IEnumerable<byte> Peers => _peers.Keys;
+
     /// <summary>The host: the pilot of a guest's ship.</summary>
     public string PilotOfPeer(byte peer) => _peers.GetValueOrDefault(peer);
 
@@ -739,7 +742,7 @@ public partial class Universe : Node
     public ICrewed CrewOf(Node3D ship) =>
         IsGuest || ship == null ? null
         : ship is Xpace.Ship.ShipBody { RecordId.Length: > 0 } body && State.CargoShips.TryGetValue(body.RecordId, out CargoShipRecord record) ? record
-        : PilotOf(ship)?.Ship;
+        : PilotOf(ship)?.Ship ?? (ICrewed)(ship as Xpace.Ship.ShipBody)?.People;
 
     /// <summary>Who is aboard a ship as last told (on a guest, ask first: <see cref="Crews.AskAboard"/>), or null.</summary>
     public List<CrewMember> CrewSeen(ushort ship) => CrewOf(ship)?.Aboard ?? _crews.GetValueOrDefault(ship)?.Aboard;

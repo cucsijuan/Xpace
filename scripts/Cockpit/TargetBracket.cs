@@ -9,6 +9,7 @@ namespace Xpace.Cockpit;
 /// </summary>
 public partial class TargetBracket : Control
 {
+    /// <summary>The radar (none: the ship's).</summary>
     [Export] public NodePath RadarPath;
     [Export] public float Size2 = 22f;
     [Export] public Color Colour = new(1f, 0.55f, 0.3f, 0.9f);
@@ -17,7 +18,7 @@ public partial class TargetBracket : Control
 
     public override void _Ready()
     {
-        _radar = RadarPath == null || RadarPath.IsEmpty ? null : GetNodeOrNull<RadarDevice>(RadarPath);
+        _radar = ShipBody.At<RadarDevice>(this, RadarPath);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -25,7 +26,7 @@ public partial class TargetBracket : Control
 
     public override void _Draw()
     {
-        Camera3D camera = GetViewport().GetCamera3D();
+        Camera3D camera = Interiors.ShipInterior.SectorCamera(this);
         // A target freed since the radar's last step (chaff gone) is not drawn
         if (_radar?.Locked == null || (_radar.Locked is GodotObject o && !IsInstanceValid(o))
             || camera == null || camera.IsPositionBehind(_radar.Locked.GlobalPosition))

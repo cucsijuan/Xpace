@@ -137,7 +137,14 @@ public partial class NetBody : Node, INetEntity
     private int _endWait;
 
     // Again when its ship moves to another sector: positions are that sector's
-    public override void _EnterTree() => _origin = FloatingOrigin.Of(GetParent());
+    public override void _EnterTree()
+    {
+        _origin = FloatingOrigin.Of(GetParent());
+        _moved = false;
+    }
+
+    /// <summary>Other machines' ships are moved before any ship flown here acts, which goes by where they are.</summary>
+    public const int PuppetPriority = -800;
 
     public override void _Ready()
     {
@@ -175,6 +182,13 @@ public partial class NetBody : Node, INetEntity
         Hitboxes = Hitbox.FromShapes(Ship);
         NetId = id;
         IsLocal = local;
+        if (!local)
+            ProcessPhysicsPriority = PuppetPriority;
+        if (Ship is Xpace.Ship.ShipBody body)
+        {
+            body.Reshaped -= Reshape;
+            body.Reshaped += Reshape;
+        }
         Track = local ? null : new RemoteTrack { TickSeconds = tickSeconds };
         Ship.SetPhysicsProcess(local);
         if (!local)
@@ -184,6 +198,13 @@ public partial class NetBody : Node, INetEntity
         }
         _moved = false;
         Joined = true;
+    }
+
+    // A part of the hull moved (a hangar's leaves)
+    private void Reshape()
+    {
+        Hitboxes = ((Xpace.Ship.ShipBody)Ship).SolidBoxes;
+        SessionNode.Instance?.Session?.Reshaped(this);
     }
 
     /// <summary>A radar has this ship locked, somewhere in the session.</summary>
@@ -249,9 +270,19 @@ public partial class NetBody : Node, INetEntity
             return;
         }
         RemoteTrack.Pose p = Track.Sample(shown);
-        Ship.GlobalTransform = new Transform3D(new Basis(p.Orientation), (_origin?.Origin ?? default).To(p.Position));
+        bool rides = SessionNode.Instance?.Rides(Ship) == true;
+        Vector3 riding = (Ship as Xpace.Ship.ShipBody)?.LinearVelocity ?? default;
+        if (!rides)
+            Ship.GlobalTransform = new Transform3D(new Basis(p.Orientation), (_origin?.Origin ?? default).To(p.Position));
         Ship.Visible = Ship is Xpace.Ship.ShipBody || !p.Destroyed;   // a ship's wreck stays, as on its owner's machine (it shows itself)
         _script?.Follow(p);
+        if (Ship is Xpace.Ship.ShipBody ship)
+        {
+            if (rides)
+                ship.LinearVelocity = riding;
+            else
+                ship.Ride(ship.GlobalTransform, ship.LinearVelocity, null, beside: false);
+        }
         _radar?.Follow(p.Radar, p.Radar == RadarMode.Track ? SessionNode.Instance?.NodeOf(p.RadarTarget) : null, p.RadarGuiding);
         _jammer?.Follow(p.Jam, p.JamAimed, p.JamAim);
         if (_endTick is uint end && (shown >= end || ++_endWait > 60))
@@ -261,6 +292,7 @@ public partial class NetBody : Node, INetEntity
     private void End()
     {
         _script?.End(_endExploded);
+        (Ship as Xpace.Ship.ShipBody)?.Find<Interiors.ShipInterior>()?.Abandon();
         SessionNode.Instance?.Session?.Remove(NetId);
         Ship.QueueFree();
         _endTick = null;

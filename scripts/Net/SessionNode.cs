@@ -138,6 +138,7 @@ public partial class SessionNode : Node
         if (Instance == this)
             Instance = null;
         HangarDock.Changed -= DockChanged;
+        Xpace.Ship.ShipBody.AllMoved -= ShowBeside;
         if (_sectors != null)
         {
             _sectors.Loaded -= Prepare;
@@ -183,13 +184,15 @@ public partial class SessionNode : Node
                 OriginAt(place) is FloatingOrigin o && Obstacles.Blocked(o.GetWorld3D(), Scene(a, place), Scene(b, place));
         if (_sectors != null)
         {
-            Session.Move(PlaceOf(_sectors.Sector));
+            Session.Move(PlaceOf(_sectors.Ship), PlaceOf(_sectors.Sector));
             _sectors.Keep = id => Active && Session.IsHost && Session.Occupied.Contains(_sectors.PlaceOf(id));
             _sectors.Loaded += Prepare;
             _sectors.Jumped += Jumped;
             Session.Moved += Moved;
         }
         Session.SpawnRemote = Spawn;
+        Session.KeepShown = GoesAlong;
+        Xpace.Ship.ShipBody.AllMoved += ShowBeside;
         Session.SpawnDynamic = SpawnPuppet;
         Session.RoundFired += Show;
         Session.RoundFired += e => Combat.Fire(NodeOf(e.Ship), Scene(e.Origin, Session.PlaceOf(e.Ship)));
@@ -203,7 +206,13 @@ public partial class SessionNode : Node
         Session.DockQueued += DockQueued;
         Session.Thickened += (ship, density, band) => (NodeOf(ship.NetId) as Xpace.Ship.ShipBody)?.Device<Xpace.Ship.CruiseDevice>()?.Thicken(density, band);
         Session.DockChanged += (station, number, open) =>
+        {
+            if (open)
+                _openDocks.Add((station, number));
+            else
+                _openDocks.Remove((station, number));
             StationRadio.Called(station)?.Docks.FirstOrDefault(d => d.Number == number)?.Show(open);
+        };
         Session.StationNamed += (station, callsign, title) => Xpace.World.Universe.Current?.ShowName(station, callsign, title);
         if (Session.IsHost)
         {
@@ -262,6 +271,8 @@ public partial class SessionNode : Node
     // What showed something here goes (its owner left, or it is in another sector now)
     private static void Unshow(INetEntity e)
     {
+        if (e is NetBody { Ship: Xpace.Ship.ShipBody big } && IsInstanceValid(big))
+            big.Find<Xpace.Interiors.ShipInterior>()?.Abandon();
         if (e is RemoteShip ship && IsInstanceValid(ship))
             ship.QueueFree();
         else if (e is NetBody body && IsInstanceValid(body.Ship))
@@ -284,15 +295,133 @@ public partial class SessionNode : Node
     // This machine's player went to another sector
     private void Jumped(Sector from, Sector to)
     {
-        if (Active)
-            Session.Move(PlaceOf(_sectors.Sector));
+        if (!Active)
+            return;
+        // What went with the player first (the big ship they are aboard), so that what is aboard it finds it there
+        foreach (INetEntity e in Session.Entities.ToList())
+            if (e is NetBody { IsLocal: true, Joined: true, OwnedBy: not NetOwner.Pilot } body && IsInstanceValid(body.Ship) &&
+                PlaceOf(body.Ship) is var place && place != Session.PlaceOf(e.NetId))
+                Session.Move(e.NetId, place);
+        Session.Move(PlaceOf(_sectors.Ship), PlaceOf(_sectors.Sector));
+    }
+
+    // Another machine's ship went to another sector. If it took this machine's player or their ship, in its hangar or
+    // inside it, they go with it; if it went aboard a ship of this machine's, it is there already
+    private bool GoesAlong(INetEntity e, byte place, ShipSnapshot there)
+    {
+        if (_sectors == null || NodeOf(e.NetId) is not Node3D node || !node.IsInsideTree())
+            return false;
+        if (PlaceOf(node) == place)
+            return true;
+        if (node is not Xpace.Ship.ShipBody ship ||
+            _sectors.Vessel != ship && !ship.Carried.OfType<Xpace.Ship.ShipBody>().Any(s => !NetBody.IsPuppet(s)))
+            return false;
+        _sectors.Jump(_sectors.Map.Sectors[place].Id, new Transform3D(new Basis(there.Orientation), (_sectors.RootAt(place)?.Origin ?? default).To(there.Position)), ship);
+        if (_sectors.Vessel == ship)
+            _sectors.Sector.FindChildren("*", "", true, false).OfType<JumpGate>()
+                .Where(g => g.GlobalPosition.DistanceTo(ship.GlobalPosition) < g.Radius + g.ExitMargin + ship.SolidReach * 2)
+                .MinBy(g => g.GlobalPosition.DistanceSquaredTo(ship.GlobalPosition))?.ShowTransit(ship);
+        return true;
+    }
+
+    // ---------- ships beside a big one ----------
+
+    /// <summary>How near a big ship's hull another's place is sent in its frame (m).</summary>
+    [Export] public float BesideMeters = 40f;
+    /// <summary>How fast a ship shown is brought to where it should be beside a big one, and back to its own way after (1/s).</summary>
+    [Export] public float BesideFollow = 8f;
+    /// <summary>The most it goes on past the last word of where it is (s).</summary>
+    [Export] public float BesideLead = 0.25f;
+
+    private sealed class Riding
+    {
+        public Xpace.Ship.ShipBody Carrier;
+        public Transform3D At;                          // in its frame
+        public ulong Step;
+    }
+
+    private readonly System.Collections.Generic.Dictionary<ushort, Riding> _riding = new();
+    private readonly System.Collections.Generic.HashSet<(string Station, int Dock)> _openDocks = new();
+
+    /// <summary>Another machine's ship is shown by its place beside a big one, not by its own track.</summary>
+    public bool Rides(Node3D ship) => Active && IdOf(ship) is ushort id && _riding.ContainsKey(id) && BesideOf(id, out _, out _) != null;
+
+    private Xpace.Ship.ShipBody BesideOf(ushort id, out BesideState state, out float age)
+    {
+        state = default;
+        age = 0;
+        if (Session.Beside(id) is not (BesideState, float) beside)
+            return null;
+        (state, age) = beside;
+        return NodeOf(state.Carrier) is Xpace.Ship.ShipBody big && IsInstanceValid(big) && big.IsInsideTree() && big.Visible && !big.ShownDestroyed && !big.Wrecked ? big : null;
+    }
+
+    // The ships of this machine near a big one, in its frame
+    private void SendBeside()
+    {
+        foreach (INetEntity e in Session.Entities)
+        {
+            if (e is not NetBody { IsLocal: true, Joined: true, Ship: Xpace.Ship.ShipBody ship } || !IsInstanceValid(ship))
+                continue;
+            BesideState? beside = null;
+            if (!ship.Wrecked)
+                foreach (StationRadio traffic in StationRadio.All)
+                {
+                    if (traffic.Carrier is not Xpace.Ship.ShipBody big || big == ship || !big.IsInsideTree() || traffic.World != ship.GetWorld3D() || IdOf(big) is not ushort id)
+                        continue;
+                    Transform3D rel = big.GlobalTransform.AffineInverse() * ship.GlobalTransform;
+                    bool held = ship.Carrier == big;
+                    if (!held && !big.Bounds.Grow(BesideMeters).HasPoint(rel.Origin))
+                        continue;
+                    beside = new BesideState
+                    {
+                        Ship = e.NetId, Carrier = id, Held = held, Position = rel.Origin, Turn = rel.Basis.Orthonormalized().GetRotationQuaternion(),
+                        Velocity = held ? Vector3.Zero : big.GlobalBasis.Inverse() * (ship.LinearVelocity - big.VelocityAt(ship.GlobalPosition)),
+                    };
+                    break;
+                }
+            Session.SetBeside(e.NetId, beside);
+        }
+    }
+
+    // Once every ship here has moved: the others' beside the big ones, where they are beside them
+    private void ShowBeside(float dt)
+    {
+        if (!Active || !IsInstanceValid(this))
+            return;
+        foreach (INetEntity e in Session.Entities)
+        {
+            if (e.IsLocal || NodeOf(e.NetId) is not Node3D ship || !IsInstanceValid(ship) || !ship.IsInsideTree())
+                continue;
+            if (BesideOf(e.NetId, out BesideState s, out float age) is not Xpace.Ship.ShipBody big || big.GetWorld3D() != ship.GetWorld3D() || !e.Track.ShownTick.HasValue)
+            {
+                _riding.Remove(e.NetId);
+                continue;
+            }
+            var to = new Transform3D(new Basis(s.Turn), s.Position + s.Velocity * Mathf.Min(age, BesideLead));
+            if (!_riding.TryGetValue(e.NetId, out Riding r) || r.Carrier != big)
+            {
+                // From where it was shown until now, unless that is nowhere near (it has only just come)
+                Transform3D now = big.GlobalTransform.AffineInverse() * ship.GlobalTransform;
+                bool near = ship.Visible && !s.Held && now.Origin.DistanceTo(to.Origin) < 100;
+                _riding[e.NetId] = r = new Riding { Carrier = big, At = near ? now : to };
+            }
+            float k = 1 - Mathf.Exp(-BesideFollow * dt);
+            r.At = new Transform3D(new Basis(r.At.Basis.GetRotationQuaternion().Normalized().Slerp(s.Turn, k)), r.At.Origin.Lerp(to.Origin, k));
+            Transform3D at = big.GlobalTransform.Orthonormalized() * r.At;
+            Vector3 velocity = big.VelocityAt(at.Origin) + big.GlobalBasis * s.Velocity;
+            if (ship is RemoteShip remote)
+                remote.Ride(at, velocity, s.Held ? big : null);
+            else if (ship is Xpace.Ship.ShipBody body)
+                body.Ride(at, velocity, s.Held ? big : null);
+        }
     }
 
     // The host: a player is in another sector now: it runs that one, and lets go of those nobody is in
     private void Moved(ushort id, byte place)
     {
-        if (!Session.IsHost || _sectors == null)
-            return;
+        if (!Session.IsHost || _sectors == null || !NetIds.IsPlayerShip(id) && !NetIds.IsPerson(id))
+            return;                     // a ship on its own keeps no sector running
         var occupied = Session.Occupied.ToHashSet();
         foreach (byte p in occupied)
             if (_sectors.RootAt(p) == null)
@@ -322,6 +451,7 @@ public partial class SessionNode : Node
         if (!Active || SectorClock.Instance is not SectorClock clock)
             return;
         FollowPlayers();
+        SendBeside();
         Session.Walk(Xpace.OnFoot.Walker.Local is { } walker && IsInstanceValid(walker) ? walker.State() : null);
         Session.Tick(clock.Tick);
 
@@ -337,7 +467,7 @@ public partial class SessionNode : Node
             if (!e.IsLocal || e is not NetBody { Joined: true } body)
                 continue;
             if (!_radios.TryGetValue(e.NetId, out var radio))
-                radio = (body.Ship.FindChildren("*", "", true, false).OfType<IRadio>().FirstOrDefault(), null, false, false);
+                radio = (body.Ship.FindChildren("*", "", true, false).OfType<IRadio>().FirstOrDefault(r => r is not StationRadio), null, false, false);     // (a big ship's hangar has its own)
             bool another = radio.Radio is Xpace.Ship.RadioDevice { Sending: not null };
             if (radio.Radio is IRadio r && (r.Callsign != radio.Sign || r.RadioOn != radio.On || another != radio.Another))
             {
@@ -383,6 +513,16 @@ public partial class SessionNode : Node
             WalkerGone(peer);
             return;
         }
+        if (state.Inside)
+        {
+            // Inside a ship: seen only by who is in there too
+            if ((station as Xpace.Ship.ShipBody)?.Find<Xpace.Interiors.ShipInterior>() is not { Root: Node3D rooms })
+            {
+                WalkerGone(peer);
+                return;
+            }
+            station = rooms;
+        }
         Xpace.OnFoot.RemoteWalker walker = WalkerOf(peer);
         if (walker == null)
         {
@@ -392,7 +532,10 @@ public partial class SessionNode : Node
             station.AddChild(walker);
         }
         else if (walker.GetParent() != station)
+        {
             walker.Reparent(station, false);
+            walker.Moved();
+        }
         walker.Pilot = _theirRadios.TryGetValue(NetIds.PlayerShip(peer), out var radio) ? radio.Sign : "";
         walker.Hear(state);
     }
@@ -520,7 +663,8 @@ public partial class SessionNode : Node
     /// <summary>Another machine made something: its scene here, as a puppet.</summary>
     private INetEntity SpawnPuppet(ushort id, byte scene, byte look)
     {
-        Node world = WorldAt(Session.PlaceOf(id));
+        byte place = Session.PlaceOf(id);
+        Node world = WorldAt(place) ?? (Session.IsHost ? _sectors?.Hold(place) : null);
         if (world == null || scene >= Spawnables.Count || Spawnables[scene]?.Instantiate() is not Node3D ship)
             return null;
         LiveryCatalog.Wear(ship, LiveryCatalog.At(look));
@@ -536,6 +680,10 @@ public partial class SessionNode : Node
         if (_theirRadios.TryGetValue(id, out var radio))
             foreach (Xpace.Ship.RadioDevice device in ship.FindChildren("*", "", true, false).OfType<Xpace.Ship.RadioDevice>())
                 device.Follow(radio.Sign, radio.On, Session.SendsAnother(id));
+        if (ship is Xpace.Ship.ShipBody big)
+            foreach (StationRadio hangar in big.GetChildren().OfType<StationRadio>())
+                foreach (HangarDock dock in hangar.Docks.Where(d => _openDocks.Contains((hangar.Id, d.Number))))
+                    dock.Show(true);
         // A guest's missile was launched by its player's ship, the only ship a guest flies
         if (ship is Missile missile && NetIds.Owner(id) != Session.HostPeer && NodeOf(NetIds.PlayerShip(NetIds.Owner(id))) is Node3D shooter)
         {

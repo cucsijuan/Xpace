@@ -10,7 +10,7 @@ namespace Xpace.Cockpit;
 /// </summary>
 public partial class CruiseVeil : MeshInstance3D
 {
-    [Export] public NodePath ShipPath = "../../..";
+    [Export] public NodePath ShipPath = "";
     [Export] public float Radius = 40f;
 
     private ShipBody _ship;
@@ -18,7 +18,7 @@ public partial class CruiseVeil : MeshInstance3D
 
     public override void _Ready()
     {
-        _ship = GetNodeOrNull<ShipBody>(ShipPath);
+        _ship = ShipPath == null || ShipPath.IsEmpty ? ShipBody.Of(this) : GetNodeOrNull<ShipBody>(ShipPath);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/materials/cruise_veil.gdshader") };
         Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2, RadialSegments = 48, Rings = 24 };
         MaterialOverride = _material;
@@ -31,6 +31,12 @@ public partial class CruiseVeil : MeshInstance3D
     {
         if (_ship == null)
             return;
+        if (GetViewport() != _ship.GetViewport())
+        {
+            Visible = false;                    // inside a big ship: its interior's eye outside has one (ShipInterior)
+            SetProcess(false);
+            return;
+        }
         float level = _ship.WakeLevel;
         Visible = level > 0.005f;
         if (!Visible)

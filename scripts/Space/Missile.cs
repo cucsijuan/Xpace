@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Xpace.Computer;
 using Xpace.Net;
+using Xpace.Ship;
 
 namespace Xpace.Space;
 
@@ -261,18 +263,19 @@ public partial class Missile : Node3D, INetShip
     /// off: chaff is foil, it does not. Flying into rock sets it off too.
     /// </summary>
     private bool _clearOfShooter;
+    private static readonly List<Node> Near = new();
 
     private bool Fuse(float dt)
     {
         float best = float.MaxValue, bestT = 0;
         foreach (Node node in Sectors.InGroup(this, "radar_targets"))
         {
-            if (node is not IRadarTarget t || !t.Alive || node is not IDamageable)
+            if (node is not IRadarTarget t || !t.Alive || t.RadarCrossSection <= 0 || node is not IDamageable)
                 continue;
             // The ship that fired it doesn't set it off until it has flown clear of it; after that it is a ship like any other
             if (!_clearOfShooter && Shooter != null && Combat.ShipOf(node) == Shooter)
             {
-                _clearOfShooter = t.GlobalPosition.DistanceTo(GlobalPosition) > FuseRadius;
+                _clearOfShooter = t.GlobalPosition.DistanceTo(GlobalPosition) > MathF.Max(FuseRadius, (Shooter as ISolidShip)?.SolidReach ?? 0);
                 if (!_clearOfShooter)
                     continue;
             }
@@ -285,6 +288,20 @@ public partial class Missile : Node3D, INetShip
                 bestT = at;
             }
         }
+        // A hull in the way, whatever its size: against its skin
+        Near.Clear();
+        Spatial.Grid(this, Spatial.Ships).Within(GlobalPosition, ShipCollision.MostReach + Velocity.Length() * dt + 100f, Near);
+        foreach (Node node in Near)
+            if (node is ISolidShip { Solid: true } hull && IsInstanceValid(node) && (_clearOfShooter || node != Shooter))
+            {
+                Basis toShip = hull.GlobalBasis.Orthonormalized().Inverse();
+                Vector3 from = GlobalPosition - hull.GlobalPosition, to = from + (Velocity - hull.SolidVelocity) * dt;
+                if (Hitbox.Enters(hull.SolidBoxes, toShip * from, toShip * to, out float enter) && enter * dt < (best <= FuseRadius ? bestT : dt))
+                {
+                    best = 0;
+                    bestT = enter * dt;
+                }
+            }
         // Rock or solid in the way: it goes off against it, before anything farther on
         if (Obstacles.Segment(GetWorld3D(), GlobalPosition, GlobalPosition + Velocity * dt, out float rock, out _) && rock * dt < (best <= FuseRadius ? bestT : dt))
         {
@@ -311,8 +328,11 @@ public partial class Missile : Node3D, INetShip
         {
             if (node is not IRadarTarget t || !t.Alive || node is not IDamageable victim)
                 continue;
-            float d = (t.GlobalPosition + t.Velocity * bestT).DistanceTo(burst);
-            if (d >= BlastRadius)
+            Vector3 at = t.GlobalPosition + t.Velocity * bestT;
+            var ship = Combat.ShipOf(node) as ISolidShip;
+            float d = ship == null ? at.DistanceTo(burst)
+                : Hitbox.BlastDistance(ship.SolidBoxes, ship.GlobalBasis.Orthonormalized().Inverse() * (burst - at));
+            if (d >= BlastRadius || Covered(ship, at, burst, bestT))
                 continue;
             float r = MathF.Max(d, LethalRadius) / LethalRadius;
             float damage = Damage / (r * r);
@@ -324,6 +344,22 @@ public partial class Missile : Node3D, INetShip
         Result = result;
         Explosion.Spawn(GetParent(), burst, 14f, 0.8, 10f);
         QueueFree();
+    }
+
+    // Another ship's hull is between them (that of the one whose hangar it is in): it takes the fragments
+    private bool Covered(ISolidShip ship, Vector3 at, Vector3 burst, float after)
+    {
+        Near.Clear();
+        Spatial.Grid(this, Spatial.Ships).Within(burst, ShipCollision.MostReach + BlastRadius, Near);
+        foreach (Node node in Near)
+            if (node is ISolidShip { Solid: true } hull && hull != ship && IsInstanceValid(node) && hull.Carrier == null)
+            {
+                Basis toShip = hull.GlobalBasis.Orthonormalized().Inverse();
+                Vector3 there = hull.GlobalPosition + hull.SolidVelocity * after;
+                if (Hitbox.Enters(hull.SolidBoxes, toShip * (at - there), toShip * (burst - there), out _))
+                    return true;
+            }
+        return false;
     }
 
     /// <summary>Gives a head this missile's seeker (the launcher builds the one on its rail with it).</summary>

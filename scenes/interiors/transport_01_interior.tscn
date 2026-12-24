@@ -1,0 +1,1031 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/Compartment.cs" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_011.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/ceiling_01.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/corridor_single_arch_01.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_doorframe_02.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_01.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_05.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_05.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/ceiling_03.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_03.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_mechanical_01.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_07.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/crew_beds_01.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_02.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/crew_kitchen_01.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_01.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_02.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_06.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_pods_01.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_09.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_06.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_08.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/lift_wall_01.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/lift_01.tscn" id="24"]
+[ext_resource type="Script" path="res://scripts/Interiors/Passage.cs" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/floor_03.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_04.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_walls_01.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_floor_01.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_platform_01.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_rear_wall_01.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_wall_details_01.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_01.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_02.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_corner_01.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_corner_02.tscn" id="36"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_ceiling_01.tscn" id="37"]
+[ext_resource type="Script" path="res://scripts/Interiors/SpaceWindow.cs" id="38"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/captain_seat.tscn" id="39"]
+[ext_resource type="Script" path="res://scripts/Interiors/InteriorSun.cs" id="40"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.72, 0.85, 1)
+ambient_light_energy = 0.3
+
+[node name="TransportInterior" type="Node3D"]
+
+[node name="Corridor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, -0.5)
+script = ExtResource("1")
+Id = "corridor"
+Title = "Main corridor"
+Kind = "corridor"
+Box = AABB(-7.5, -1.2, -27.5, 15, 5.7, 55)
+
+[node name="Floor011" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 25)
+
+[node name="Ceiling01" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 25)
+
+[node name="Floor0112" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 20)
+
+[node name="Ceiling012" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 20)
+
+[node name="Floor0113" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 15)
+
+[node name="Ceiling013" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 15)
+
+[node name="CorridorSingleArch01" parent="Corridor" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 12.5)
+
+[node name="Floor0114" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 10)
+
+[node name="Ceiling014" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 10)
+
+[node name="Floor0115" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 5)
+
+[node name="Ceiling015" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 5)
+
+[node name="Floor0116" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Ceiling016" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="CorridorSingleArch012" parent="Corridor" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -2.5)
+
+[node name="Floor0117" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -5)
+
+[node name="Ceiling017" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -5)
+
+[node name="Floor0118" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -10)
+
+[node name="Ceiling018" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -10)
+
+[node name="Floor0119" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -15)
+
+[node name="Ceiling019" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -15)
+
+[node name="CorridorSingleArch013" parent="Corridor" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -17.5)
+
+[node name="Floor01110" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -20)
+
+[node name="Ceiling0110" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -20)
+
+[node name="Floor01111" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -25)
+
+[node name="Ceiling0111" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -25)
+
+[node name="WallDoorframe02" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0, 25)
+
+[node name="Floor01112" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -25)
+
+[node name="Ceiling0112" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -25)
+
+[node name="Wall01" parent="Corridor" instance=ExtResource("6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -25)
+
+[node name="Floor01113" parent="Corridor" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -25)
+
+[node name="Ceiling0113" parent="Corridor" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -25)
+
+[node name="Wall012" parent="Corridor" instance=ExtResource("6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -25)
+
+[node name="Lamp" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, 20)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.6
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, 5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.6
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp3" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, -10)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.6
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp4" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, -25)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.6
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Engineering" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 3.2, 19.5)
+script = ExtResource("1")
+Id = "engineering"
+Title = "Engineering"
+Kind = "engineering"
+Box = AABB(-5, -1.2, -7.5, 10, 5.7, 15)
+
+[node name="Wall05" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 25)
+
+[node name="Floor05" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Ceiling03" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Wall01" parent="Engineering" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 5)
+
+[node name="Floor052" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Ceiling032" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Wall012" parent="Engineering" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 5)
+
+[node name="Wall03" parent="Engineering" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="WallMechanical01" parent="Engineering" instance=ExtResource("11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="WallDoorframe022" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 20)
+
+[node name="Floor053" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Ceiling033" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Floor054" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Ceiling034" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="WallMechanical012" parent="Engineering" instance=ExtResource("11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 0)
+
+[node name="Wall052" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 15)
+
+[node name="Floor055" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Ceiling035" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall013" parent="Engineering" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Floor056" parent="Engineering" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Ceiling036" parent="Engineering" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall014" parent="Engineering" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall032" parent="Engineering" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="WallMechanical013" parent="Engineering" instance=ExtResource("11")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="Lamp" type="OmniLight3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, 5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Engineering"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, -5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Engineering"]
+
+[node name="Place" type="Marker3D" parent="Engineering/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="Place2" type="Marker3D" parent="Engineering/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 0)
+
+[node name="Place3" type="Marker3D" parent="Engineering/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="Quarters" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 3.2, 4.5)
+script = ExtResource("1")
+Id = "quarters"
+Title = "Crew quarters"
+Kind = "quarters"
+Box = AABB(-5, -1.2, -7.5, 10, 5.7, 15)
+
+[node name="Wall053" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 10)
+
+[node name="Floor07" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Ceiling03" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Wall01" parent="Quarters" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 5)
+
+[node name="Floor072" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Ceiling032" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Wall012" parent="Quarters" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 5)
+
+[node name="Wall03" parent="Quarters" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="CrewBeds01" parent="Quarters" instance=ExtResource("13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="WallDoorframe023" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5)
+
+[node name="Floor073" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Ceiling033" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Floor074" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Ceiling034" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="CrewBeds012" parent="Quarters" instance=ExtResource("13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 0)
+
+[node name="Wall054" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="Floor075" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Ceiling035" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall013" parent="Quarters" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Floor076" parent="Quarters" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Ceiling036" parent="Quarters" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall014" parent="Quarters" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall032" parent="Quarters" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="CrewBeds013" parent="Quarters" instance=ExtResource("13")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="Lamp" type="OmniLight3D" parent="Quarters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, 5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Quarters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, -5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Quarters"]
+
+[node name="Place" type="Marker3D" parent="Quarters/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="Place2" type="Marker3D" parent="Quarters/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 0)
+
+[node name="Place3" type="Marker3D" parent="Quarters/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="Galley" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 3.2, -8)
+script = ExtResource("1")
+Id = "galley"
+Title = "Galley"
+Kind = "galley"
+Box = AABB(-5, -1.2, -5, 10, 5.7, 10)
+
+[node name="WallDoorframe024" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -5)
+
+[node name="Floor02" parent="Galley" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Ceiling03" parent="Galley" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Wall01" parent="Galley" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 2.5)
+
+[node name="Floor022" parent="Galley" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Ceiling032" parent="Galley" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Wall012" parent="Galley" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 2.5)
+
+[node name="CrewKitchen01" parent="Galley" instance=ExtResource("15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 2.5)
+
+[node name="Wall055" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -10)
+
+[node name="Floor023" parent="Galley" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Ceiling033" parent="Galley" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall013" parent="Galley" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Floor024" parent="Galley" instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Ceiling034" parent="Galley" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall014" parent="Galley" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall03" parent="Galley" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -2.5)
+
+[node name="CrewKitchen012" parent="Galley" instance=ExtResource("15")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -2.5)
+
+[node name="Lamp" type="OmniLight3D" parent="Galley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, 2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Galley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, -2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Galley"]
+
+[node name="Place" type="Marker3D" parent="Galley/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 2.5)
+
+[node name="Place2" type="Marker3D" parent="Galley/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -2.5)
+
+[node name="Mess" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 3.2, -18)
+script = ExtResource("1")
+Id = "mess"
+Title = "Mess"
+Kind = "mess"
+Box = AABB(-5, -1.2, -5, 10, 5.7, 10)
+
+[node name="Wall056" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -15)
+
+[node name="Floor01" parent="Mess" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Ceiling03" parent="Mess" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Wall01" parent="Mess" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 2.5)
+
+[node name="Floor012" parent="Mess" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Ceiling032" parent="Mess" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Wall012" parent="Mess" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 2.5)
+
+[node name="Wall03" parent="Mess" instance=ExtResource("10")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 2.5)
+
+[node name="Wall02" parent="Mess" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 2.5)
+
+[node name="WallDoorframe025" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -20)
+
+[node name="Floor013" parent="Mess" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Ceiling033" parent="Mess" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall013" parent="Mess" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Floor014" parent="Mess" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Ceiling034" parent="Mess" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall014" parent="Mess" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall022" parent="Mess" instance=ExtResource("17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -2.5)
+
+[node name="Lamp" type="OmniLight3D" parent="Mess"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, 2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Mess"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, -2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Mess"]
+
+[node name="Place" type="Marker3D" parent="Mess/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 2.5)
+
+[node name="Place2" type="Marker3D" parent="Mess/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -2.5)
+
+[node name="Pods" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 3.2, 19.5)
+script = ExtResource("1")
+Id = "pods"
+Title = "Escape pods"
+Kind = "pods"
+Box = AABB(-5, -1.2, -7.5, 10, 5.7, 15)
+
+[node name="Wall057" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 25)
+
+[node name="Floor06" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Ceiling03" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Wall01" parent="Pods" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 5)
+
+[node name="Floor062" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Ceiling032" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Wall012" parent="Pods" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 5)
+
+[node name="Wall03" parent="Pods" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="WallPods01" parent="Pods" instance=ExtResource("19")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="WallDoorframe026" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 20)
+
+[node name="Floor063" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Ceiling033" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Floor064" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Ceiling034" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="WallPods012" parent="Pods" instance=ExtResource("19")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 0)
+
+[node name="Wall058" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 15)
+
+[node name="Floor065" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Ceiling035" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall013" parent="Pods" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Floor066" parent="Pods" instance=ExtResource("18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Ceiling036" parent="Pods" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall014" parent="Pods" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall032" parent="Pods" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="WallPods013" parent="Pods" instance=ExtResource("19")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="Lamp" type="OmniLight3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, 5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Pods"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, -5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Pods"]
+
+[node name="Place" type="Marker3D" parent="Pods/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="Place2" type="Marker3D" parent="Pods/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 0)
+
+[node name="Place3" type="Marker3D" parent="Pods/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="Medbay" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 3.2, 4.5)
+script = ExtResource("1")
+Id = "medbay"
+Title = "Medbay"
+Kind = "medbay"
+Box = AABB(-5, -1.2, -7.5, 10, 5.7, 15)
+
+[node name="Wall059" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 10)
+
+[node name="Floor09" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Ceiling03" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 5)
+
+[node name="Wall01" parent="Medbay" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 5)
+
+[node name="Floor092" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Ceiling032" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 5)
+
+[node name="Wall012" parent="Medbay" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 5)
+
+[node name="Wall03" parent="Medbay" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 5)
+
+[node name="Wall06" parent="Medbay" instance=ExtResource("21")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="WallDoorframe027" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 5)
+
+[node name="Floor093" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Ceiling033" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 0)
+
+[node name="Floor094" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Ceiling034" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 0)
+
+[node name="Wall062" parent="Medbay" instance=ExtResource("21")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 0)
+
+[node name="Wall0510" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Floor095" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Ceiling035" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Wall013" parent="Medbay" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -5)
+
+[node name="Floor096" parent="Medbay" instance=ExtResource("20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Ceiling036" parent="Medbay" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall014" parent="Medbay" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -5)
+
+[node name="Wall032" parent="Medbay" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -5)
+
+[node name="Wall063" parent="Medbay" instance=ExtResource("21")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="Lamp" type="OmniLight3D" parent="Medbay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, 5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Medbay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, -5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="Medbay"]
+
+[node name="Place" type="Marker3D" parent="Medbay/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 5)
+
+[node name="Place2" type="Marker3D" parent="Medbay/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 0)
+
+[node name="Place3" type="Marker3D" parent="Medbay/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -5)
+
+[node name="Lift" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 3.2, -8)
+script = ExtResource("1")
+Id = "lift"
+Title = "Hangar lift"
+Kind = "lift"
+Box = AABB(-5, -1.2, -5, 13, 5.7, 10)
+
+[node name="WallDoorframe028" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5)
+
+[node name="Floor08" parent="Lift" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Ceiling03" parent="Lift" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Wall01" parent="Lift" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 2.5)
+
+[node name="Floor082" parent="Lift" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Ceiling032" parent="Lift" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Wall012" parent="Lift" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 2.5)
+
+[node name="LiftWall01" parent="Lift" instance=ExtResource("23")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 2.5)
+
+[node name="Wall0511" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -10)
+
+[node name="Floor083" parent="Lift" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Ceiling033" parent="Lift" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall013" parent="Lift" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Floor084" parent="Lift" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Ceiling034" parent="Lift" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall014" parent="Lift" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall03" parent="Lift" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, -2.5)
+
+[node name="Wall015" parent="Lift" instance=ExtResource("6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -2.5)
+
+[node name="Lamp" type="OmniLight3D" parent="Lift"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, 2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Lift"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, -2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lift01" parent="Lift" instance=ExtResource("24")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 2.5)
+
+[node name="Down" type="Node3D" parent="Lift"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.7, 0.05, 2.5)
+script = ExtResource("25")
+Offering = "take the lift down to the hangar"
+
+[node name="ComputerRoom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 3.2, -18)
+script = ExtResource("1")
+Id = "computer"
+Title = "Ship computer"
+Kind = "computer"
+Box = AABB(-5, -1.2, -5, 10, 5.7, 10)
+
+[node name="Wall0512" parent="Corridor" instance=ExtResource("7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -15)
+
+[node name="Floor03" parent="ComputerRoom" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Ceiling03" parent="ComputerRoom" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, 2.5)
+
+[node name="Wall01" parent="ComputerRoom" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.5, 0, 2.5)
+
+[node name="Floor032" parent="ComputerRoom" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Ceiling032" parent="ComputerRoom" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, 2.5)
+
+[node name="Wall012" parent="ComputerRoom" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.5, 0, 2.5)
+
+[node name="Wall03" parent="ComputerRoom" instance=ExtResource("10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 2.5)
+
+[node name="Wall04" parent="ComputerRoom" instance=ExtResource("27")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 2.5)
+
+[node name="WallDoorframe029" parent="Corridor" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -20)
+
+[node name="Floor033" parent="ComputerRoom" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Ceiling033" parent="ComputerRoom" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Wall013" parent="ComputerRoom" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -2.5)
+
+[node name="Floor034" parent="ComputerRoom" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Ceiling034" parent="ComputerRoom" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall014" parent="ComputerRoom" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2.5)
+
+[node name="Wall042" parent="ComputerRoom" instance=ExtResource("27")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -2.5)
+
+[node name="Lamp" type="OmniLight3D" parent="ComputerRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.1, 2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="ComputerRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.1, -2.5)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 1.3
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Places" type="Node3D" parent="ComputerRoom"]
+
+[node name="Place" type="Marker3D" parent="ComputerRoom/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, 2.5)
+
+[node name="Place2" type="Marker3D" parent="ComputerRoom/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.5, 0, -2.5)
+
+[node name="Bridge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.2, -35.75)
+script = ExtResource("1")
+Id = "bridge"
+Title = "Bridge"
+Kind = "bridge"
+Box = AABB(-9, -1.2, -7.75, 18, 5.8, 15.5)
+
+[node name="BridgeWalls01" parent="Bridge" instance=ExtResource("28")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeFloor01" parent="Bridge" instance=ExtResource("29")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgePlatform01" parent="Bridge" instance=ExtResource("30")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeRearWall01" parent="Bridge" instance=ExtResource("31")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeWallDetails01" parent="Bridge" instance=ExtResource("32")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeConsole01" parent="Bridge" instance=ExtResource("33")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeConsole02" parent="Bridge" instance=ExtResource("34")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeConsoleCorner01" parent="Bridge" instance=ExtResource("35")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeConsoleCorner02" parent="Bridge" instance=ExtResource("36")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="BridgeCeiling01" parent="Bridge" instance=ExtResource("37")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7.5, 0, 7.75)
+
+[node name="Outside" type="Node3D" parent="Bridge/BridgeWalls01"]
+script = ExtResource("38")
+Mesh = "SM_Bld_Bridge_Walls_Glass_01"
+
+[node name="Lamp" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.5, 3.2, 3.75)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 0.7
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Lamp2" type="OmniLight3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.5, 3.2, 3.75)
+light_color = Color(0.86, 0.93, 1, 1)
+light_energy = 0.7
+light_size = 0.4
+omni_range = 9
+omni_attenuation = 1.2
+
+[node name="Helm" parent="Bridge" instance=ExtResource("39")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, 6.25)
+
+[node name="Places" type="Node3D" parent="Bridge"]
+
+[node name="Place" type="Marker3D" parent="Bridge/Places"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, 2.75)
+
+[node name="Place2" type="Marker3D" parent="Bridge/Places"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, 2.75)
+
+[node name="Place3" type="Marker3D" parent="Bridge/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -3.25)
+
+[node name="Place4" type="Marker3D" parent="Bridge/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -3.25)
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="." node_paths=PackedStringArray("Rooms")]
+script = ExtResource("40")
+Rooms = [NodePath("../Bridge")]
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0

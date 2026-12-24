@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using GodotCharacters;
 using Xpace.Menu;
@@ -104,9 +105,22 @@ public partial class Walker : CharacterBody3D
     private bool _invert;
     private int _settleFrames;
 
-    public override void _EnterTree() => _all.Add(this);
+    public override void _EnterTree()
+    {
+        _all.Add(this);
+        FindGround();
+        AddToGroup(Interiors.AutoDoor.PeopleGroup);
+    }
 
     public override void _ExitTree() => _all.Remove(this);
+
+    // The walk surfaces of the ship it stands in, if it is in one's hangar
+    private StaticBody3D[] _ground = [];
+
+    private void FindGround() =>
+        _ground = Ship.ShipBody.Of(this) is Ship.ShipBody ship && Interiors.ShipInterior.Of(this) == null
+            ? ship.FindChildren("*", nameof(StaticBody3D), true, false).OfType<StaticBody3D>().Where(b => (b.CollisionLayer & WalkSurface.Layer) != 0).ToArray()
+            : [];
 
     /// <summary>
     /// How the other machines see this walker (<see cref="Net.WalkerState"/>): in the station it walks, in its frame;
@@ -116,7 +130,9 @@ public partial class Walker : CharacterBody3D
     {
         if (Space.StationRadio.Above(this) is not Space.StationRadio radio || radio.GetParent() is not Node3D station)
             return null;
-        Transform3D into = station.GlobalTransform.AffineInverse();
+        // An interior is a world of its own, still: its frame is the walker's scene's
+        bool inside = Interiors.ShipInterior.Of(this) != null;
+        Transform3D into = inside ? Interiors.ShipInterior.Of(this).Root.GlobalTransform.AffineInverse() : station.GlobalTransform.AffineInverse();
         Basis facing = (Body ?? (Node3D)this).GlobalBasis;
         return new Net.WalkerState
         {
@@ -125,6 +141,7 @@ public partial class Walker : CharacterBody3D
             Facing = (into.Basis * facing).Orthonormalized().GetRotationQuaternion(),
             Velocity = into.Basis * Velocity,
             Grounded = IsOnFloor(),
+            Inside = inside,
         };
     }
 
@@ -137,7 +154,7 @@ public partial class Walker : CharacterBody3D
         {
             Settle(settings);
             settings.Changed += Settle;
-            TreeExiting += () => settings.Changed -= Settle;
+            _settings = settings;
         }
         foreach (SpringArm3D arm in new[] { SideArm, BackArm })
             if (arm != null)
@@ -151,6 +168,95 @@ public partial class Walker : CharacterBody3D
             _fov = Camera.Fov;
         _facing = LookYaw;
         AimDirection = CameraForward;
+    }
+
+    private GameSettings _settings;
+
+    // Freed, not only out of the tree: a walker goes from one world to another (a ship's lift)
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPredelete && _settings != null && IsInstanceValid(_settings))
+            _settings.Changed -= Settle;
+    }
+
+    /// <summary>
+    /// Goes to another place, in another world if <paramref name="ground"/> is in one (a ship's inside), at a pose in
+    /// that node's frame, looking along the pose's -Z.
+    /// </summary>
+    public void MoveTo(Node3D ground, Transform3D at)
+    {
+        if (GetParent() != ground)
+        {
+            GetParent()?.RemoveChild(this);
+            ground.AddChild(this);
+        }
+        Vector3 ahead = -at.Basis.Z;
+        LookYaw = _facing = Mathf.Atan2(-ahead.X, -ahead.Z);
+        LookPitch = 0;
+        GlobalTransform = new Transform3D(ground.GlobalBasis.Orthonormalized(), ground.GlobalTransform.Orthonormalized() * at.Origin);
+        Velocity = Vector3.Zero;
+        ResetPhysicsInterpolation();
+        TakeControl();
+    }
+
+    /// <summary>In a seat (a ship's helm): the body sits there, still, and the view is the seat's.</summary>
+    public bool Seated { get; private set; }
+
+    /// <summary>Sits down, facing along <paramref name="seat"/>'s -Z, its origin on the floor under the seat.</summary>
+    public void Sit(Node3D seat, bool visible)
+    {
+        Seated = true;
+        Velocity = Vector3.Zero;
+        GlobalPosition = seat.GlobalPosition;
+        Vector3 ahead = GlobalBasis.Inverse() * -seat.GlobalBasis.Z;
+        LookYaw = _facing = Mathf.Atan2(-ahead.X, -ahead.Z);
+        if (Body != null)
+        {
+            Body.Rotation = new Vector3(0, _facing, 0);
+            Body.Speed = 0;
+            Body.Hold = Crew.Sit;
+            Body.Visible = visible;
+        }
+        Prompt = "";
+        ShowHud(false);
+        SetPhysicsProcess(false);
+        SetProcess(false);
+        SetProcessUnhandledInput(false);
+    }
+
+    /// <summary>Gets up, at a pose in its parent's frame.</summary>
+    public void Rise(Transform3D at)
+    {
+        Seated = false;
+        if (Body != null)
+        {
+            Body.Hold = null;
+            Body.Visible = true;
+        }
+        ShowHud(true);
+        SetPhysicsProcess(true);
+        SetProcess(true);
+        SetProcessUnhandledInput(true);
+        MoveTo(GetParent<Node3D>(), at);
+    }
+
+    private void ShowHud(bool on)
+    {
+        if (GetNodeOrNull<CanvasLayer>("Hud") is CanvasLayer hud)
+            hud.Visible = on;
+    }
+
+    /// <summary>The view comes back from black (after a lift's ride).</summary>
+    public void Blink(double seconds = 0.7)
+    {
+        if (GetNodeOrNull<CanvasLayer>("Hud") is not CanvasLayer hud)
+            return;
+        var black = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
+        black.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        hud.AddChild(black);
+        Tween tween = black.CreateTween();
+        tween.TweenProperty(black, "color:a", 0f, seconds).SetEase(Tween.EaseType.In);
+        tween.TweenCallback(Callable.From(black.QueueFree));
     }
 
     private void Settle() => Settle(GameSettings.Current);
@@ -211,6 +317,10 @@ public partial class Walker : CharacterBody3D
         if (GetParent() is Node3D parent)
             GlobalBasis = parent.GlobalBasis.Orthonormalized();
         UpDirection = Up;
+        // On a ship's deck the ship has just moved: the physics engine has its walls where they were a step ago
+        foreach (StaticBody3D body in _ground)
+            if (IsInstanceValid(body))
+                body.ForceUpdateTransform();
 
         bool controls = !GameMenu.IsOpen && !Busy && Camera != null && Camera.Current;
         Vector2 input = controls ? Input.GetVector(OnFootInput.Left, OnFootInput.Right, OnFootInput.Forward, OnFootInput.Back) : Vector2.Zero;
@@ -274,7 +384,8 @@ public partial class Walker : CharacterBody3D
 
         // The arms follow the camera with their own lag
         Vector3 look = CameraForward;
-        AimDirection = AimDirection.Slerp(look, 1 - Mathf.Exp(-AimFollow * dt)).Normalized();
+        AimDirection = AimDirection.Lerp(look, 1 - Mathf.Exp(-AimFollow * dt));
+        AimDirection = AimDirection.LengthSquared() > 1e-4f ? AimDirection.Normalized() : look;      // (Slerp throws on two nearly the same)
         Vector3 from = Chest?.GlobalPosition ?? GlobalPosition + Up * 1.4f;
         AimPoint = Hit(from, AimDirection);
     }

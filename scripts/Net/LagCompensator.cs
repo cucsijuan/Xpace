@@ -73,6 +73,14 @@ public sealed class LagCompensator
     public void Register(ushort id, RemoteTrack history, params Hitbox[] boxes) =>
         _targets.Add(new Target { Id = id, History = history, Boxes = boxes });
 
+    /// <summary>What can be hit of it changed.</summary>
+    public void Reshape(ushort id, Hitbox[] boxes)
+    {
+        foreach (Target t in _targets)
+            if (t.Id == id)
+                t.Boxes = boxes;
+    }
+
     public void Unregister(ushort id) => _targets.RemoveAll(t => t.Id == id);
 
     public int Flying => _rounds.Count;
@@ -123,24 +131,31 @@ public sealed class LagCompensator
             }
 
             SectorPoint from = e.At(n, TickSeconds), to = e.At(n + 1, TickSeconds);
+            Target struck = null;           // the first it goes into: a ship in another's hangar is behind its hull
+            float first = float.MaxValue;
             foreach (Target t in _targets)
             {
-                if (t.Id == e.Ship || Elsewhere(t, round.Place))
+                if (t.Id == e.Ship || t.Boxes.Length == 0 || Elsewhere(t, round.Place))      // (nor has a past to look into, just joined)
                     continue;
                 double after = e.Tick + n + 1 - round.Rewind.GetValueOrDefault(t.Id);
                 RemoteTrack.Pose p0 = t.History.Sample(after - 1), p1 = t.History.Sample(after);
                 if (p1.Destroyed)
                     continue;               // blown up then: the round goes through where it was
                 foreach (Hitbox box in t.Boxes)
-                    if (box.Swept(from, to, p0, p1))
+                    if (box.Swept(from, to, p0, p1, out float enter) && enter < first)
                     {
-                        Hit?.Invoke(new HitEvent
-                        {
-                            Shooter = e.Shooter, Ship = e.Ship, Sequence = e.Sequence, Target = t.Id,
-                            Tick = (uint)(e.Tick + n + 1), Damage = e.Damage,
-                        });
-                        return true;
+                        first = enter;
+                        struck = t;
                     }
+            }
+            if (struck != null)
+            {
+                Hit?.Invoke(new HitEvent
+                {
+                    Shooter = e.Shooter, Ship = e.Ship, Sequence = e.Sequence, Target = struck.Id,
+                    Tick = (uint)(e.Tick + n + 1), Damage = e.Damage,
+                });
+                return true;
             }
             if (Solid != null && Solid(round.Place, from, to))
                 return true;                // into rock
@@ -169,13 +184,29 @@ public sealed class LagCompensator
             RemoteTrack.Pose p = t.History.Sample(At(t));
             if (p.Destroyed)
                 continue;
-            float damage = e.DamageAt(p.Position.To(e.Position).Length());
-            if (damage > 0)
+            float damage = e.DamageAt(Hitbox.BlastDistance(t.Boxes, p.Orientation.Inverse() * p.Position.To(e.Position)));
+            if (damage > 0 && !Covered(t, p))
                 Hit?.Invoke(new HitEvent
                 {
                     Shooter = e.Shooter, Ship = e.Ship, Sequence = e.Sequence, Target = t.Id, Tick = e.Tick, Damage = damage,
                 });
         }
         return true;
+
+        // Another hull between the blast and the ship (the one whose hangar it is in) takes the fragments
+        bool Covered(Target t, RemoteTrack.Pose p)
+        {
+            foreach (Target other in _targets)
+            {
+                if (other == t || other.Id == e.Missile || other.Boxes.Length == 0 || Elsewhere(other, burst.Place) ||
+                    other.History.NewestTick is not uint newest || At(other) > newest)
+                    continue;
+                RemoteTrack.Pose o = other.History.Sample(At(other));
+                Godot.Quaternion toShip = o.Orientation.Inverse();
+                if (!o.Destroyed && Hitbox.Enters(other.Boxes, toShip * o.Position.To(p.Position), toShip * o.Position.To(e.Position), out _))
+                    return true;
+            }
+            return false;
+        }
     }
 }

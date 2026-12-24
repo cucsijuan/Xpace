@@ -152,7 +152,7 @@ public partial class ShipHull : Node, IDamageable
             FloatingOrigin root = host.Root(_spawnSector);
             spawn = new Transform3D(_spawnBasis, (root?.Origin ?? default).To(_spawn.Place));
             if (_ship == host.Ship)
-                host.Jump(_spawnSector, spawn);
+                host.Jump(_spawnSector, spawn, _ship);
             else if (root != null)
                 Sectors.Move(_ship, root, spawn);
             else

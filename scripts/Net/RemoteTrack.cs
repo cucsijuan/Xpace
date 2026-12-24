@@ -80,6 +80,8 @@ public sealed class RemoteTrack
     /// <summary>A snapshot arrived at the sector tick <paramref name="now"/>. Old and repeated ones are dropped.</summary>
     public void Receive(ShipSnapshot s, double now)
     {
+        if (_from is uint from && (int)(s.Tick - from) <= 0)
+            return;
         int i = _snapshots.Count;
         while (i > 0 && _snapshots[i - 1].Tick >= s.Tick)
         {
@@ -105,6 +107,20 @@ public sealed class RemoteTrack
             return;                                 // one snapshot: the period is not known yet
         ShownTick ??= now - Delay;
     }
+
+    /// <summary>
+    /// It is in another sector now, from this snapshot on: what came before was in the other one's frame, and so is
+    /// anything older that still comes.
+    /// </summary>
+    public void Restart(ShipSnapshot s)
+    {
+        _snapshots.Clear();
+        _snapshots.Add(s);
+        _from = s.Tick;
+        ShownTick ??= s.Tick;
+    }
+
+    private uint? _from;
 
     /// <summary>One tick has passed; <paramref name="now"/> is the sector tick.</summary>
     public void Advance(double now)

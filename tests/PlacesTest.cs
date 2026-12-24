@@ -24,7 +24,7 @@ public partial class PlacesTest : Node
     private int _failures;
 
     // Not places at all, by name: speeds, turns, directions, sizes
-    private static readonly Regex Relative = new("Velocity|Spin|Normal|Heading|Facing|Aim|Direction|HalfSize|Inertia|Look$|Rays|_jink|_breakSide|_stick|_applied|_uplink|_toTarget|Bounds|Offset", RegexOptions.IgnoreCase);
+    private static readonly Regex Relative = new("Velocity|Spin|Normal|Heading|Facing|Aim|Direction|HalfSize|Inertia|Look$|Rays|_jink|_breakSide|_stick|_applied|_uplink|_toTarget|_went|Bounds|Offset", RegexOptions.IgnoreCase);
 
     // In a node's or ship's own frame: they move with it
     private static readonly HashSet<string> Local = new()
@@ -33,6 +33,8 @@ public partial class PlacesTest : Node
         "Cockpit.CruiseDust._at", "Menu.MenuDust._at", "Net.Hitbox.Centre", "Ship.ShipPart+Sum.Centre", "Space.BoneMount._offset",
         "Space.HangarMark._rest", "Space.JumpGate._was", "Space.LandingPad._from", "Space.LandingPad+Guidance.Offset", "Space.MeshSlide._shut",
         "Space.RockField+Rock.Offset", "Ship.FighterAi._plumes", "Space.Solid.A", "Space.Solid.B", "Space.Solid.C", "Space.LandingPad.s_bounds", "Ship.ShipContact+Contact.Normal",
+        "Interiors.AutoDoor._middle", "Net.BesideState.Position", "Net.SessionNode+Riding.At", "Space.LeafDoor._leaves",
+        "Interiors.SpaceWindow._points",        // an interior's own world, which never moves
     };
 
     // Coordinates of a sector, which never shift: a record's, a map's

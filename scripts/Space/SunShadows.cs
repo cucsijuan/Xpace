@@ -31,7 +31,7 @@ public partial class SunShadows : Node
     {
         if (_sun == null)
             return;
-        bool walking = Walker.Local?.Camera?.Current == true;
+        bool walking = Walker.Local?.Camera?.Current == true && Interiors.ShipInterior.Of(Walker.Local) == null;
         ShadowReach reach = walking && OnFoot != null ? OnFoot : Flying;
         bool low = GameSettings.Current?.Shadows == Quality.Low;
         if (reach == null || (reach == _shown && low == _low))

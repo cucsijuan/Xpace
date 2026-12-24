@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThrusterSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ThrusterSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "C-900"
+ReverseThrust = 9000000.0
+LateralThrust = 7000000.0
+VerticalThrust = 9000000.0
+Torque = Vector3(3e+08, 3e+08, 1.2e+08)

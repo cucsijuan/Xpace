@@ -73,7 +73,7 @@ public partial class RadioVoice : AudioStreamPlayer
 
     public override void _Ready()
     {
-        _radio = GetNodeOrNull<RadioDevice>(RadioPath);
+        _radio = ShipBody.At<RadioDevice>(this, RadioPath);
         if (_radio != null)
             _radio.MessageHeard += OnMessage;
         var generator = new AudioStreamGenerator { MixRate = 22050, BufferLength = 0.1f };

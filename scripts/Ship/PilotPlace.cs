@@ -116,7 +116,7 @@ public partial class PilotPlace : Node
             Velocity = new[] { state.Velocity.X, state.Velocity.Y, state.Velocity.Z },
             Spin = new[] { state.AngularVelocity.X, state.AngularVelocity.Y, state.AngularVelocity.Z },
         };
-        if (_ship.Holder is LandingPad { State: LandingPad.PadState.Docked or LandingPad.PadState.Holding, Dock.Station: StationRadio station } pad)
+        if (_ship.Holder is LandingPad { State: LandingPad.PadState.Docked or LandingPad.PadState.Holding, Dock.Station: StationRadio { Carrier: null } station } pad)
         {
             place.Station = station.Id;
             place.Dock = pad.Dock.Number;

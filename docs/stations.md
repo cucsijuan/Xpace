@@ -104,6 +104,8 @@ Make a new scene the way `landing_pad_small.tscn` is made, rather than scaling t
 4. A `Marker3D` along -Z helps to see which way ships will park.
 5. Put it in a hangar big enough for those ships. The station only clears a hangar for a ship if one of its pads fits the ship.
 
+A pad for a ship's own hangar is the same scene in another size (`scenes/ships/parts/hangar_pad.tscn`): see "Ships to walk in" in [ships.md](ships.md).
+
 Pads only work inside a hangar with a `HangarDock`. Pads out in the open are not supported yet.
 
 ## Redhold

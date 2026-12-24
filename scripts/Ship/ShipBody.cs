@@ -157,15 +157,27 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         foreach (Node node in GetChildren())
             _signature ??= node as ShipSignature;
 
-        // What meets rocks: the hitboxes (a plain box if it has none)
+        Reshape();
+        AddToGroup(ShipCollision.Group);
+    }
+
+    /// <summary>
+    /// Takes its hitboxes again, as they are now: a part of the hull moved (a hangar's leaves). They are what meets
+    /// rocks, walls and other ships.
+    /// </summary>
+    public void Reshape()
+    {
         _hitboxes = Hitbox.FromShapes(this);
         if (_hitboxes.Length == 0)
-            _hitboxes = new[] { new Hitbox(Vector3.Zero, new Vector3(5, 3, 10)) };
+            _hitboxes = new[] { new Hitbox(Vector3.Zero, new Vector3(5, 3, 10)) };      // a plain box if it has none
         _bound = ShipContact.Bound(_hitboxes);
         Bounds = Hitbox.Bounds(_hitboxes);
         ShipCollision.Measure(_bound);
-        AddToGroup(ShipCollision.Group);
+        Reshaped?.Invoke();
     }
+
+    /// <summary>Its hitboxes changed (<see cref="Reshape"/>).</summary>
+    public event System.Action Reshaped;
 
     private readonly List<Node> _ships = new();
 
@@ -176,6 +188,42 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     public bool Solid => Visible;
     public bool Immovable => Held;
     public bool MovedHere => !Net.NetBody.IsPuppet(this);
+    public bool MovedYet => _movedAt == Space.Sectors.Step || !IsPhysicsProcessing() && _rodeAt != Space.Sectors.Step - 1;
+
+    private ulong _movedAt;
+
+    /// <summary>The ship on whose pad's clamps it is, or null (a station's pad, or free).</summary>
+    public ShipBody Carrier => Holder is Space.LandingPad pad && IsInstanceValid(pad) ? pad.Carrier : _shownCarrier;
+
+    private ShipBody _shownCarrier;
+    private ulong _rodeAt = ulong.MaxValue;
+
+    /// <summary>The ships on its pads, whichever machine flies them.</summary>
+    public IEnumerable<Node3D> Carried => Space.Sectors.InGroup(this, ShipCollision.Group)
+        .Where(n => n is ISolidShip s && s.Carrier == this).Cast<Node3D>();
+
+    /// <summary>A puppet beside a big ship here: where it is now and how it goes, and the ship whose clamps have it, if any.</summary>
+    public void Ride(Transform3D at, Vector3 velocity, ShipBody carrier, bool beside = true)
+    {
+        GlobalTransform = at;
+        LinearVelocity = velocity;
+        _shownCarrier = carrier;
+        if (beside)
+            _rodeAt = Space.Sectors.Step;
+    }
+
+    /// <summary>Puts it somewhere else at once, and what its hangar has with it.</summary>
+    public void Place(Transform3D at)
+    {
+        Transform3D was = GlobalTransform.AffineInverse();
+        var carried = Carried.Select(c => (Ship: c, At: was * c.GlobalTransform)).ToArray();
+        GlobalTransform = at;
+        foreach (var c in carried)
+            c.Ship.GlobalTransform = at * c.At;
+    }
+
+    /// <summary>How fast a point fixed to the ship goes (world).</summary>
+    public Vector3 VelocityAt(Vector3 point) => LinearVelocity + AngularVelocity.Cross(point - GlobalPosition);
 
     /// <summary>Another ship ran into this one.</summary>
     public void Rammed(Vector3 push, Vector3 speedChange, float joules)
@@ -211,6 +259,10 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         Node root = Of(node) ?? node?.GetParent();
         return root?.FindChildren("*", "", true, false).OfType<T>().FirstOrDefault();
     }
+
+    /// <summary>The one a node's exported path names, or with an empty path the first of the ship the node is in.</summary>
+    public static T At<T>(Node node, NodePath path) where T : class =>
+        path == null || path.IsEmpty ? Part<T>(node) : node.GetNodeOrNull(path) as T;
 
     /// <summary>Its first <typeparamref name="T"/>, wherever it sits in the ship (ready or not).</summary>
     public T Find<T>() where T : class => FindChildren("*", "", true, false).OfType<T>().FirstOrDefault();
@@ -329,6 +381,9 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     private static double _stepDelta;
     private ulong _stepped;
 
+    /// <summary>Those aboard, of a ship one can walk in (null: a ship of one seat).</summary>
+    public Interiors.ShipCrew People { get; set; }
+
     /// <summary>Who flies it, if a free person does (<see cref="Xpace.World.Universe.ActorOf"/>).</summary>
     public string Actor = "";
 
@@ -382,10 +437,25 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
             Parallel.For(0, Computing.Count, RunComputer);
         else if (Computing.Count == 1)
             RunComputer(0);
+        // Those on their own first, then those held, last the ones on the pads of another ship: it has moved by then
+        foreach (ShipBody ship in Stepping)
+            if (IsInstanceValid(ship) && !ship.Held)
+                ship.Act(delta);
+        foreach (ShipBody ship in Stepping)
+            if (IsInstanceValid(ship) && ship.Carrier == null)
+                ship.Act(delta);
         foreach (ShipBody ship in Stepping)
             if (IsInstanceValid(ship))
-                ship.Act(delta);
+            {
+                ship.Act(delta);                        // (once each: a ship that acted has nothing left to do)
+                if (ship.Dormant && ship.Carrier != null)
+                    ship.State = ship.Holder.Hold(ship, delta);
+            }
+        AllMoved?.Invoke((float)delta);
     }
+
+    /// <summary>Every ship flown here has moved in this step (seconds).</summary>
+    public static event Action<float> AllMoved;
 
     private static readonly Action<int> RunComputer = i => Computing[i].Computer.Advance(_stepDelta);
 
@@ -395,8 +465,9 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         _computing = false;
         if (Dormant)
         {
-            if (Holder != null)
+            if (Holder != null && Carrier == null)
                 State = Holder.Hold(this, delta);
+            _movedAt = Space.Sectors.Step;
             return;
         }
         ShipBus bus = Computer.Bus;
@@ -405,6 +476,7 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         {
             System.Array.Clear(Commands);
             Push((float)delta);
+            _movedAt = Space.Sectors.Step;
             return;
         }
         WriteControls(bus, Controls);
@@ -422,6 +494,7 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         if (!_computing)
             return;
         _computing = false;
+        _movedAt = Space.Sectors.Step;
         ShipBus bus = Computer.Bus;
         foreach (IShipDevice d in _devices)
             d.AfterStep(this, delta);
@@ -533,6 +606,8 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     void INetShip.Follow(RemoteTrack.Pose pose)
     {
         _shownThrust = pose.Destroyed ? 0 : pose.Thrust;
+        LinearVelocity = pose.Velocity;                 // what it carries, and its pads, go by these
+        AngularVelocity = pose.AngularVelocity;
         if (_signature != null)
         {
             _signature.ShownLevel = pose.Heat;

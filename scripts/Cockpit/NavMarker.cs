@@ -11,6 +11,7 @@ namespace Xpace.Cockpit;
 /// </summary>
 public partial class NavMarker : Control
 {
+    /// <summary>The generator and the ship (none: the ship it is in).</summary>
     [Export] public NodePath CruisePath;
     [Export] public NodePath ShipPath;
     [Export] public float MarkSize = 14f;
@@ -22,8 +23,8 @@ public partial class NavMarker : Control
 
     public override void _Ready()
     {
-        _cruise = CruisePath == null || CruisePath.IsEmpty ? null : GetNodeOrNull<CruiseDevice>(CruisePath);
-        _ship = ShipPath == null || ShipPath.IsEmpty ? null : GetNodeOrNull<ShipBody>(ShipPath);
+        _cruise = ShipBody.At<CruiseDevice>(this, CruisePath);
+        _ship = ShipPath == null || ShipPath.IsEmpty ? ShipBody.Of(this) : GetNodeOrNull<ShipBody>(ShipPath);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -31,7 +32,7 @@ public partial class NavMarker : Control
 
     public override void _Draw()
     {
-        Camera3D camera = GetViewport().GetCamera3D();
+        Camera3D camera = Interiors.ShipInterior.SectorCamera(this);
         if (_cruise?.Course is not IRadio course || camera == null || _ship == null)
             return;
         Vector3 at = course.RadioPosition;

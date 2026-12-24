@@ -241,6 +241,59 @@ rails after the hardpoints (`LauncherDevice.Loads`). A pylon whose missiles the 
 The hull's spec names this scene (`ShipSpec.Exterior`): the fitters read its hardpoints from it, and the fitting
 screen shows it (refitting at a station: docs/universe.md, `tests/arms_test`).
 
+## Ships to walk in
+
+A ship big enough has an inside: rooms and corridors to walk, and a hangar where smaller ships dock. The first is the
+transport, `scenes/ships/transport_01.tscn` (Synty's Transport_01, 49 x 137 x 45 m, 2,400 t). To try it, run
+`scenes/debug/big_ship_trial.tscn` (F6): the game with your fighter docked in its hangar. Leave the seat (Y), walk to the
+lift (E), go to the bridge at the bow and sit at the controls. It is in no sector of the game yet: nobody sells it.
+
+**The interior** is a scene of its own (`ShipSpec.Interior`, a path: `scenes/interiors/transport_01_interior.tscn`),
+read when the player on this machine goes in and shown by the ship's `ShipInterior` node. It is a world apart that stays
+still whatever the ship does, in the ship's frame (its origin is the ship's, -Z the bow), so walking in it is walking on
+the ground. The sector is seen through its windows by a camera on the ship that goes where the player's eye goes, and
+isn't drawn at all while no `SpaceWindow` is in view. Only the bridge needs windows.
+
+- *Pieces:* `scenes/interiors/kit`, in folders by what they are for (corridor, bridge, quarters, engineering, medical...),
+  made out of both Synty packs by `tools/interiors/make_kit.py` from the list in `kit.json`. Cells are 5 m. Put them side
+  by side in the editor; materials are in `assets/materials/interior`.
+- *Rooms:* each is a `Compartment` with an `Id`, a `Kind` and a `Box` (its frame): it says which room a point is in.
+- *Doors* (`AutoDoor`) open for whoever is near. A `Passage` (the lift) joins the interior and the hangar: one end in each,
+  with the same `Id`.
+- *The helm* is a `ShipSeat` with its `Pilot`. Getting up leaves the ship flying as it was. Only on the machine that owns
+  the ship can anyone sit at it.
+- `tools/interiors/make_transport.py` wrote the transport's rooms the first time; the scene is now edited by hand, and the
+  script doesn't write over it without `--force`.
+
+**The hangar** (`scenes/ships/transport_01_hangar.tscn`) works as a station's: `HangarDock`s with a `LandingPad` each,
+and the ship's own `StationRadio` (`Traffic`), all in the ship's frame. The differences come from its being on a ship:
+
+- *An operator is needed.* The post is a `DutyPost` (`docking_operator`, one of the hull's `Posts`): with nobody at it, no crew and
+  no player, the radio answers that there is no operator and nothing opens. A player who stands at the desk works it.
+- *Pads move.* Speeds for the clamps are relative to the pad. They let a ship go only with the doors open and the big ship
+  flying steady (`LandingPad.SteadyWithin`): let go under thrust, the ship would meet the hangar's wall.
+- *The hull covers what is inside:* radars and heat seekers don't see it, and blasts and rounds meet the hull first.
+- *Doors* are `LeafDoor`s: the containers' lower halves, which swing out and up. The hull's hitboxes follow them
+  (`ShipBody.Reshape`), so an open hangar is open to rounds and ships too.
+- `tools/big_ship/build_transport.py` (Blender) cuts the hangar and its doors out of Synty's model and checks that no
+  container goes into the hangar, shut or opening.
+
+**Its people.** Who is aboard, at which post and in which room is the crews' business (see "Crews" in
+[universe.md](universe.md)); the ship's `ShipCrew` node joins that to what is seen. The host puts the players aboard on
+the ship's list, each machine asks for the post its own player is at (the helm, the desk), and the crew at a post are
+shown at it everywhere. `ShipCrew.Enlist(post)` brings somebody new for a post: there is no way to hire in the game yet.
+
+**Travel and loss.** Through a gate or in cruise the ships on the pads and whoever is inside go with it
+(`SectorHost.Vessel`, `Jump`). Blown up, it takes the ships in its hangar and its crew with it, and the player wakes in the ship the
+insurer gives them.
+
+**In a session** the big ship belongs to whoever flies it and the host decides its hangar's clearances, as for stations.
+See GDD 10.1, "Aboard a big ship".
+
+**Another one:** a hull (`assets/ship/hulls`) with `Interior`, with its `Posts`, a ship's scene with a `ShipInterior` and a `ShipCrew` node, an exterior
+with its hitboxes, and, if it has a hangar, docks and pads below the ship and a `StationRadio` at its root. Then add it
+to `Spawnables` in `scenes/main.tscn`, so other machines can show it.
+
 ### A ship's scene
 
 At the root of `player_ship.tscn` (and `ai_fighter.tscn`) are the ship itself: its `NetBody`, `Hitboxes`, `Exterior`

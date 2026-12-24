@@ -12,6 +12,7 @@ namespace Xpace.Cockpit;
 /// </summary>
 public partial class LeadSight : Control
 {
+    /// <summary>The laser (none: the ship's).</summary>
     [Export] public NodePath LaserPath;
     [Export] public float CircleRadius = 14f;
     [Export] public float BoreDistance = 1000f;         // m: where the bore cross is drawn with no solution
@@ -21,7 +22,7 @@ public partial class LeadSight : Control
 
     public override void _Ready()
     {
-        _laser = LaserPath == null || LaserPath.IsEmpty ? null : GetNodeOrNull<LaserDevice>(LaserPath);
+        _laser = ShipBody.At<LaserDevice>(this, LaserPath);
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
@@ -29,7 +30,7 @@ public partial class LeadSight : Control
 
     public override void _Draw()
     {
-        Camera3D camera = GetViewport().GetCamera3D();
+        Camera3D camera = Interiors.ShipInterior.SectorCamera(this);
         if (_laser == null || camera == null)
             return;
         Vector3 bore = _laser.Pipper ?? _laser.GlobalPosition - _laser.GlobalBasis.Z.Normalized() * BoreDistance;

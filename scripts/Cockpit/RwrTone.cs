@@ -47,7 +47,7 @@ public partial class RwrTone : AudioStreamPlayer
 
     public override void _Ready()
     {
-        _rwr = GetNodeOrNull<RwrDevice>(RwrPath);
+        _rwr = ShipBody.At<RwrDevice>(this, RwrPath);
         var generator = new AudioStreamGenerator { MixRate = 22050, BufferLength = 0.1f };
         _rate = generator.MixRate;
         Stream = generator;

@@ -28,7 +28,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     /// <summary>The hull's echo (m²), and in cruise the wake's on top of it, as its owner's snapshots say.</summary>
     [Export] public float RadarCrossSection
     {
-        get => _hullEcho + WakeLevel * WakeEcho;
+        get => Carrier != null ? 0 : _hullEcho + WakeLevel * WakeEcho;      // in another's hangar, its hull hides it
         set => _hullEcho = value;
     }
     private float _hullEcho = 4f;
@@ -74,8 +74,23 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     public Vector3 SolidVelocity => Velocity;
     public float SolidMass => Hull?.Mass ?? 20000f;
     public bool Solid => Alive;
-    public bool Immovable => false;
+    public bool Immovable => Carrier != null;
     public bool MovedHere => false;
+    public bool MovedYet => _ridden != Space.Sectors.Step - 1;
+
+    /// <summary>The ship whose clamps have it, as its owner says.</summary>
+    public Xpace.Ship.ShipBody Carrier { get => IsInstanceValid(_carrier) ? _carrier : null; private set => _carrier = value; }
+    private Xpace.Ship.ShipBody _carrier;
+    private ulong _ridden = ulong.MaxValue;
+
+    /// <summary>Beside a big ship here (<see cref="BesideState"/>): where it is now and how it goes, and whose clamps have it, if any.</summary>
+    public void Ride(Transform3D at, Vector3 velocity, Xpace.Ship.ShipBody carrier)
+    {
+        GlobalTransform = at;
+        Velocity = velocity;
+        Carrier = carrier;
+        _ridden = Space.Sectors.Step;
+    }
 
     /// <summary>Its owner works out its side of a crash, there.</summary>
     public void Rammed(Vector3 push, Vector3 speedChange, float joules) { }
@@ -89,10 +104,12 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     private bool _down;                         // blown up on its owner's machine
     private double _downFor;
 
+    // Again when it goes to another sector aboard a big ship: positions are that sector's
+    public override void _EnterTree() => _origin = FloatingOrigin.Of(GetParent());
+
     public override void _Ready()
     {
-        for (Node n = GetParent(); n != null && _origin == null; n = n.GetParent())
-            _origin = n as FloatingOrigin;
+        ProcessPhysicsPriority = NetBody.PuppetPriority;
         Track.TickSeconds = 1f / Engine.PhysicsTicksPerSecond;
         Hitboxes = Hitbox.FromShapes(this);
         Visible = false;                        // until there is something to show
@@ -185,7 +202,7 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
     public float HeatAt(Vector3 from, out Vector3 direction)
     {
         float heat = Heat.Point(GlobalPosition, 1, from, out direction);
-        if (!Alive)
+        if (!Alive || Carrier != null)
             return 0;
         float behind = Mathf.Max(0, -direction.Dot(GlobalBasis.Z.Normalized()));
         float hull = HullHeatAtFull * HullLevel, motor = MotorHeat * Thrust * (FrontHeat + (1 - FrontHeat) * behind);
@@ -213,8 +230,12 @@ public partial class RemoteShip : Node3D, Space.ICruiseShown, INetEntity, IRadar
         if (!Track.ShownTick.HasValue)
             return;
         RemoteTrack.Pose p = Track.Sample();
-        GlobalTransform = new Transform3D(new Basis(p.Orientation), (_origin?.Origin ?? default).To(p.Position));
-        Velocity = p.Velocity;
+        if (SessionNode.Instance?.Rides(this) != true)
+        {
+            GlobalTransform = new Transform3D(new Basis(p.Orientation), (_origin?.Origin ?? default).To(p.Position));
+            Velocity = p.Velocity;
+            Carrier = null;
+        }
         Thrust = p.Destroyed ? 0 : p.Thrust;
         HullLevel = p.Destroyed ? 0 : p.Heat;
         foreach (EnginePlume plume in _plumes)

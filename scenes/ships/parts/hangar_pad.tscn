@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Space/LandingPad.cs" id="1_pad"]
+[ext_resource type="Shader" path="res://assets/materials/pad_glow.gdshader" id="2_glow"]
+
+[sub_resource type="ShaderMaterial" id="Material_column"]
+render_priority = 0
+shader = ExtResource("2_glow")
+shader_parameter/strength = 1.2
+shader_parameter/height = 10.0
+shader_parameter/edge_sharpness = 2.0
+shader_parameter/pulse = 0.25
+shader_parameter/pulse_speed = 1.5
+
+[sub_resource type="CylinderMesh" id="Mesh_column"]
+material = SubResource("Material_column")
+top_radius = 2.0
+bottom_radius = 2.0
+height = 10.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="Material_ring"]
+render_priority = 0
+shader = ExtResource("2_glow")
+shader_parameter/strength = 3.0
+shader_parameter/height = 0.8
+shader_parameter/edge_sharpness = 0.5
+shader_parameter/pulse = 0.25
+shader_parameter/pulse_speed = 1.5
+
+[sub_resource type="CylinderMesh" id="Mesh_ring"]
+material = SubResource("Material_ring")
+top_radius = 7.6
+bottom_radius = 7.6
+height = 0.8
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="Material_mark"]
+albedo_color = Color(0.85, 0.55, 0.08, 1)
+roughness = 0.8
+
+[sub_resource type="TorusMesh" id="Mesh_mark"]
+material = SubResource("Material_mark")
+inner_radius = 7.4
+outer_radius = 7.8
+rings = 64
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="Mesh_nose"]
+material = SubResource("Material_mark")
+size = Vector3(0.4, 0.02, 3)
+
+[node name="HangarPad" type="Node3D"]
+script = ExtResource("1_pad")
+MaxFootprint = Vector2(23, 15)
+MaxHeight = 7.5
+Leeway = 2.5
+CaptureHeight = 4.0
+LaunchHeight = 2.5
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("Mesh_mark")
+
+[node name="NoseMark" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -6)
+mesh = SubResource("Mesh_nose")
+
+[node name="Glow" type="Node3D" parent="."]
+
+[node name="Column" type="MeshInstance3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_column")
+
+[node name="Ring" type="MeshInstance3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+
+[node name="Light" type="OmniLight3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+light_energy = 2.0
+omni_range = 14.0

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/KitModule.cs" id="1"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Wall_Window_01.fbx" id="2"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="3"]
+[ext_resource type="Material" path="res://assets/materials/synty_horror_atlas.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/interior_glass.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/interior/horror_wall_01.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="7"]
+
+[node name="WallWindow01" type="Node3D"]
+script = ExtResource("1")
+Kit = "horror"
+Function = "window"
+Cell = 2.5
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, -1.25)
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("3")
+Material = ExtResource("4")
+ByMesh = Dictionary[String, Material]({
+"SM_Bld_Wall_Window_01_Glass_01": ExtResource("5")
+})
+BySurface = Dictionary[int, Material]({
+0: ExtResource("4"),
+1: ExtResource("6"),
+2: ExtResource("6")
+})
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("7")

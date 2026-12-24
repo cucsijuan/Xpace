@@ -17,7 +17,7 @@ namespace Xpace.Cockpit;
 /// </summary>
 public partial class PowerGauge : Control
 {
-    [Export] public NodePath ShipPath = "../../..";
+    [Export] public NodePath ShipPath = "";
     [Export] public Color Colour = new(1, 0.6f, 0.15f, 0.9f);
     [Export] public Color ShieldColour = new(0.35f, 0.7f, 1, 0.9f);
     [Export] public Color HotColour = new(1, 0.2f, 0.15f, 0.95f);
@@ -35,8 +35,9 @@ public partial class PowerGauge : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        _ship = GetNodeOrNull(ShipPath) as ShipBody;
-        foreach (Node n in GetNodeOrNull(ShipPath)?.FindChildren("*", "", true, false) ?? new Godot.Collections.Array<Node>())
+        Node root = ShipPath == null || ShipPath.IsEmpty ? ShipBody.Of(this) : GetNodeOrNull(ShipPath);
+        _ship = root as ShipBody;
+        foreach (Node n in root?.FindChildren("*", "", true, false) ?? new Godot.Collections.Array<Node>())
         {
             _power ??= n as PowerDevice;
             _shield ??= n as ShieldDevice;

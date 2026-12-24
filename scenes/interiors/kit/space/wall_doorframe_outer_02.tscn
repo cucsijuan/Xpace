@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/KitModule.cs" id="1"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Wall_Doorframe_Outer_02.fbx" id="2"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="3"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="5"]
+
+[node name="WallDoorframeOuter02" type="Node3D"]
+script = ExtResource("1")
+Kit = "space"
+Function = "door"
+Cell = 5.0
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("3")
+Material = ExtResource("4")
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("5")

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/KitModule.cs" id="1"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Light_Ceiling_01.fbx" id="2"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="3"]
+[ext_resource type="Material" path="res://assets/materials/synty_horror_atlas.tres" id="4"]
+
+[node name="LightCeiling01" type="Node3D"]
+script = ExtResource("1")
+Kit = "horror"
+Function = "light"
+Cell = 0.0
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("3")
+Material = ExtResource("4")

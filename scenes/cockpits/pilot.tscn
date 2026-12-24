@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cgkl0vftvxi6k" path="res://scripts/Cockpit/Pilot.cs" id="4_pilot"]
+[ext_resource type="Script" uid="uid://c2sx2rsqw81y1" path="res://scripts/Cockpit/MouseWidget.cs" id="7_widget"]
+[ext_resource type="Script" uid="uid://donqkx4277rct" path="res://scripts/Cockpit/TargetBracket.cs" id="17_bracket"]
+[ext_resource type="Script" uid="uid://unvbg5xdlch2" path="res://scripts/Cockpit/LeadSight.cs" id="45_sight"]
+[ext_resource type="Script" uid="uid://douaeiqguordu" path="res://scripts/Cockpit/LookDot.cs" id="49_dot"]
+[ext_resource type="Script" uid="uid://81e1fdeshehe" path="res://scripts/Cockpit/PowerGauge.cs" id="64_gauge"]
+[ext_resource type="Script" uid="uid://d15kfxkhlnk18" path="res://scripts/Cockpit/CruiseVeil.cs" id="cruise_veil"]
+[ext_resource type="Script" uid="uid://bscdv08thiryu" path="res://scripts/Cockpit/NavMarker.cs" id="nav_marker"]
+
+[node name="Pilot" type="Node3D"]
+script = ExtResource("4_pilot")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+fov = 62.0
+near = 0.02
+far = 120000.0
+
+[node name="CruiseVeil" type="MeshInstance3D" parent="Camera3D"]
+script = ExtResource("cruise_veil")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Hud"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 1400.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.75, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="TargetBracket" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_bracket")
+
+[node name="NavMarker" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("nav_marker")
+
+[node name="LeadSight" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("45_sight")
+
+[node name="LookDot" type="Control" parent="Hud"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("49_dot")
+
+[node name="ModeBar" type="Label" parent="Hud"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -40.0
+offset_right = 500.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="PowerGauge" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -100.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("64_gauge")
+
+[node name="MouseWidget" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -60.0
+offset_right = 60.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_widget")

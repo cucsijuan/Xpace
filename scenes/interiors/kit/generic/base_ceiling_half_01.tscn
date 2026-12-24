@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Interiors/KitModule.cs" id="1"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Base_Ceiling_Half_01.fbx" id="2"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="3"]
+[ext_resource type="Material" path="res://assets/materials/interior/horror_floor_panel_02.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="5"]
+
+[node name="BaseCeilingHalf01" type="Node3D"]
+script = ExtResource("1")
+Kit = "generic"
+Function = "ceiling"
+Cell = 2.5
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 3, -0.625)
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("3")
+Material = ExtResource("4")
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("5")

@@ -91,7 +91,11 @@ set(MODELS
   SM_Veh_WarpGate_Inner_01
   SM_Veh_WarpGate_Glow_01
   FX_Meshes/SM_Tunnel_Mesh
+  SM_Ship_Transport_01
 )
+# The interior kit's pieces (KIT_SPACE, KIT_HORROR, KIT_GENERIC), listed by tools/interiors/make_kit.py
+include("${ROOT}/tools/interiors/models.cmake")
+list(APPEND MODELS ${KIT_SPACE})
 set(TEXTURES
   PolygonSciFiSpace_Texture_01_A
   PolygonSciFiSpace_Emissive_01
@@ -166,10 +170,30 @@ set(HORROR_MODELS
 set(HORROR_TEXTURES
   Alts/PolygonSciFiHorror_01_A
   Emissive/PolygonSciFiHorror_Emissive_01_A
+  Walls/Wall_01
+  Walls/Wall_02
+  Walls/Wall_03
+  Walls/Trims_01
+  Normals/Wall_01_Normals
+  Normals/Wall_02_Normals
+  Normals/Wall_03_Normals
+  Normals/Trims_01_Normals
+  FloorTiles/Floor_01
+  Normals/Floor_01_Normals
+  FloorTiles/Floor_Planel_01
+  Normals/Floor_Planel_01_Normals
+  FloorTiles/Floor_Planel_02
+  Normals/Floor_Planel_02_Normals
 )
 if(EXISTS "${HORROR_PACK}/FBX")
   foreach(m IN LISTS HORROR_MODELS)
     file(COPY "${HORROR_PACK}/FBX/${m}.fbx" DESTINATION "${DEST}")
+  endforeach()
+  foreach(m IN LISTS KIT_HORROR)
+    file(COPY "${HORROR_PACK}/FBX/Buildings/${m}.fbx" DESTINATION "${DEST}")
+  endforeach()
+  foreach(m IN LISTS KIT_GENERIC)
+    file(COPY "${HORROR_PACK}/../Generic/FBX/Base/${m}.fbx" DESTINATION "${DEST}")
   endforeach()
   foreach(t IN LISTS HORROR_TEXTURES)
     file(COPY "${HORROR_PACK}/Textures/${t}.png" DESTINATION "${DEST}")
@@ -249,6 +273,12 @@ if(BLENDER)
       message(FATAL_ERROR "Blender failed on tools/station_bay/${step}.py (${made})")
     endif()
   endforeach()
+  # The transport's hangar and its doors, cut out of its hull
+  execute_process(COMMAND "${BLENDER}" -b --factory-startup --python-exit-code 3 -P "${ROOT}/tools/big_ship/build_transport.py"
+                  RESULT_VARIABLE made)
+  if(NOT made EQUAL 0)
+    message(FATAL_ERROR "Blender failed on tools/big_ship/build_transport.py (${made})")
+  endif()
   execute_process(COMMAND "${BLENDER}" -b -P "${ROOT}/tools/cockpit/build_dash.py"
                   RESULT_VARIABLE made)
   if(NOT made EQUAL 0)

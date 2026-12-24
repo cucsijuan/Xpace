@@ -1,0 +1,174 @@
+{
+  "bridge": [
+    "space/bridge_ceiling_01.tscn",
+    "space/bridge_chair_01.tscn",
+    "space/bridge_chair_captain_01.tscn",
+    "space/bridge_console_01.tscn",
+    "space/bridge_console_02.tscn",
+    "space/bridge_console_corner_01.tscn",
+    "space/bridge_console_corner_02.tscn",
+    "space/bridge_floor_01.tscn",
+    "space/bridge_platform_01.tscn",
+    "space/bridge_rear_wall_01.tscn",
+    "space/bridge_walls_01.tscn",
+    "space/bridge_wall_details_01.tscn"
+  ],
+  "ceiling": [
+    "space/ceiling_01.tscn",
+    "space/ceiling_02.tscn",
+    "space/ceiling_03.tscn",
+    "generic/base_ceiling_01.tscn",
+    "generic/base_ceiling_half_01.tscn"
+  ],
+  "pipes": [
+    "space/ceiling_pipes_straight_01.tscn",
+    "space/ceiling_pipes_straight_broken_01.tscn",
+    "space/ceiling_pipes_turn_l_01.tscn",
+    "space/ceiling_pipes_turn_r_01.tscn",
+    "space/ceiling_pipe_junction_01.tscn"
+  ],
+  "arch": [
+    "space/corridor_double_arch_01.tscn",
+    "space/corridor_double_arch_02.tscn",
+    "space/corridor_single_arch_01.tscn",
+    "space/corridor_single_arch_02.tscn",
+    "space/corridor_single_arch_03.tscn"
+  ],
+  "furniture": [
+    "space/crew_beds_01.tscn",
+    "space/crew_blank_01.tscn",
+    "space/crew_blank_02.tscn",
+    "space/crew_desk_01.tscn",
+    "space/crew_kitchen_01.tscn",
+    "space/crew_shower_01.tscn",
+    "space/crew_toilet_01.tscn"
+  ],
+  "floor": [
+    "space/floor_01.tscn",
+    "space/floor_010.tscn",
+    "space/floor_011.tscn",
+    "space/floor_02.tscn",
+    "space/floor_03.tscn",
+    "space/floor_04.tscn",
+    "space/floor_05.tscn",
+    "space/floor_06.tscn",
+    "space/floor_07.tscn",
+    "space/floor_08.tscn",
+    "space/floor_09.tscn",
+    "space/floor_small_01.tscn",
+    "space/floor_small_02.tscn",
+    "space/floor_small_03.tscn",
+    "space/floor_small_04.tscn",
+    "space/floor_small_05.tscn",
+    "space/floor_small_06.tscn",
+    "space/floor_small_07.tscn",
+    "space/floor_small_08.tscn",
+    "generic/base_floor_01.tscn",
+    "generic/base_floor_half_01.tscn"
+  ],
+  "walkway": [
+    "space/floor_large_walkway_02.tscn",
+    "space/floor_large_walkway_endcap_01.tscn",
+    "space/floor_small_walkway_02.tscn",
+    "space/floor_small_walkway_endcap_01.tscn"
+  ],
+  "rail": [
+    "space/floor_small_hand_rail_01.tscn",
+    "space/floor_small_hand_rail_end_01.tscn",
+    "horror/railing_01.tscn",
+    "horror/railing_half_01.tscn",
+    "horror/railing_stairs_01.tscn"
+  ],
+  "door": [
+    "space/floor_small_hatch_01.tscn",
+    "space/wall_doorframe_01.tscn",
+    "space/wall_doorframe_02.tscn",
+    "space/wall_doorframe_03.tscn",
+    "space/wall_doorframe_05.tscn",
+    "space/wall_doorframe_06.tscn",
+    "space/wall_doorframe_outer_01.tscn",
+    "space/wall_doorframe_outer_02.tscn",
+    "horror/airlock_01.tscn",
+    "horror/wall_door_double_01.tscn",
+    "horror/wall_door_double_02.tscn",
+    "horror/wall_door_01.tscn"
+  ],
+  "room": [
+    "space/hydroponics_basefloor_01.tscn",
+    "space/hydroponics_upperfloor_01.tscn"
+  ],
+  "lift": [
+    "space/lift_01.tscn",
+    "space/lift_wall_01.tscn"
+  ],
+  "wall": [
+    "space/wall_01.tscn",
+    "space/wall_01_alt.tscn",
+    "space/wall_02.tscn",
+    "space/wall_03.tscn",
+    "space/wall_04.tscn",
+    "space/wall_04_alt.tscn",
+    "space/wall_05.tscn",
+    "space/wall_06.tscn",
+    "space/wall_mechanical_01.tscn",
+    "space/wall_mechanical_02.tscn",
+    "space/wall_pods_01.tscn",
+    "space/wall_tube_01.tscn",
+    "horror/wall_alcove_01.tscn",
+    "horror/wall_alcove_02.tscn",
+    "horror/wall_alcove_03.tscn",
+    "horror/wall_alcove_04.tscn",
+    "generic/base_wall_01.tscn",
+    "generic/base_wall_half_01.tscn"
+  ],
+  "corner": [
+    "space/wall_corner_pillar_01.tscn",
+    "space/wall_corner_pillar_02.tscn",
+    "space/wall_corner_pillar_03.tscn",
+    "space/wall_corner_pillar_04.tscn",
+    "space/wall_corner_pillar_05.tscn",
+    "space/wall_corner_pillar_wide_01.tscn",
+    "space/wall_corner_pillar_wide_02.tscn",
+    "space/wall_corner_pillar_wide_03.tscn",
+    "space/wall_corner_pillar_wide_04.tscn",
+    "space/wall_corner_pillar_wide_05.tscn",
+    "horror/wall_curve_01.tscn"
+  ],
+  "window": [
+    "space/wall_exterior_window_01.tscn",
+    "space/wall_exterior_window_02.tscn",
+    "horror/wall_window_01.tscn",
+    "horror/wall_window_02.tscn"
+  ],
+  "pillar": [
+    "space/wall_pillar_01.tscn",
+    "space/wall_pillar_02.tscn",
+    "space/wall_pillar_03.tscn",
+    "space/wall_pillar_04.tscn",
+    "space/wall_pillar_05.tscn",
+    "space/wall_pillar_06.tscn",
+    "space/wall_pillar_07.tscn",
+    "horror/pillar_01.tscn",
+    "horror/pillar_02.tscn",
+    "horror/pillar_04.tscn",
+    "horror/pillar_large_01.tscn"
+  ],
+  "leaf": [
+    "horror/door_double_01_l.tscn",
+    "horror/door_double_01_r.tscn",
+    "horror/door_double_02_top.tscn",
+    "horror/door_double_02_bottom.tscn"
+  ],
+  "stairs": [
+    "horror/stairs_01.tscn"
+  ],
+  "trim": [
+    "horror/wall_trim_01.tscn",
+    "horror/wall_trim_03.tscn",
+    "horror/wall_trim_corner_01.tscn"
+  ],
+  "light": [
+    "horror/light_ceiling_01.tscn",
+    "horror/light_ceiling_02.tscn"
+  ]
+}

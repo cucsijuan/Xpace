@@ -59,6 +59,10 @@ public partial class ShipSpec : Resource
     /// <summary>The places its crew works from (none listed: the pilot's, <see cref="Xpace.World.Crews.PlacesOf"/>).</summary>
     [Export] public Xpace.World.CrewPlace[] Posts = System.Array.Empty<Xpace.World.CrewPlace>();
 
+    [ExportGroup("Interior")]
+    /// <summary>The scene of its inside, for ships one can walk in (<see cref="Xpace.Interiors.ShipInterior"/>); empty: none. A path: it is read when someone goes in.</summary>
+    [Export(PropertyHint.File, "*.tscn")] public string Interior = "";
+
     [ExportGroup("Compartments")]
     /// <summary>
     /// The hull's internal compartments, by the largest size of module each takes. A module of size n is twice one of

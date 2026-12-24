@@ -39,6 +39,10 @@ namespace Xpace.Space;
 /// <see cref="SessionNode"/>). A guest's own copy only sends the laws (the
 /// same everywhere) as its ship comes into the zone.
 ///
+/// A ship with a hangar (<see cref="Carrier"/>) has one of these too, a child of the ship: the same traffic control for
+/// its pads, wherever it flies. It is on no record of the universe's: no owner, no log, no cargo ships. While the ship
+/// has a docking operator's post (<see cref="Interiors.DutyPost"/>) and nobody works it, it clears nobody in or out.
+///
 /// What it says is in the exported texts ({0}, {1}... as each one tells),
 /// shown on the ships' screens, and spoken by its operator's
 /// <see cref="Voice"/> as the speech beside each text (lines of the voice,
@@ -82,6 +86,10 @@ public partial class StationRadio : Node3D, IRadio
     [Export] public string PassedText = "No answer. Your turn went to the next ship. Ask again to get in line.";
     [Export] public string NoPadText = "No pad here takes a ship your size. Docking denied.";
     [Export] public string DeniedText = "Docking denied.";
+    /// <summary>A ship's hangar, the ship pushing hard.</summary>
+    [Export] public string UnsteadyText = "Cleared for launch. The clamps let go once we fly steady.";
+    /// <summary>A ship's hangar with nobody at the operator's desk.</summary>
+    [Export] public string NoOperatorText = "No docking operator on duty. Hangar closed.";
     [Export] public string NotOnRecordText = "Your callsign is not on record. Docking denied.";
     /// <summary>To the ships in the zone, as a hangar shuts for a ship it can't tell ({0} the hangar).</summary>
     [Export] public string LockdownText = "Unidentified ship at hangar {0}. Hangar {0} closed.";
@@ -177,14 +185,24 @@ public partial class StationRadio : Node3D, IRadio
     /// <summary>The gate this radio speaks for (its parent), or null: a station's.</summary>
     public JumpGate Gate { get; private set; }
 
+    /// <summary>The ship whose hangar it speaks for, or null: a station's.</summary>
+    public Ship.ShipBody Carrier { get; private set; }
+
+    /// <summary>Someone works the docking operator's post, or there is none here.</summary>
+    public bool Manned => _operator == null || !IsInstanceValid(_operator) || _operator.Manned;
+
+    private Interiors.DutyPost _operator;
+    private static int _carriers;
+    private readonly int _carrierNumber = ++_carriers;
+
     /// <summary>Its callsign, as radios send it.</summary>
-    public string Sign => Xpace.World.Universe.Current?.CallsignOf(Id) is { Length: > 0 } given ? given : Radio.Callsign(Callsign, GetParent() ?? this);
+    public string Sign => Carrier != null ? Radio.Callsign(Callsign, Carrier) : Xpace.World.Universe.Current?.CallsignOf(Id) is { Length: > 0 } given ? given : Radio.Callsign(Callsign, GetParent() ?? this);
 
     /// <summary>What the universe's records and other machines know it by. It never changes.</summary>
-    public string Id => Radio.Callsign(string.IsNullOrEmpty(StationId) ? Callsign : StationId, GetParent() ?? this);
+    public string Id => Carrier != null ? Net.NetBody.Of(Carrier) is { Joined: true } body ? $"#{body.NetId}" : $"#L{_carrierNumber}" : Radio.Callsign(string.IsNullOrEmpty(StationId) ? Callsign : StationId, GetParent() ?? this);
 
     /// <summary>Its name on screens.</summary>
-    public string ShownName => Xpace.World.Universe.Current?.TitleOf(Id) is { Length: > 0 } given ? given : string.IsNullOrEmpty(Title) ? Sign : Title;
+    public string ShownName => Carrier != null ? string.IsNullOrEmpty(Title) ? Sign : Title : Xpace.World.Universe.Current?.TitleOf(Id) is { Length: > 0 } given ? given : string.IsNullOrEmpty(Title) ? Sign : Title;
 
     public IReadOnlyList<HangarDock> Docks => _docks;
 
@@ -193,6 +211,8 @@ public partial class StationRadio : Node3D, IRadio
     {
         get
         {
+            if (Carrier != null)
+                return "";
             Xpace.World.StationRecord record = Xpace.World.Universe.Current?.State.Station(Id);
             if (record == null)
                 return OwnedBy?.Id ?? "";
@@ -209,7 +229,7 @@ public partial class StationRadio : Node3D, IRadio
     char IRadio.Kind => GetParent() is CommercialBeacon ? 'B' : Gate != null ? 'G' : 'S';
     Vector3 IRadio.RadioPosition => GlobalPosition;
     float IRadio.RadioRange => Range;
-    bool IRadio.RadioOn => On;
+    bool IRadio.RadioOn => On && Carrier is not { Wrecked: true };
 
     private readonly HashSet<IRadioReceiver> _inside = new();
     private readonly List<(IRadioReceiver To, RadioRequest What, double At)> _replies = new();
@@ -224,6 +244,7 @@ public partial class StationRadio : Node3D, IRadio
 
     public override void _EnterTree()
     {
+        Carrier = Ship.ShipBody.Of(this);
         World = GetWorld3D();
         All.Add(this);
     }
@@ -236,7 +257,7 @@ public partial class StationRadio : Node3D, IRadio
     }
 
     /// <summary>Who waits for a pad here: the universe's own line, or this radio's where there is no universe.</summary>
-    public PadQueue Line => Universe.Current is { IsGuest: false } universe ? universe.State.Station(Id).Queue : _line;
+    public PadQueue Line => Carrier == null && Universe.Current is { IsGuest: false } universe ? universe.State.Station(Id).Queue : _line;
 
     public override void _Ready()
     {
@@ -255,6 +276,8 @@ public partial class StationRadio : Node3D, IRadio
             Registry ??= n as StationRegistry;
         }
         Gate = station as JumpGate;
+        if (Carrier != null)
+            _operator = Interiors.DutyPost.Of(Carrier, Interiors.DutyPost.DockingOperator);
     }
 
     /// <summary>The station whose protected zone holds the point, or null.</summary>
@@ -294,7 +317,7 @@ public partial class StationRadio : Node3D, IRadio
     /// <summary>A ship's radio asks something.</summary>
     public void Request(IRadioReceiver from, RadioRequest what)
     {
-        if (!On || what == RadioRequest.None || !from.RadioOn || from.RadioPosition.DistanceTo(GlobalPosition) > from.RadioRange)
+        if (!On || Carrier is { Wrecked: true } || what == RadioRequest.None || !from.RadioOn || from.RadioPosition.DistanceTo(GlobalPosition) > from.RadioRange)
             return;
         if (what is (RadioRequest.Docking or RadioRequest.Launch or RadioRequest.Transit or RadioRequest.News) && Net.SessionNode.Instance is { Active: true } session && !session.Session.IsHost)
             session.Request(from, this, what);      // the host's station answers
@@ -316,7 +339,7 @@ public partial class StationRadio : Node3D, IRadio
     public static StationRadio Called(string id) => All.FirstOrDefault(s => s.Id == id);
 
     /// <summary>The voice its operator speaks with (null: none).</summary>
-    public RadioVoicePack Operator => Voice ?? RadioVoicePack.Pick(Voices, Id);
+    public RadioVoicePack Operator => Voice ?? RadioVoicePack.Pick(Voices, Carrier != null ? Sign : Id);
 
     /// <summary>Says something to a ship's radio (if it hears the station): the words, and the operator's lines for them ({0}... from <paramref name="args"/>).</summary>
     public void Say(IRadioReceiver to, string text, string lines = "", params object[] args)
@@ -365,7 +388,7 @@ public partial class StationRadio : Node3D, IRadio
 
     private void SendLaws(IRadioReceiver ship, bool welcome)
     {
-        if (!On || !Radio.Hears(ship, this))
+        if (!On || Laws == null || !Radio.Hears(ship, this))
             return;
         ship.Receive(this, Laws);
         if (welcome)
@@ -375,6 +398,11 @@ public partial class StationRadio : Node3D, IRadio
 
     private void Dock(IRadioReceiver ship)
     {
+        if (!Manned)
+        {
+            Say(ship, NoOperatorText);
+            return;
+        }
         if (Security?.Refuses(ShipOf(ship)) == true)
         {
             Say(ship, DeniedText, DeniedSpeech);
@@ -586,6 +614,11 @@ public partial class StationRadio : Node3D, IRadio
             Say(ship, NotDockedText, NotDockedSpeech);
             return;
         }
+        if (!Manned)
+        {
+            Say(ship, NoOperatorText);
+            return;
+        }
         if (Security?.Detains(ShipOf(ship)) == true && Security.Jurisdiction(ShipOf(ship)) is (_, World.CrimeRecord record))
         {
             Say(ship, string.Format(HeldText, record.Bounty), HeldSpeech);
@@ -593,7 +626,10 @@ public partial class StationRadio : Node3D, IRadio
         }
         c.Departing = true;
         Doors(c.Dock);
-        Say(ship, string.Format(LaunchText, c.Dock.Number, c.Pad?.Number ?? 0), LaunchSpeech, c.Dock.Number);
+        if (c.Pad is { Steady: false })
+            Say(ship, UnsteadyText);
+        else
+            Say(ship, string.Format(LaunchText, c.Dock.Number, c.Pad?.Number ?? 0), LaunchSpeech, c.Dock.Number);
     }
 
     /// <summary>
@@ -661,7 +697,7 @@ public partial class StationRadio : Node3D, IRadio
 
     /// <summary>A cargo ship has that pad (the universe's record says so).</summary>
     private bool CargoOn(HangarDock dock, LandingPad pad) =>
-        Xpace.World.Universe.Current is Xpace.World.Universe universe && Xpace.World.CargoShips.Taken(universe.State, Id, dock.Number, pad.Number);
+        Carrier == null && Xpace.World.Universe.Current is Xpace.World.Universe universe && Xpace.World.CargoShips.Taken(universe.State, Id, dock.Number, pad.Number);
 
     /// <summary>A ship passing through a hangar: the door stays open for it, and pilots can still be cleared there.</summary>
     public void OpenFor(int dock, Node3D ship, double seconds)
@@ -703,7 +739,7 @@ public partial class StationRadio : Node3D, IRadio
                 {
                     c.Docked = true;
                     Doors(c.Dock);
-                    if (Universe.Current is Universe universe)
+                    if (Carrier == null && Universe.Current is Universe universe)
                         Registries.Log(universe.State.Station(Id), (c.Ship as IRadio)?.Callsign, universe.State.Clock, c.Dock.Number, c.Pad.Number);
                     Say(c.Ship, string.Format(DockedText, c.Dock.Number, c.Pad.Number), DockedSpeech, c.Dock.Number);
                 }

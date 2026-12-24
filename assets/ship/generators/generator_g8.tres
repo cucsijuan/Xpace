@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GeneratorSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/GeneratorSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "G-8"
+Push = 6e+07
+SpoolSeconds = 8.0
+WakeEcho = 2000.0
+BrakeAcceleration = 400.0

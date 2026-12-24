@@ -42,6 +42,7 @@ public partial class RemoteWalker : Node3D
     public static RemoteWalker Make(PackedScene body, string pilot)
     {
         var w = new RemoteWalker { Name = "RemoteWalker" };
+        w.AddToGroup(Interiors.AutoDoor.PeopleGroup);
         w.Body = body?.Instantiate<Body>();
         if (w.Body != null)
             w.AddChild(w.Body);
@@ -53,6 +54,9 @@ public partial class RemoteWalker : Node3D
         w.AddChild(w._name);
         return w;
     }
+
+    /// <summary>It is somewhere else now (another station, in or out of a ship's rooms): it is put where it is, not walked there.</summary>
+    public void Moved() => _placed = false;
 
     public void Hear(WalkerState state)
     {

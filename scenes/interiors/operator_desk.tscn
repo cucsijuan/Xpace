@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Prop_Desk_02.fbx" id="1_desk"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Prop_Kiosk_05.fbx" id="2_crt"]
+[ext_resource type="Material" path="res://assets/materials/synty_horror_atlas.tres" id="3_atlas"]
+[ext_resource type="Material" path="res://assets/materials/kiosk_screen.tres" id="4_screen"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="5_paint"]
+[ext_resource type="Script" path="res://scripts/Interiors/DutyPost.cs" id="6_post"]
+[ext_resource type="PackedScene" path="res://scenes/characters/crew_body.tscn" id="7_body"]
+
+[sub_resource type="BoxShape3D" id="Desk"]
+size = Vector3(2.31, 1.6, 0.85)
+
+[node name="OperatorDesk" type="Node3D"]
+
+[node name="Desk" parent="." instance=ExtResource("1_desk")]
+
+[node name="Paint" type="Node" parent="Desk"]
+script = ExtResource("5_paint")
+Material = ExtResource("3_atlas")
+
+[node name="Crt" parent="." instance=ExtResource("2_crt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.785, -0.03)
+
+[node name="Paint" type="Node" parent="Crt"]
+script = ExtResource("5_paint")
+Material = ExtResource("3_atlas")
+BySurface = Dictionary[int, Material]({
+1: ExtResource("4_screen")
+})
+
+[node name="Post" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+script = ExtResource("6_post")
+Body = ExtResource("7_body")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Desk")

@@ -22,6 +22,10 @@ public interface ISolidShip
     bool Immovable { get; }
     /// <summary>This machine moves it, so a crash here moves it too. A ship flown elsewhere works out its own side.</summary>
     bool MovedHere { get; }
+    /// <summary>It has moved in this step (else where it is now is where the last one left it).</summary>
+    bool MovedYet => true;
+    /// <summary>The ship whose hangar it is in, on a pad's clamps, or null: its hull hides it and covers it.</summary>
+    ShipBody Carrier => null;
     /// <summary>The crash's other half: how far it is pushed, the change in its speed, and the energy its hull takes.</summary>
     void Rammed(Vector3 push, Vector3 speedChange, float joules);
 }
@@ -64,7 +68,8 @@ public static class ShipCollision
         Spatial.Grid(me, Spatial.Ships).Within(s.Position, me.SolidReach + MostReach + travel * 2 + 100f, near);
         float taken = 0;
         foreach (Node node in near)
-            if (node is ISolidShip other && node != me && GodotObject.IsInstanceValid(node) && other.Solid)
+            if (node is ISolidShip other && node != me && GodotObject.IsInstanceValid(node) && other.Solid &&
+                other.Carrier != me && (me.Carrier == null || node != me.Carrier))         // on one of my pads: it goes where I go
                 taken += Against(me, ref s, previous, dt, other);
         return taken;
     }
@@ -72,7 +77,7 @@ public static class ShipCollision
     private static float Against(ShipBody me, ref ShipState s, Vector3 previous, float dt, ISolidShip other)
     {
         // In the other's frame, it stands still and this ship goes from one offset to another
-        Vector3 there = other.GlobalPosition;
+        Vector3 there = other.GlobalPosition + (other.MovedYet ? Vector3.Zero : other.SolidVelocity * dt);
         Vector3 from = previous - (there - other.SolidVelocity * dt), to = s.Position - there;
         float reach = me.SolidReach + other.SolidReach;
         Vector3 way = to - from;

@@ -38,7 +38,7 @@ public partial class SeekerTone : AudioStreamPlayer
 
     public override void _Ready()
     {
-        _launcher = GetNodeOrNull<LauncherDevice>(LauncherPath);
+        _launcher = ShipBody.At<LauncherDevice>(this, LauncherPath);
         var generator = new AudioStreamGenerator { MixRate = 22050, BufferLength = 0.1f };
         _rate = generator.MixRate;
         _spinHz = SpinHz;
