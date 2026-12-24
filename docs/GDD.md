@@ -90,7 +90,7 @@ The generator can thin the veil: the drag falls and the top speed rises, so a sh
 
 ### 5.1 Hardware
 
-- **CPU:** pc86's vm86 core, a faithful 8086 with 1 MB of memory, I/O ports and interrupts. It runs at a reference 4.77 MHz, about 400,000 instructions a second.
+- **CPU:** pc86's vm86 core, a faithful 8086 with 1 MB of memory, I/O ports and interrupts. It runs at a reference 4.77 MHz, about 400,000 instructions a second. Better computers are later chips of the same family, as real ones were: the first is an 80186 at 10 MHz, four times as fast, and every program for the 8086 runs on it.
 - **Expansion bus ("Xbus"):** every ship module is a device with its own port range: slot *n* uses ports `100h + n·16`. Since M1 there are three devices:
   - the pilot's controls, at `100h`;
   - the inertial unit, at `110h`, which raises IRQ 5 with every sample, 60 times a second;

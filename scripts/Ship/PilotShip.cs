@@ -51,7 +51,7 @@ public partial class PilotShip : Node
         bool refit = _fitted != null;
         _fitted = wanted;
         var fitted = Fittings.Of(_ship.Spec, record);
-        foreach (string place in fitted.Keys.Where(k => _ship.Shell != null && _ship.Hardpoints.All(h => h.Name != k)).ToArray())
+        foreach (string place in fitted.Keys.Where(k => !Fittings.IsSocket(k) && _ship.Shell != null && _ship.Hardpoints.All(h => h.Name != k)).ToArray())
             fitted.Remove(place);                   // what the ship they lost had: this hull has no place for it
         if (ShipBody.Key(fitted) == _ship.Fitted)
             return;

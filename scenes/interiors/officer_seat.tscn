@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_chair_captain_01.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/cockpits/pilot.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/OnFoot/ShipSeat.cs" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/characters/walker.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/Interiors/DutyPost.cs" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/characters/crew_body.tscn" id="7"]
+
+[node name="OfficerSeat" type="Node3D"]
+
+[node name="Chair" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Eye" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, -0.2)
+
+[node name="Exit" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 1.15)
+
+[node name="Place" type="Marker3D" parent="."]
+
+[node name="Pilot" parent="." node_paths=PackedStringArray("Eye") instance=ExtResource("3")]
+ReachMetres = 3.0
+Eye = NodePath("../Eye")
+Flies = false
+
+[node name="Seat" type="Node" parent="." node_paths=PackedStringArray("Pilot", "Exit", "Place")]
+script = ExtResource("4")
+Pilot = NodePath("../Pilot")
+WalkerScene = ExtResource("5")
+Exit = NodePath("../Exit")
+BoardDistance = 0.65
+Place = NodePath("../Place")
+Post = "first_officer"
+Prompt = "sit at the first officer's post"
+
+[node name="Crew" type="Node3D" parent="."]
+script = ExtResource("6")
+Post = "first_officer"
+Title = "first officer's post"
+Reach = 0.0
+Body = ExtResource("7")
+Pose = "sit"

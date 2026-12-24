@@ -252,6 +252,8 @@ public partial class StationMarket : Node
     [Export] public string EmptyText = "Nothing is fitted there.";
     [Export] public string NothingText = "Nothing there in your locker.";
     [Export] public string NotFitText = "It does not fit there.";
+    /// <summary>{0} the computer or the display card.</summary>
+    [Export] public string NeededText = "The ship does not work without its {0}: fit another in its place.";
     [Export] public string OneTurretText = "The ship has one turret: take the other off first.";
     /// <summary>{0} missiles aboard, {1} rails there would be.</summary>
     [Export] public string RailsFullText = "The ship has {0} missiles aboard and would have rails for {1}: fire some first.";

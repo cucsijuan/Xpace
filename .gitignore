@@ -38,4 +38,5 @@ __pycache__/
 disks/spoof.img
 disks/terminal.img
 disks/fleet.img
+disks/bridge.img
 docs/manual/*.pdf

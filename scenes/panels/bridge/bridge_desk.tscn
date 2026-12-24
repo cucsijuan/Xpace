@@ -1,0 +1,405 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Controls/PushButton.cs" id="1"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/pip1.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/pip2.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/pip3.res" id="5"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/red.res" id="6"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/key1.res" id="7"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/key2.res" id="8"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/key3.res" id="9"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/key4.res" id="10"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/captain_hex1.res" id="11"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/captain_hex2.res" id="12"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/officer_hex1.res" id="13"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/officer_hex2.res" id="14"]
+[ext_resource type="Script" path="res://scripts/Controls/SliderControl.cs" id="15"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/captain_knob1.res" id="16"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/captain_knob2.res" id="17"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/officer_knob1.res" id="18"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/officer_knob2.res" id="19"]
+[ext_resource type="Script" path="res://scripts/Cockpit/CockpitLever.cs" id="lever"]
+[ext_resource type="ArrayMesh" path="res://assets/synty/parts/bridge_platform_01/throttle.res" id="throttle"]
+[ext_resource type="Script" path="res://scripts/Cockpit/CruiseHum.cs" id="hum"]
+[ext_resource type="Script" path="res://scripts/Cockpit/RadioVoice.cs" id="voice"]
+[ext_resource type="Script" path="res://scripts/Cockpit/RwrTone.cs" id="tone"]
+
+[node name="BridgeDesk" type="Node3D"]
+
+[node name="PipSystems" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.0174524, 0.999848, -0, -0.999848, 0.0174524, -0.09301, 1.54082, 4.02253)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [5]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.036
+
+[node name="Cap" type="MeshInstance3D" parent="PipSystems"]
+material_override = ExtResource("2")
+mesh = ExtResource("3")
+
+[node name="Legend" type="Label3D" parent="PipSystems"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "SYS"
+font_size = 110
+outline_size = 0
+
+[node name="PipEngines" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.0174524, 0.999848, -0, -0.999848, 0.0174524, -0.00037, 1.54082, 4.02253)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [6]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.036
+
+[node name="Cap" type="MeshInstance3D" parent="PipEngines"]
+material_override = ExtResource("2")
+mesh = ExtResource("4")
+
+[node name="Legend" type="Label3D" parent="PipEngines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "ENG"
+font_size = 110
+outline_size = 0
+
+[node name="PipWeapons" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.0174524, 0.999848, -0, -0.999848, 0.0174524, 0.0913, 1.54082, 4.02253)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [7]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.036
+
+[node name="Cap" type="MeshInstance3D" parent="PipWeapons"]
+material_override = ExtResource("2")
+mesh = ExtResource("5")
+
+[node name="Legend" type="Label3D" parent="PipWeapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "WEP"
+font_size = 110
+outline_size = 0
+
+[node name="HeatSink" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.0348995, 0.999391, -0, -0.999391, 0.0348995, 0.00918, 1.54506, 3.80515)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [4]
+PressOffset = Vector3(0, 0, -0.008)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.055
+
+[node name="Cap" type="MeshInstance3D" parent="HeatSink"]
+material_override = ExtResource("2")
+mesh = ExtResource("6")
+
+[node name="Legend" type="Label3D" parent="HeatSink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.078, 0)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "HEAT SINK"
+font_size = 110
+outline_size = 0
+
+[node name="Chaff" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.161604, 0.986856, -0, -0.986856, 0.161604, -0.03408, 1.78208, 3.27663)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [1]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.026
+
+[node name="Cap" type="MeshInstance3D" parent="Chaff"]
+material_override = ExtResource("2")
+mesh = ExtResource("7")
+
+[node name="Legend" type="Label3D" parent="Chaff"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.046, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "CHAFF"
+font_size = 100
+outline_size = 0
+
+[node name="Flare" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.161604, 0.986856, -0, -0.986856, 0.161604, 0.02369, 1.78208, 3.27663)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [2]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.026
+
+[node name="Cap" type="MeshInstance3D" parent="Flare"]
+material_override = ExtResource("2")
+mesh = ExtResource("8")
+
+[node name="Legend" type="Label3D" parent="Flare"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.046, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "FLARE"
+font_size = 100
+outline_size = 0
+
+[node name="Cruise" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.161604, 0.986856, -0, -0.986856, 0.161604, -0.03408, 1.75247, 3.45806)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [9]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.026
+
+[node name="Cap" type="MeshInstance3D" parent="Cruise"]
+material_override = ExtResource("2")
+mesh = ExtResource("9")
+
+[node name="Legend" type="Label3D" parent="Cruise"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.046, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "CRUISE"
+font_size = 100
+outline_size = 0
+
+[node name="EvenPower" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.161604, 0.986856, -0, -0.986856, 0.161604, 0.02369, 1.75247, 3.45806)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [8]
+PressOffset = Vector3(0, 0, -0.006)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.026
+
+[node name="Cap" type="MeshInstance3D" parent="EvenPower"]
+material_override = ExtResource("2")
+mesh = ExtResource("10")
+
+[node name="Legend" type="Label3D" parent="EvenPower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.046, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "EVEN"
+font_size = 100
+outline_size = 0
+
+[node name="Assist" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.199368, 0.979925, -0, -0.979925, 0.199368, -1.21777, 1.63214, 3.4644)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [12]
+PressOffset = Vector3(0, 0, -0.005)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.038
+
+[node name="Cap" type="MeshInstance3D" parent="Assist"]
+material_override = ExtResource("2")
+mesh = ExtResource("11")
+
+[node name="Legend" type="Label3D" parent="Assist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.047, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "ASSIST"
+font_size = 100
+outline_size = 0
+
+[node name="Interdict" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.199368, 0.979925, -0, -0.979925, 0.199368, -1.21777, 1.65003, 3.37661)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [10]
+PressOffset = Vector3(0, 0, -0.005)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.038
+
+[node name="Cap" type="MeshInstance3D" parent="Interdict"]
+material_override = ExtResource("2")
+mesh = ExtResource("12")
+
+[node name="Legend" type="Label3D" parent="Interdict"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.047, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "BEAM"
+font_size = 100
+outline_size = 0
+
+[node name="Jammer" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.177085, 0.984196, -0, -0.984196, 0.177085, 1.21777, 1.63343, 3.4644)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [3]
+PressOffset = Vector3(0, 0, -0.005)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.038
+
+[node name="Cap" type="MeshInstance3D" parent="Jammer"]
+material_override = ExtResource("2")
+mesh = ExtResource("13")
+
+[node name="Legend" type="Label3D" parent="Jammer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.047, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "JAMMER"
+font_size = 100
+outline_size = 0
+
+[node name="RadioPower" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, -0, 0, 0, 0.177085, 0.984196, -0, -0.984196, 0.177085, 1.21777, 1.64926, 3.37623)
+script = ExtResource("1")
+Method = &"PressButton"
+Arguments = [19]
+PressOffset = Vector3(0, 0, -0.005)
+Part = NodePath("Cap")
+Target = NodePath(".")
+Radius = 0.038
+
+[node name="Cap" type="MeshInstance3D" parent="RadioPower"]
+material_override = ExtResource("2")
+mesh = ExtResource("14")
+
+[node name="Legend" type="Label3D" parent="RadioPower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.047, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "RADIO"
+font_size = 100
+outline_size = 0
+
+[node name="CaptainWarnings" type="Node3D" parent="." node_paths=PackedStringArray("Part", "Works")]
+transform = Transform3D(1, -0, 0, 0, 0.195946, 0.980615, -0, -0.980615, 0.195946, -0.26605, 1.65404, 3.40477)
+script = ExtResource("15")
+Works = NodePath("../RwrTone")
+Property = &"Volume"
+Bottom = -0.0614
+Top = 0.1079
+Part = NodePath("Knob")
+Radius = 0.045
+
+[node name="Knob" type="MeshInstance3D" parent="CaptainWarnings"]
+material_override = ExtResource("2")
+mesh = ExtResource("16")
+
+[node name="Legend" type="Label3D" parent="CaptainWarnings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1034, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "WARN"
+font_size = 100
+outline_size = 0
+
+[node name="CaptainVoices" type="Node3D" parent="." node_paths=PackedStringArray("Part", "Works")]
+transform = Transform3D(1, -0, 0, 0, 0.195946, 0.980615, -0, -0.980615, 0.195946, -0.34926, 1.6691, 3.329)
+script = ExtResource("15")
+Works = NodePath("../Voice")
+Property = &"volume_linear"
+Bottom = -0.1386
+Top = 0.0306
+Part = NodePath("Knob")
+Radius = 0.045
+
+[node name="Knob" type="MeshInstance3D" parent="CaptainVoices"]
+material_override = ExtResource("2")
+mesh = ExtResource("17")
+
+[node name="Legend" type="Label3D" parent="CaptainVoices"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1806, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "RADIO"
+font_size = 100
+outline_size = 0
+
+[node name="OfficerWarnings" type="Node3D" parent="." node_paths=PackedStringArray("Part", "Works")]
+transform = Transform3D(1, -0, 0, 0, 0.166769, 0.985996, -0, -0.985996, 0.166769, 0.26605, 1.65711, 3.37697)
+script = ExtResource("15")
+Works = NodePath("../RwrTone")
+Property = &"Volume"
+Bottom = -0.0613
+Top = 0.1071
+Part = NodePath("Knob")
+Radius = 0.045
+
+[node name="Knob" type="MeshInstance3D" parent="OfficerWarnings"]
+material_override = ExtResource("2")
+mesh = ExtResource("18")
+
+[node name="Legend" type="Label3D" parent="OfficerWarnings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1033, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "WARN"
+font_size = 100
+outline_size = 0
+
+[node name="OfficerVoices" type="Node3D" parent="." node_paths=PackedStringArray("Part", "Works")]
+transform = Transform3D(1, -0, 0, 0, 0.166769, 0.985996, -0, -0.985996, 0.166769, 0.34926, 1.66992, 3.30079)
+script = ExtResource("15")
+Works = NodePath("../Voice")
+Property = &"volume_linear"
+Bottom = -0.1386
+Top = 0.0298
+Part = NodePath("Knob")
+Radius = 0.045
+
+[node name="Knob" type="MeshInstance3D" parent="OfficerVoices"]
+material_override = ExtResource("2")
+mesh = ExtResource("19")
+
+[node name="Legend" type="Label3D" parent="OfficerVoices"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1806, 0.002)
+pixel_size = 0.00012
+modulate = Color(0.85, 0.9, 0.95, 1)
+text = "RADIO"
+font_size = 100
+outline_size = 0
+
+[node name="Throttle" type="Node3D" parent="." node_paths=PackedStringArray("Part")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4303, 1.7813, 3.806)
+script = ExtResource("lever")
+Kind = 1
+Part = NodePath("Handle")
+ZeroOffset = Vector3(0, 0.031, -0.128)
+FullOffset = Vector3(0, 0.062, -0.256)
+ReverseOffset = Vector3(0, 0, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="Throttle"]
+material_override = ExtResource("2")
+mesh = ExtResource("throttle")
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+script = ExtResource("hum")
+ShipPath = NodePath("")
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+script = ExtResource("voice")
+RadioPath = NodePath("")
+
+[node name="RwrTone" type="AudioStreamPlayer" parent="."]
+script = ExtResource("tone")
+RwrPath = NodePath("")

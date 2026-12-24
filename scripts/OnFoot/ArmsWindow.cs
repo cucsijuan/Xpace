@@ -300,15 +300,16 @@ public partial class ArmsWindow : CanvasLayer, IKioskWindow
             {
                 MountKinds.Fixed => "fixed",
                 MountKinds.Turret => "turret",
+                MountKinds.Missile => "pylon",
                 _ => "fixed or turret",
             };
             var about = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             var name = new Label { Text = place.Model != "" ? place.Model : "Empty" };
             name.AddThemeColorOverride("font_color", place.Model != "" ? Amber : Dim);
             about.AddChild(name);
-            about.AddChild(new Label { Text = $"{place.Name}  (size {place.Size}, {kinds})", Modulate = Dim });
+            about.AddChild(new Label { Text = Fittings.IsSocket(place.Name) ? $"{place.Name}  (inside)" : $"{place.Name}  (size {place.Size}, {kinds})", Modulate = Dim });
             row.AddChild(about);
-            var remove = new Button { Text = "Remove", Disabled = !view.Docked || place.Mounted == "", FocusMode = Control.FocusModeEnum.None };
+            var remove = new Button { Text = "Remove", Disabled = !view.Docked || place.Mounted == "" || Fittings.IsSocket(place.Name), FocusMode = Control.FocusModeEnum.None };
             string target = place.Name;
             remove.Pressed += () => AskFitting(FittingRequest.Remove, target, 0);
             row.AddChild(remove);
@@ -321,7 +322,7 @@ public partial class ArmsWindow : CanvasLayer, IKioskWindow
         foreach (Node n in _locker.GetChildren())
             n.QueueFree();
         if (view.Locker.Count == 0)
-            _locker.AddChild(new Label { Text = "No weapons. Buy them at the dealer.", Modulate = Dim });
+            _locker.AddChild(new Label { Text = "Nothing to fit. Buy it at the dealer.", Modulate = Dim });
         foreach (FittingPiece piece in view.Locker)
         {
             var box = new VBoxContainer();

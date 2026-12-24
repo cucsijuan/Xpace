@@ -112,6 +112,10 @@ public partial class ShipSpec : Resource
     /// </summary>
     [Export] public Godot.Collections.Dictionary<string, Resource> Fitting = new();
 
+    /// <summary>The computer and the display card it comes with (none: whatever its scene has, and not a pilot's to change).</summary>
+    [Export] public Xpace.Computer.ComputerSpec Computer;
+    [Export] public DisplayCardSpec DisplayCard;
+
     /// <summary>
     /// Its outside with its hardpoints (scenes/ships/*_exterior.tscn): what other players see, and where a fitting
     /// screen reads which hardpoints the hull has.

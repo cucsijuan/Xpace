@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Cockpit/CockpitScreen.cs" id="1_screen"]
+[ext_resource type="Resource" path="res://assets/ship/monitors/flat_panel.tres" id="3_monitor"]
+
+[sub_resource type="StandardMaterial3D" id="Material_rim"]
+albedo_color = Color(0.2, 0.23, 0.27, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Material_bezel"]
+albedo_color = Color(0.075, 0.085, 0.1, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_rim"]
+material = SubResource("Material_rim")
+size = Vector3(0.45, 0.35, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_bezel"]
+material = SubResource("Material_bezel")
+size = Vector3(0.42, 0.32, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="Material_screen"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.5, 0.35, 1)
+
+[sub_resource type="QuadMesh" id="Mesh_screen"]
+size = Vector2(0.4, 0.3)
+
+[node name="StatusMonitor" type="Node3D"]
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.035)
+mesh = SubResource("Mesh_rim")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.012)
+mesh = SubResource("Mesh_bezel")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+material_override = SubResource("Material_screen")
+mesh = SubResource("Mesh_screen")
+script = ExtResource("1_screen")
+Source = 1
+DisplayName = "STATUS"
+Monitor = ExtResource("3_monitor")
+Size = Vector2(0.4, 0.3)

@@ -32,7 +32,7 @@ public partial class PlacesTest : Node
         "Cockpit.CockpitLever._rest", "Cockpit.Pilot._headPose", "Cockpit.Pilot._framed", "Controls.InteractiveControl.PartRest",
         "Cockpit.CruiseDust._at", "Menu.MenuDust._at", "Net.Hitbox.Centre", "Ship.ShipPart+Sum.Centre", "Space.BoneMount._offset",
         "Space.HangarMark._rest", "Space.JumpGate._was", "Space.LandingPad._from", "Space.LandingPad+Guidance.Offset", "Space.MeshSlide._shut",
-        "Space.RockField+Rock.Offset", "Ship.FighterAi._plumes", "Space.Solid.A", "Space.Solid.B", "Space.Solid.C", "Space.LandingPad.s_bounds", "Ship.ShipContact+Contact.Normal",
+        "Space.RockField+Rock.Offset", "Ship.ThreatWatch._plumes", "Space.Solid.A", "Space.Solid.B", "Space.Solid.C", "Space.LandingPad.s_bounds", "Ship.ShipContact+Contact.Normal",
         "Interiors.AutoDoor._middle", "Net.BesideState.Position", "Net.SessionNode+Riding.At", "Space.LeafDoor._leaves",
         "Interiors.SpaceWindow._points",        // an interior's own world, which never moves
     };

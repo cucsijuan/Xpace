@@ -205,6 +205,8 @@ public partial class SessionNode : Node
         Session.DockCleared += DockCleared;
         Session.DockQueued += DockQueued;
         Session.Thickened += (ship, density, band) => (NodeOf(ship.NetId) as Xpace.Ship.ShipBody)?.Device<Xpace.Ship.CruiseDevice>()?.Thicken(density, band);
+        Session.Worked += Worked;
+        Session.ScreenShown += (peer, id, screen, packed) => (NodeOf(id) as Xpace.Ship.ShipBody)?.Find<ScreenRelay>()?.Arrived(screen, packed);
         Session.DockChanged += (station, number, open) =>
         {
             if (open)
@@ -303,6 +305,21 @@ public partial class SessionNode : Node
                 PlaceOf(body.Ship) is var place && place != Session.PlaceOf(e.NetId))
                 Session.Move(e.NetId, place);
         Session.Move(PlaceOf(_sectors.Ship), PlaceOf(_sectors.Sector));
+    }
+
+    // Someone aboard works a panel: the host knows who is at which post, and passes it on to the ship's owner
+    private void Worked(byte peer, ushort id, ShipWork what, byte which, byte value)
+    {
+        if (NodeOf(id) is not Xpace.Ship.ShipBody ship)
+            return;
+        if (Session.IsHost && (Xpace.World.Universe.Current?.PilotOfPeer(peer) is not string pilot || ship.People?.AtPanels(pilot) != true))
+            return;
+        if (NetBody.IsPuppet(ship))
+            Session.Work(id, what, which, value);
+        else if (what == ShipWork.Button)
+            ship.PressButton((Xpace.Ship.ShipButton)which);
+        else if (what == ShipWork.Key)
+            ship.Device<Xpace.Ship.DisplayDevice>()?.PressKeyOn(which, (Xpace.Ship.DisplayKey)value);
     }
 
     // Another machine's ship went to another sector. If it took this machine's player or their ship, in its hangar or

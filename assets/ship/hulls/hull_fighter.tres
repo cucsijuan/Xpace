@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://assets/weapons/missiles/msl_1.tres" id="9_msl"]
 [ext_resource type="Resource" path="res://assets/weapons/missiles/ir_1.tres" id="10_ir"]
 
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc5.tres" id="computer"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="card"]
+
 [resource]
 script = ExtResource("1_spec")
 Exterior = ExtResource("7_exterior")
@@ -30,3 +33,5 @@ Fitting = Dictionary[String, Resource]({
 })
 FactoryMissiles = Array[ExtResource("11_mspec")]([ExtResource("9_msl"), ExtResource("10_ir")])
 FuelTank = 3
+Computer = ExtResource("computer")
+DisplayCard = ExtResource("card")

@@ -103,7 +103,7 @@ public partial class ArmsTest : Node
         kiosk.Use(walker);
         await Seconds(0.3);
         var window = kiosk.Window as ArmsWindow;
-        Check("the arms kiosk opens its own window", window?.View != null && window.View.Offers.Count == 10);
+        Check("the arms kiosk opens its own window", window?.View != null && window.View.Offers.Count == 14);
         if (window == null || window.View == null)
         {
             Finish();
@@ -222,7 +222,7 @@ public partial class ArmsTest : Node
         var pilotShip = _ship.GetNode<PilotShip>("Fit");
         FittingPlace Place(string name) => window.Fit.Places.First(p => p.Name == name);
         Check($"it shows the hardpoints and what is on them ({string.Join(", ", window.Fit.Places.Select(p => $"{p.Name} {p.Model}"))})",
-              window.Fit.Places.Count == 5 && Place("NoseLeft").Model == "LSR-1" && Place("WingLeft").Model == "PYL-1" && Place("Spine").Model == "GUN-1");
+              window.Fit.Places.Count == 7 && Place("Computer").Model == "SC-5" && Place("Display").Model == "DC-3" && Place("NoseLeft").Model == "LSR-1" && Place("WingLeft").Model == "PYL-1" && Place("Spine").Model == "GUN-1");
         Check("and the ship on its stand, with the weapons", window.Ship != null && window.Ship.FindChild("Laser", true, false) != null);
 
         ArmsOffer lsr = window.View.Offers.First(o => o.Id == "lsr_1");
@@ -279,6 +279,26 @@ public partial class ArmsTest : Node
         window.Ask(MarketRequest.Sell, "lsr_1", 1);
         await Seconds(0.3);
         Check($"none left to sell ({window.View.Message})", window.View.Message == market.NoPieceText && me.Credits == credits + spare.SellPrice);
+
+        // The computer and its display card, in their sockets inside
+        me.Credits = 40000;
+        window.Ask(MarketRequest.Buy, "computer_sc186", 1);
+        window.Ask(MarketRequest.Buy, "card_dc16", 1);
+        await Seconds(0.3);
+        window.AskFitting(FittingRequest.Remove, "Computer", 0);
+        await Seconds(0.3);
+        Check($"a ship keeps its computer ({window.Fit.Message})", Place("Computer").Model == "SC-5" && window.Fit.Message.Contains("SC-5"));
+        window.AskFitting(FittingRequest.Fit, "Spine", window.Fit.Locker.First(p => p.Name == "SC-186").Index);
+        await Seconds(0.3);
+        Check($"a computer goes in its socket only ({window.Fit.Message})", window.Fit.Message == market.NotFitText && Place("Spine").Model == "GUN-1");
+        window.AskFitting(FittingRequest.Fit, "Computer", window.Fit.Locker.First(p => p.Name == "SC-186").Index);
+        await Seconds(0.3);
+        window.AskFitting(FittingRequest.Fit, "Display", window.Fit.Locker.First(p => p.Name == "DC-16").Index);
+        await Seconds(0.3);
+        Check($"another in its place, the old one in the locker ({_ship.Computer.Speed} instructions a second; {window.Fit.Message})",
+              Place("Computer").Model == "SC-186" && _ship.Computer.Speed == 1_600_000 && window.Fit.Locker.Any(p => p.Name == "SC-5"));
+        Check($"and the display card (version {_ship.Computer.Bus[DisplayDevice.Slot, 1]})",
+              Place("Display").Model == "DC-16" && _ship.Computer.Bus[DisplayDevice.Slot, 1] == DisplayDevice.ListVersion && window.Fit.Locker.Any(p => p.Name == "DC-3"));
         Check("the restarted computer runs its programs again", await Until(() => _ship.Computer.ScreenText().Contains("Radio resident"), 90));
         window.Close();
     }

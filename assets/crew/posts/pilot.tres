@@ -10,4 +10,5 @@
 script = ExtResource("1_s")
 Id = "pilot"
 Name = "Pilot"
+AtPanels = true
 Skills = Array[Object]([ExtResource("s_piloting"), ExtResource("s_combat"), ExtResource("s_engineering"), ExtResource("s_trading")])

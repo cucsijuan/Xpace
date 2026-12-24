@@ -26,7 +26,7 @@ public enum DisplayKey
 /// The ship's display card: the screens listed in <see cref="Screens"/>,
 /// memory-mapped in segment D000. Bus slot 5 (150h):
 ///
-///   +0 type 6  +1 version 4  +2 segment  +4 screen table (offset)  +6 screens
+///   +0 type 6  +1 version 4 (5: it draws lists)  +2 segment  +4 screen table (offset)  +6 screens
 ///   +7 the screen of interest (the one the pilot picked; FFh none)
 ///   +8 keys pressed so far  +9 the last key (<see cref="DisplayKey"/>: 1 zoom
 ///   in, 2 zoom out, 3 sound, 4 up, 5 down, 6 select, 7 back)
@@ -38,7 +38,7 @@ public enum DisplayKey
 /// The screen table has 16 bytes a screen:
 ///
 ///   +0 name (6 characters, space-padded)  +6 mode (the program writes it:
-///   0 text, 1 graphics)  +7 columns  +8 rows  +9 lent (version 4: the
+///   0 text, 1 graphics, 2 a drawing list)  +7 columns  +8 rows  +9 lent (version 4: the
 ///   programs' own; 0 the screen's usual program draws on it, else another
 ///   program has taken it for a while and its mark is here)  +10 width
 ///   +12 height  +14 memory (offset, a multiple of 16)
@@ -46,16 +46,27 @@ public enum DisplayKey
 /// Text: character and attribute pairs, as on a CGA. Graphics: 2 bits a
 /// pixel (off, dim, half, bright, or a tube's own three colours), four to a
 /// byte with the leftmost in the top bits, width/4 bytes a row.
+///
+/// Lists (a card with a drawing processor, version 5: <see cref="DisplayCardSpec.Lists"/>):
+/// the screen's memory, 4096 bytes at least, starts with a word that says
+/// where in it the list to show starts (0: a dark screen), and the card
+/// draws that list, in sixteen colours, whenever the word or the list
+/// changes. A program makes the next picture's list beside the one shown
+/// and then changes the word, so no half made picture is ever seen. The
+/// commands are in native/xbus.c (xbus_render_list) and in the manual.
 /// </summary>
 public partial class DisplayDevice : Node, IShipDevice
 {
     public const int Slot = 5;
-    public const byte Type = 6, Version = 4;
+    public const byte Type = 6, Version = 4, ListVersion = 5;
     public const byte NoScreen = 0xFF;
     public const int EntrySize = 16, MaxScreens = 16;
     public const ushort FirstBuffer = 0x2000;
 
     [Export] public Godot.Collections.Array<DisplayScreen> Screens = new();
+
+    /// <summary>The card's model; none, the plain one every ship comes with.</summary>
+    [Export] public DisplayCardSpec Spec;
 
     private ShipBody _ship;
     private Output[] _outputs = Array.Empty<Output>();
@@ -75,6 +86,8 @@ public partial class DisplayDevice : Node, IShipDevice
         public byte[] Pixels = Array.Empty<byte>();
         public float[] Glow = Array.Empty<float>();
         public int Mode = -1;
+        public byte[] List = Array.Empty<byte>();     // as last drawn
+        public byte[] Colours, Dots;
     }
 
     public override void _Ready()
@@ -87,6 +100,8 @@ public partial class DisplayDevice : Node, IShipDevice
         {
             var o = new Output { Spec = Screens[i], Memory = (ushort)memory };
             memory += (o.Spec.MemorySize + 15) & ~15;
+            if (o.Spec.ListsOnly && Spec?.Lists != true)
+                GD.PushError($"{Name}: the screen {o.Spec.Name} needs a card that draws lists");
             o.Image = Image.CreateEmpty(o.Spec.Columns * 8, o.Spec.Rows * 16, false, Image.Format.Rgb8);
             o.Texture = ImageTexture.CreateFromImage(o.Image);
             _outputs[i] = o;
@@ -170,7 +185,7 @@ public partial class DisplayDevice : Node, IShipDevice
     public void PressKey(DisplayKey key)
     {
         if (Selected >= 0)
-            Queue(Selected, key);
+            PressKeyOn(Selected, key);
     }
 
     /// <summary>A bezel key for the screen with that name (a cockpit button wired to it).</summary>
@@ -178,7 +193,18 @@ public partial class DisplayDevice : Node, IShipDevice
     {
         int i = IndexOf(screen);
         if (i >= 0)
-            Queue(i, key);
+            PressKeyOn(i, key);
+    }
+
+    /// <summary>A bezel key for a screen by its place on the card. On a ship another machine moves, that machine gets it.</summary>
+    public void PressKeyOn(int screen, DisplayKey key)
+    {
+        if (screen < 0 || screen >= _outputs.Length)
+            return;
+        if (Net.NetBody.IsPuppet(this))
+            Net.SessionNode.Instance?.Session?.Work(Net.SessionNode.Instance.IdOf(ShipBody.Of(this)) ?? 0, Net.ShipWork.Key, (byte)screen, (byte)key);
+        else
+            Queue(screen, key);
     }
 
     private void Queue(int screen, DisplayKey key)
@@ -195,11 +221,11 @@ public partial class DisplayDevice : Node, IShipDevice
         {
             _ship = ship;
             bus[Slot, 0] = Type;
-            bus[Slot, 1] = Version;
             bus.SetWord(Slot, 2, unchecked((short)ShipMemory.Segment));
             bus.SetWord(Slot, 4, ShipMemory.Screens);
             bus[Slot, 6] = (byte)_outputs.Length;
         }
+        bus[Slot, 1] = Spec?.Lists == true ? ListVersion : Version;
         bus[Slot, 7] = Selected < 0 ? NoScreen : (byte)Selected;
         bus[Slot, 8] = _keys;
         bus[Slot, 9] = _lastKey;
@@ -230,16 +256,94 @@ public partial class DisplayDevice : Node, IShipDevice
         if (_ship == null || !_ship.Computer.Watched)
             return;
         byte* memory = _ship.Computer.Memory + ShipMemory.Base;
+        if (Net.NetBody.IsPuppet(this))
+            return;                             // what its owner's machine sends is drawn as it comes
         for (int i = 0; i < _outputs.Length; i++)
         {
             Output o = _outputs[i];
-            int mode = memory[ShipMemory.Screens + i * EntrySize + 6] == 1 ? 1 : 0;
-            if (mode == 0)
-                DrawText(o, memory + o.Memory);
-            else
-                DrawGraphics(o, memory + o.Memory, (float)delta);
+            Draw(o, memory[ShipMemory.Screens + i * EntrySize + 6], memory + o.Memory, (float)delta);
         }
     }
+
+    private unsafe void Draw(Output o, int mode, byte* memory, float delta)
+    {
+        if (mode == 2 && Spec?.Lists == true)
+            DrawList(o, memory);
+        else if (mode != 1 || o.Spec.ListsOnly)
+            DrawText(o, memory);
+        else
+            DrawGraphics(o, memory, delta);
+    }
+
+    // ---------- seen on another machine ----------
+
+    /// <summary>How many screens it has.</summary>
+    public int Count => _outputs.Length;
+
+    /// <summary>What a screen shows, as its program left it, to be shown on another machine: the mode, then what of its memory that mode uses.</summary>
+    public unsafe byte[] Contents(int screen)
+    {
+        if (_ship == null)
+            return Array.Empty<byte>();
+        Output o = _outputs[screen];
+        byte* memory = _ship.Computer.Memory + ShipMemory.Base;
+        byte mode = memory[ShipMemory.Screens + screen * EntrySize + 6];
+        memory += o.Memory;
+        int from = 0, size = o.Spec.Columns * o.Spec.Rows * 2;
+        if (mode == 2 && Spec?.Lists == true)
+        {
+            from = *(ushort*)memory;
+            if (from < 2 || from >= o.Spec.MemorySize)
+                from = size = 0;
+            else
+                size = ListLength(memory + from, o.Spec.MemorySize - from);
+        }
+        else if (mode == 1 && !o.Spec.ListsOnly)
+            size = o.Spec.Width / 4 * o.Spec.Height;
+        var bytes = new byte[size + 1];
+        bytes[0] = mode;
+        new ReadOnlySpan<byte>(memory + from, size).CopyTo(bytes.AsSpan(1));
+        return bytes;
+    }
+
+    /// <summary>Shows what the ship's owner says a screen shows (<see cref="Contents"/>): on a ship another machine moves.</summary>
+    public unsafe void Show(int screen, ReadOnlySpan<byte> contents)
+    {
+        if (screen < 0 || screen >= _outputs.Length || contents.Length == 0)
+            return;
+        Output o = _outputs[screen];
+        int mode = contents[0];
+        contents = contents[1..];
+        int start = mode == 2 ? 2 : 0;
+        var memory = new byte[Math.Max(o.Spec.MemorySize, o.Spec.Width / 4 * o.Spec.Height) + 2];
+        if (contents.Length + start > memory.Length)
+            return;
+        memory[0] = (byte)(contents.Length > 0 ? start : 0);
+        contents.CopyTo(memory.AsSpan(start));
+        fixed (byte* m = memory)
+            Draw(o, mode, m, 1);
+        Shown++;
+    }
+
+    /// <summary>Pictures shown from another machine's ship (for tests).</summary>
+    public int Shown { get; private set; }
+
+    // How long a list is, its end and all
+    private static unsafe int ListLength(byte* list, int most)
+    {
+        int at = 0;
+        while (at < most && list[at] is > 0 and <= 12)
+        {
+            int op = list[at];
+            at += 1 + ListArguments[op];
+            if (op is 5 or 12)
+                while (at < most && list[at++] != 0) { }
+        }
+        return Math.Min(at + 1, most);
+    }
+
+    // Bytes after each command of a list, its letters apart
+    private static readonly byte[] ListArguments = { 0, 1, 8, 8, 8, 5, 6, 4, 6, 6, 6, 5, 6 };
 
     private unsafe void DrawText(Output o, byte* cells)
     {
@@ -263,6 +367,65 @@ public partial class DisplayDevice : Node, IShipDevice
             Pc86.xbus_render_graphics(pixels, w, h, glow, fade, palette, p);
         o.Image.SetData(w, h, false, Image.Format.Rgb8, o.Pixels);
         o.Texture.Update(o.Image);
+    }
+
+    // The list the program shows, drawn when it is another one
+    private unsafe void DrawList(Output o, byte* memory)
+    {
+        int size = o.Spec.MemorySize, w = o.Spec.Width & ~3, h = o.Spec.Height, at = *(ushort*)memory;
+        bool resized = o.Mode != 2;
+        Resize(o, 2, w, h);
+        var list = at < 2 || at >= size ? ReadOnlySpan<byte>.Empty : new ReadOnlySpan<byte>(memory + at, size - at);
+        if (!resized && list.Length >= o.List.Length && (o.List.Length > 0 ? list[..o.List.Length].SequenceEqual(o.List) : list.IsEmpty || list[0] == 0))
+            return;
+        o.Dots ??= new byte[w * h];
+        o.Colours ??= Colours(o.Spec);
+        byte* nothing = stackalloc byte[1];
+        int took;
+        fixed (byte* l = list)
+        fixed (byte* p = o.Pixels, dots = o.Dots, colours = o.Colours)
+            took = Pc86.xbus_render_list(l == null ? nothing : l, list.Length, w, h, colours, dots, p);
+        o.List = list[..Math.Min(took + 1, list.Length)].ToArray();
+        ListsDrawn++;
+        o.Image.SetData(w, h, false, Image.Format.Rgb8, o.Pixels);
+        o.Texture.Update(o.Image);
+    }
+
+    /// <summary>Pictures the drawing processor has made (for tests).</summary>
+    public int ListsDrawn { get; private set; }
+
+    private static byte[] Colours(DisplayScreen s)
+    {
+        var rgb = new byte[48];
+        for (int i = 0; i < 16; i++)
+        {
+            Color c = i < s.Colours.Length ? s.Colours[i] : i == 0 ? Godot.Colors.Black : s.Phosphor;
+            (rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]) = ((byte)c.R8, (byte)c.G8, (byte)c.B8);
+        }
+        return rgb;
+    }
+
+    /// <summary>The words on a screen shown by a list, in the order they are drawn, a line each.</summary>
+    public unsafe string ListText(string name)
+    {
+        Output o = Find(name);
+        if (_ship == null || o == null)
+            return "";
+        byte* memory = _ship.Computer.Memory + ShipMemory.Base + o.Memory;
+        int at = *(ushort*)memory, size = o.Spec.MemorySize;
+        var sb = new System.Text.StringBuilder();
+        while (at >= 2 && at < size && memory[at] is > 0 and <= 12)
+        {
+            int op = memory[at];
+            at += 1 + ListArguments[op];
+            if (op is not (5 or 12))
+                continue;
+            for (; at < size && memory[at] != 0; at++)
+                sb.Append((char)memory[at]);
+            at++;
+            sb.Append('\n');
+        }
+        return sb.ToString();
     }
 
     // The dark tube's faint glow, then the three colours its pixels light

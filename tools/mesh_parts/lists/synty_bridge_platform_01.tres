@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="MeshPartList" format=3]
+
+[ext_resource type="Script" path="res://scripts/Tools/MeshPartList.cs" id="1_list"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Bld_Bridge_Platform_01.fbx" id="2_model"]
+[ext_resource type="Script" path="res://scripts/Tools/MeshPart.cs" id="3_part"]
+
+[sub_resource type="Resource" id="Part_captain_knob1"]
+script = ExtResource("3_part")
+Name = "captain_knob1"
+Box = AABB(-0.27925, 1.64074, 3.37712, 0.02640, 0.02660, 0.05530)
+Origin = Vector3(-0.26605, 1.65404, 3.40477)
+RotationDegrees = Vector3(-78.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_captain_knob2"]
+script = ExtResource("3_part")
+Name = "captain_knob2"
+Box = AABB(-0.36246, 1.65580, 3.30135, 0.02640, 0.02660, 0.05530)
+Origin = Vector3(-0.34926, 1.6691, 3.329)
+RotationDegrees = Vector3(-78.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_captain_hex1"]
+script = ExtResource("3_part")
+Name = "captain_hex1"
+Box = AABB(-1.26347, 1.61629, 3.42510, 0.09140, 0.03170, 0.07860)
+Origin = Vector3(-1.21777, 1.63214, 3.4644)
+RotationDegrees = Vector3(-78.5, 0, 0)
+
+[sub_resource type="Resource" id="Part_captain_hex2"]
+script = ExtResource("3_part")
+Name = "captain_hex2"
+Box = AABB(-1.26347, 1.63418, 3.33731, 0.09140, 0.03170, 0.07860)
+Origin = Vector3(-1.21777, 1.65003, 3.37661)
+RotationDegrees = Vector3(-78.5, 0, 0)
+
+[sub_resource type="Resource" id="Part_officer_knob1"]
+script = ExtResource("3_part")
+Name = "officer_knob1"
+Box = AABB(0.25285, 1.64381, 3.34932, 0.02640, 0.02660, 0.05530)
+Origin = Vector3(0.26605, 1.65711, 3.37697)
+RotationDegrees = Vector3(-80.4, 0, 0)
+
+[sub_resource type="Resource" id="Part_officer_knob2"]
+script = ExtResource("3_part")
+Name = "officer_knob2"
+Box = AABB(0.33606, 1.65662, 3.27314, 0.02640, 0.02660, 0.05530)
+Origin = Vector3(0.34926, 1.66992, 3.30079)
+RotationDegrees = Vector3(-80.4, 0, 0)
+
+[sub_resource type="Resource" id="Part_officer_hex1"]
+script = ExtResource("3_part")
+Name = "officer_hex1"
+Box = AABB(1.17207, 1.61758, 3.42510, 0.09140, 0.03170, 0.07860)
+Origin = Vector3(1.21777, 1.63343, 3.4644)
+RotationDegrees = Vector3(-79.8, 0, 0)
+
+[sub_resource type="Resource" id="Part_officer_hex2"]
+script = ExtResource("3_part")
+Name = "officer_hex2"
+Box = AABB(1.17207, 1.63341, 3.33693, 0.09140, 0.03170, 0.07860)
+Origin = Vector3(1.21777, 1.64926, 3.37623)
+RotationDegrees = Vector3(-79.8, 0, 0)
+
+[sub_resource type="Resource" id="Part_pip1"]
+script = ExtResource("3_part")
+Name = "pip1"
+Box = AABB(-0.13281, 1.53027, 3.97698, 0.07960, 0.02110, 0.09110)
+Origin = Vector3(-0.09301, 1.54082, 4.02253)
+RotationDegrees = Vector3(-89, 0, 0)
+
+[sub_resource type="Resource" id="Part_pip2"]
+script = ExtResource("3_part")
+Name = "pip2"
+Box = AABB(-0.04017, 1.53027, 3.97698, 0.07960, 0.02110, 0.09110)
+Origin = Vector3(-0.00037, 1.54082, 4.02253)
+RotationDegrees = Vector3(-89, 0, 0)
+
+[sub_resource type="Resource" id="Part_pip3"]
+script = ExtResource("3_part")
+Name = "pip3"
+Box = AABB(0.05150, 1.53027, 3.97698, 0.07960, 0.02110, 0.09110)
+Origin = Vector3(0.0913, 1.54082, 4.02253)
+RotationDegrees = Vector3(-89, 0, 0)
+
+[sub_resource type="Resource" id="Part_red"]
+script = ExtResource("3_part")
+Name = "red"
+Box = AABB(-0.04887, 1.53171, 3.73855, 0.11610, 0.02670, 0.13320)
+Origin = Vector3(0.00918, 1.54506, 3.80515)
+RotationDegrees = Vector3(-88, 0, 0)
+
+[sub_resource type="Resource" id="Part_key1"]
+script = ExtResource("3_part")
+Name = "key1"
+Box = AABB(-0.05203, 1.76218, 3.23548, 0.03590, 0.03980, 0.08230)
+Origin = Vector3(-0.03408, 1.78208, 3.27663)
+RotationDegrees = Vector3(-80.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_key2"]
+script = ExtResource("3_part")
+Name = "key2"
+Box = AABB(0.00574, 1.76218, 3.23548, 0.03590, 0.03980, 0.08230)
+Origin = Vector3(0.02369, 1.78208, 3.27663)
+RotationDegrees = Vector3(-80.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_key3"]
+script = ExtResource("3_part")
+Name = "key3"
+Box = AABB(-0.05203, 1.73257, 3.41691, 0.03590, 0.03980, 0.08230)
+Origin = Vector3(-0.03408, 1.75247, 3.45806)
+RotationDegrees = Vector3(-80.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_key4"]
+script = ExtResource("3_part")
+Name = "key4"
+Box = AABB(0.00574, 1.73257, 3.41691, 0.03590, 0.03980, 0.08230)
+Origin = Vector3(0.02369, 1.75247, 3.45806)
+RotationDegrees = Vector3(-80.7, 0, 0)
+
+[sub_resource type="Resource" id="Part_throttle"]
+script = ExtResource("3_part")
+Name = "throttle"
+Box = AABB(-1.5202, 1.7492, 3.7748, 0.1797, 0.0886, 0.0625)
+Origin = Vector3(-1.4303, 1.7813, 3.8060)
+
+[sub_resource type="Resource" id="Part_left_screen"]
+script = ExtResource("3_part")
+Name = "left_screen"
+Mode = 2
+Box = AABB(-1.8665, 1.646, 3.8435, 0.486, 0.1, 0.325)
+
+[sub_resource type="Resource" id="Part_left_keys"]
+script = ExtResource("3_part")
+Name = "left_keys"
+Mode = 2
+Box = AABB(-1.8665, 1.721, 3.6985, 0.353, 0.044, 0.136)
+
+[sub_resource type="Resource" id="Part_right_screen"]
+script = ExtResource("3_part")
+Name = "right_screen"
+Mode = 2
+Box = AABB(1.3815, 1.646, 3.8435, 0.486, 0.1, 0.325)
+
+[sub_resource type="Resource" id="Part_right_keys"]
+script = ExtResource("3_part")
+Name = "right_keys"
+Mode = 2
+Box = AABB(1.5135, 1.721, 3.6985, 0.353, 0.044, 0.136)
+
+[resource]
+script = ExtResource("1_list")
+Source = ExtResource("2_model")
+SourceMesh = NodePath("SM_Bld_Bridge_Platform_01")
+Placement = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.5, 0, 7.75)
+OutputFolder = "res://assets/synty/parts/bridge_platform_01"
+RemainderName = "platform"
+SurveyBox = AABB(-1.35, 1.2, 1.6, 2.7, 1.2, 3.4)
+Parts = Array[Object]([SubResource("Part_captain_knob1"), SubResource("Part_captain_knob2"), SubResource("Part_captain_hex1"), SubResource("Part_captain_hex2"), SubResource("Part_officer_knob1"), SubResource("Part_officer_knob2"), SubResource("Part_officer_hex1"), SubResource("Part_officer_hex2"), SubResource("Part_pip1"), SubResource("Part_pip2"), SubResource("Part_pip3"), SubResource("Part_red"), SubResource("Part_throttle"), SubResource("Part_left_screen"), SubResource("Part_left_keys"), SubResource("Part_right_screen"), SubResource("Part_right_keys"), SubResource("Part_key1"), SubResource("Part_key2"), SubResource("Part_key3"), SubResource("Part_key4")])

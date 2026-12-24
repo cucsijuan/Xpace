@@ -161,6 +161,29 @@ public partial class SessionBigShipTest : Node
         Walk(beside.Origin, inside: true);
         Check("a guest inside shows inside, on the bridge", await Until(() => _node.WalkerOf(GuestPeer) is { } w && w.GetParent() == interior.Root && w.Position.DistanceTo(beside.Origin) < 0.1f, 2));
 
+        // At the ship's panels, on the guest's machine: its screens there, and its buttons
+        var screens = new Dictionary<byte, byte[]>();
+        _other.ScreenShown += (peer, ship, screen, packed) => { if (ship == id) screens[screen] = packed; };
+        Check($"the bridge's screens are on the guest's machine too ({screens.Count})", await Until(() => screens.Count == big.Device<DisplayDevice>().Count, 3));
+        var decoys = big.Device<DispenserDevice>();
+        Check("the ship's programs are up", await Until(() => big.Computer.ScreenText().Contains("Bridge status resident"), 90));
+        await Frames(60);
+        int chaff = decoys.ChaffLeft;
+        _other.Work(id, ShipWork.Button, (byte)ShipButton.Chaff, 0);
+        await Frames(60);
+        Check("a guest who is at no post presses nothing", decoys.ChaffLeft == chaff);
+        _other.Ask(Crews.Topic, System.Text.Json.JsonSerializer.Serialize(new { Ship = id, Place = CrewPost.FirstOfficer }));
+        Check("the guest sits at the first officer's post", await Until(() => Crews.At(big.People, CrewPost.FirstOfficer) == "ace-pilot", 2));
+        _other.Work(id, ShipWork.Button, (byte)ShipButton.Chaff, 0);
+        Check("and throws the ship's chaff", await Until(() => decoys.ChaffLeft == chaff - 1, 2));
+        byte threat = (byte)big.Device<DisplayDevice>().IndexOf("THREAT");
+        byte[] before = screens[threat];
+        _other.Work(id, ShipWork.Key, threat, (byte)DisplayKey.Sound);
+        Check("and works a screen's keys, and sees it", await Until(() => screens[threat] != before, 3));
+        long sent = big.Find<ScreenRelay>().BytesSent;
+        await Frames(300);
+        Check($"for {(big.Find<ScreenRelay>().BytesSent - sent) / 5.0 / 1000:0.0} kB/s", big.Find<ScreenRelay>().BytesSent - sent < 5 * 40000);
+
         // To another sector, the guest's fighter on its pad
         FloatingOrigin a = _main.Sector;
         byte? went = null;
@@ -290,6 +313,31 @@ public partial class SessionBigShipTest : Node
         ShipSeat helm = ShipInterior.Shown.Root.FindChildren("*", "", true, false).OfType<ShipSeat>().First();
         walker.MoveTo(ShipInterior.Shown.Root, new Transform3D(Basis.Identity, helm.Exit.GlobalPosition));
         Check("the helm is its owner's", helm.Offer(walker) == null);
+
+        // The first officer's post is anyone's
+        ShipSeat post = ShipInterior.Shown.Root.FindChildren("*", "", true, false).OfType<ShipSeat>().First(s => s.Post == CrewPost.FirstOfficer);
+        walker.MoveTo(ShipInterior.Shown.Root, new Transform3D(Basis.Identity, post.Exit.GlobalPosition));
+        Check("the first officer's post isn't", post.Offer(walker) != null);
+        wishes.Clear();
+        post.Use(walker);
+        Check("sat at it, this machine asks for it", await Until(() => wishes.Any(w => w.Contains(CrewPost.FirstOfficer)), 3) && post.Taken && !helm.Taken);
+        (ushort Ship, ShipWork What, byte Which)? worked = null;
+        _other.Worked += (peer, ship, what, which, value) => worked = (ship, what, which);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.C, Pressed = true });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.C, Pressed = false });
+        Check("the chaff key there goes to the ship's owner", await Until(() => worked == (carrier.NetId, ShipWork.Button, (byte)ShipButton.Chaff), 2));
+        var card = big.Device<DisplayDevice>();
+        card.PressKeyOn("SCOPE", DisplayKey.ZoomIn);
+        Check("and so does a screen's key", await Until(() => worked == (carrier.NetId, ShipWork.Key, (byte)card.IndexOf("SCOPE")), 2));
+        var packed = new System.IO.MemoryStream();
+        using (var z = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionLevel.Fastest, true))
+            z.Write(new byte[] { 2, 1, 5, 4, 0, 0, 0, 0, 0, 2, 128, 1, 0 });      // a list: a box over all of it, in the fifth colour
+        _other.SendScreen(GuestPeer, carrier.NetId, (byte)card.IndexOf("SCOPE"), packed.ToArray());
+        Color ground = card.Spec.Lists ? card.Screens[card.IndexOf("SCOPE")].Colours[5] : default;
+        Check("what the owner's screen shows is shown here", await Until(() => card.Shown > 0, 2) && card.Picture("SCOPE").GetPixel(200, 200) is Color c && new Vector3(c.R - ground.R, c.G - ground.G, c.B - ground.B).Length() < 0.02f);
+        post.GetUp();
+        await Frames(10);
 
         // The host takes it to the other sector
         carrier.Position = new SectorPoint(5000, 100, -2000);

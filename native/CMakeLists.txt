@@ -55,6 +55,7 @@ if(MSVC)
   target_compile_options(xpace_native PRIVATE /W4 /utf-8)
 else()
   target_compile_options(xpace_native PRIVATE -Wall -Wextra)
+  target_link_libraries(xpace_native PRIVATE m)
 endif()
 
 # Both libraries straight into bin/, with no per-configuration folder
@@ -192,6 +193,31 @@ if(EXISTS ${CC_DIR}/main.c)
             ${XPACE_ROOT}/software/registry/registry.c ${XPACE_ROOT}/software/registry/autoexec.bat
     VERBATIM)
   list(APPEND XPACE_OTHER_DISKS ${TERMINAL_DISK})
+  # A big ship's bridge: the ship's diskette with the programs of its better screens, and its own AUTOEXEC.BAT
+  set(BRIDGE_DISK ${XPACE_ROOT}/disks/bridge.img)
+  set(BRIDGE_DIR ${XPACE_ROOT}/software/bridge)
+  set(BRIDGE_COMMANDS)
+  set(BRIDGE_PROGRAMS)
+  foreach(name scope threats status)
+    string(TOUPPER ${name} upper)
+    add_custom_command(OUTPUT ${DISK_WORK}/${upper}.COM
+      COMMAND $<TARGET_FILE:smallc> -n -L${DISK_WORK}/CLIB.LIB -I${CC_DIR}/include/ -I${DESK_DIR}/ -I${BRIDGE_DIR}/ -S -o ${DISK_WORK}/${upper}.COM ${BRIDGE_DIR}/${name}.c
+      COMMAND $<TARGET_FILE:asm86> ${DISK_WORK}/${upper}.ASM -o ${DISK_WORK}/${upper}.COM
+      DEPENDS smallc asm86 ${DISK_WORK}/CLIB.LIB ${BRIDGE_DIR}/${name}.c ${BRIDGE_DIR}/glass.h ${DESK_DIR}/tsr.h
+      VERBATIM)
+    list(APPEND BRIDGE_PROGRAMS ${DISK_WORK}/${upper}.COM)
+    list(APPEND BRIDGE_COMMANDS
+      COMMAND ${FD} add ${BRIDGE_DISK} ${DISK_WORK}/${upper}.COM
+      COMMAND ${FD} add ${BRIDGE_DISK} ${BRIDGE_DIR}/${name}.c ${upper}.C)
+  endforeach()
+  add_custom_command(OUTPUT ${BRIDGE_DISK}
+    COMMAND ${CMAKE_COMMAND} -E copy ${XPACE_DISK} ${BRIDGE_DISK}
+    ${BRIDGE_COMMANDS}
+    COMMAND ${FD} add ${BRIDGE_DISK} ${BRIDGE_DIR}/glass.h GLASS.H
+    COMMAND ${FD} add ${BRIDGE_DISK} ${BRIDGE_DIR}/autoexec.bat AUTOEXEC.BAT
+    DEPENDS fdimage ${XPACE_DISK} ${BRIDGE_PROGRAMS} ${BRIDGE_DIR}/glass.h ${BRIDGE_DIR}/autoexec.bat
+    VERBATIM)
+  list(APPEND XPACE_OTHER_DISKS ${BRIDGE_DISK})
   # The fleet terminals': the ship's FLEET, started by itself
   set(FLEET_DISK ${XPACE_ROOT}/disks/fleet.img)
   add_custom_command(OUTPUT ${FLEET_DISK}
@@ -264,3 +290,4 @@ add_custom_command(OUTPUT ${XPACE_DISK}
   VERBATIM)
 add_custom_target(disk ALL DEPENDS ${XPACE_DISK})
 add_custom_target(other_disks ALL DEPENDS ${XPACE_OTHER_DISKS})
+add_dependencies(other_disks disk)

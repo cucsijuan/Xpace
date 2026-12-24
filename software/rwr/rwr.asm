@@ -1,4 +1,4 @@
-; rwr.asm - CucsiCorp Threat Warning 1.5 (RWR.COM)
+; rwr.asm - CucsiCorp Threat Warning 1.6 (RWR.COM)
 ;
 ;   RWR         stays resident and shows the radar warning receiver;
 ;               works the countermeasures dispenser and the jammer
@@ -15,6 +15,9 @@
 ; With the RWR screen picked as the screen of interest, its keys work:
 ; zoom in and out step the range, sound switches the receiver's tones off
 ; and on (MUTE in the bottom left corner while off).
+;
+; On a ship with no RWR screen (another program shows the receiver there)
+; it stays resident for the dispenser and the jammer alone.
 ;
 ; If the ship has a countermeasures dispenser, the pilot's chaff and flare
 ; buttons throw one of each on every press, and the bottom right corner
@@ -103,7 +106,7 @@ DIM         equ 1
 ; The resident part
 ; ======================================================================
 
-signature   db 'XPRW15'             ; 103h
+signature   db 'XPRW16'             ; 103h
 old_irq     dw 0, 0                 ; 109h
 
 on_irq:
@@ -147,6 +150,10 @@ step:
     je .screen_keys
     call jam
 .screen_keys:
+    cmp word [screen_seg], 0        ; no screen: the buttons were all
+    jne .drawing
+    ret
+.drawing:
     mov dx, DISPLAYS + 8            ; a screen key since the last look?
     in al, dx
     cmp al, [keys_seen]
@@ -365,6 +372,8 @@ threat:
 
 ; The jammer's mode in jam_shown, top right (nothing while it is off)
 put_jam:
+    cmp word [screen_seg], 0
+    je .none
     mov al, [jam_shown]
     test al, al
     jz .none
@@ -384,6 +393,8 @@ put_jam:
 ; The counts in cm_shown, 'C' chaff and 'F' flares, XORed bottom right
 ; (nothing while none is shown yet)
 put_counts:
+    cmp word [screen_seg], 0
+    je .none
     cmp word [cm_shown], 0FFFFh
     je .none
     push ds
@@ -804,8 +815,7 @@ install:
     cmp word [es:bx + 12], 32
     jae .screen
 .no_screen:
-    mov dx, msg_no_screen
-    jmp quit_message
+    jmp .tones                      ; for the dispenser and the jammer, if it has them
 .screen:
     mov ax, bx                      ; its place in the screen table
     mov dx, DISPLAYS + 4
@@ -847,6 +857,7 @@ install:
     call draw_rings
     mov es, [screen_seg]
     call put_label
+.tones:
     xor al, al                      ; the tones on
     mov dx, RWR + 5
     out dx, al
@@ -871,6 +882,14 @@ install:
     in al, dx
     mov [jam_buttons], al
 .no_jammer:
+    mov ax, [screen_seg]            ; nothing to show nor to work: no use
+    or al, ah
+    or al, [cm_present]
+    or al, [jam_present]
+    jnz .useful
+    mov dx, msg_no_screen
+    jmp quit_message
+.useful:
 
     mov ax, 3500h + IRQ_VECTOR
     int 21h
@@ -910,12 +929,15 @@ remove:
 .silent:
     mov ax, [es:screen_seg]         ; the resident copy's screen goes dark
     mov cx, [es:screen_words]
+    test ax, ax
+    jz .dark
     push es
     mov es, ax
     xor di, di
     xor ax, ax
     rep stosw
     pop es
+.dark:
     mov ah, 49h
     int 21h
     mov dx, msg_removed
@@ -1216,7 +1238,7 @@ tick_x      dw 0
 
 n_rwr           db 'RWR   '
 
-msg_installed   db 'Threat warning resident: on the RWR screen.', 13, 10
+msg_installed   db 'Threat warning resident.', 13, 10
                 db 'Chaff and flares on the pilot', 39, 's buttons.', 13, 10
                 db 'RWR OFF removes it.', 13, 10, '$'
 msg_already     db 'Threat warning is already resident.', 13, 10, '$'

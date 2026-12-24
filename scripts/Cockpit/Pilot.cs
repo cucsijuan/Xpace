@@ -86,6 +86,21 @@ public partial class Pilot : Node3D
     [Export] public float FocusMargin = 1.08f;
     [Export] public float FocusSeconds = 0.6f;
 
+    /// <summary>
+    /// At the ship's controls. Off: another post at its panels (a first officer's): no stick and no throttle, the
+    /// mouse looks round or works the panels, and the keys of what is on them (countermeasures, jammer, power, heat
+    /// sink) press the ship's buttons (<see cref="ShipBody.PressButton"/>), whoever flies it, on whatever machine.
+    /// </summary>
+    [Export] public bool Flies = true;
+
+    // The keys of a post that doesn't fly
+    private static readonly (string Action, ShipButton Button)[] PanelKeys =
+    {
+        (FlightInput.Chaff, ShipButton.Chaff), (FlightInput.Flare, ShipButton.Flare), (FlightInput.Jammer, ShipButton.Jammer),
+        (FlightInput.HeatSink, ShipButton.HeatSink), (FlightInput.PipSystems, ShipButton.PipSystems),
+        (FlightInput.PipEngines, ShipButton.PipEngines), (FlightInput.PipWeapons, ShipButton.PipWeapons), (FlightInput.PipReset, ShipButton.PipReset),
+    };
+
     public enum MouseUse
     {
         Flying,
@@ -162,8 +177,15 @@ public partial class Pilot : Node3D
             GameMenu.Closed -= Resume;
         };
         _ship = ShipBody.Of(this);
-        if (_ship != null)
+        if (_ship != null && Flies)
             _ship.ControlsSource = () => _controls;
+        if (!Flies)
+        {
+            Mode = MouseUse.Looking;
+            foreach (string gauge in new[] { "MouseWidget", "LeadSight", "TargetBracket", "PowerGauge" })
+                GetNodeOrNull<Control>("Hud/" + gauge)?.Hide();
+            _widget = null;
+        }
         ProcessPhysicsPriority = -1;            // the controls are ready before the ship moves
     }
 
@@ -289,9 +311,11 @@ public partial class Pilot : Node3D
                     GetViewport().SetInputAsHandled();      // or the menu takes this Esc as closing it
                     GameMenu.Open();
                 }
-                else if (key.Keycode == Key.F5)
+                else if (!Flies && _ship != null && System.Array.FindIndex(PanelKeys, p => e.IsActionPressed(p.Action)) is >= 0 and int panel)
+                    _ship.PressButton(PanelKeys[panel].Button);
+                else if (key.Keycode == Key.F5 && Flies)
                     Save();
-                else if (key.Keycode == Key.F9)
+                else if (key.Keycode == Key.F9 && Flies)
                     Load();
                 else if (e.IsActionPressed(FlightInput.DisplayZoomIn))
                     Display?.PressKey(DisplayKey.ZoomIn);
@@ -396,6 +420,11 @@ public partial class Pilot : Node3D
     /// <summary>Picks a screen as a click on it does: a computer's screen takes the keyboard, and the head leans in to it.</summary>
     public void Click(CockpitScreen screen)
     {
+        if (screen.Source == ScreenSource.Computer && Net.NetBody.IsPuppet(_ship))
+        {
+            Notice("Only on the captain's side does the computer answer.");
+            return;
+        }
         Pick(screen);
         Focus(screen.Source == ScreenSource.Computer ? screen : null);
     }
@@ -425,6 +454,8 @@ public partial class Pilot : Node3D
 
     private void SetMode(MouseUse mode)
     {
+        if (!Flies && mode == MouseUse.Flying)
+            mode = MouseUse.Looking;
         Mode = mode;
         _stick = Vector2.Zero;                  // the stick centres when you let go of it
         if (mode == MouseUse.Pointer)
@@ -475,6 +506,8 @@ public partial class Pilot : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!Flies)
+            return;
         bool keys = _focused == null && !GameMenu.IsOpen;      // typing: the keys are the computer's
         float dt = (float)delta;
         if (keys)
@@ -588,7 +621,9 @@ public partial class Pilot : Node3D
         string state = computer == null ? "" :
             computer.Error != "" ? $"Computer: {computer.Error}" :
             $"Computer: {(computer.Powered ? "on" : "off")}{(computer.DriveLight ? ", drive A:" : "")}";
-        if (_ship != null)
+        if (!Flies)
+            state = _ship == null ? "" : $"FIRST OFFICER   {_ship.LinearVelocity.Length():0} m/s";
+        else if (_ship != null)
         {
             string mode = _ship.DirectMode ? "DIRECT" : _ship.AssistOn ? "ASSIST ON" : "ASSIST OFF";
             if (_ship.ParkingOn)
@@ -675,7 +710,9 @@ public partial class Pilot : Node3D
             : lost ? "Click to take the mouse"
             : Mode switch
             {
-                MouseUse.Looking => $"LOOKING    click: work what the dot is on    {look}: fly (twice: look ahead)    {pointer}: pointer",
+                MouseUse.Looking => Flies
+                    ? $"LOOKING    click: work what the dot is on    {look}: fly (twice: look ahead)    {pointer}: pointer"
+                    : $"LOOKING    click: work what the dot is on    {look} twice: look ahead    {pointer}: pointer",
                 MouseUse.Pointer => $"POINTER    click screens and controls    {pointer}: back    {look}: look around",
                 _ => $"FLYING    {look}: look around    {pointer}: pointer    Esc: menu",
             };

@@ -20,8 +20,8 @@ public partial class DisplayScreen : Resource
     [Export(PropertyHint.Range, "1,50")] public int Rows = 16;
 
     /// <summary>Graphics mode, in pixels; the width is a multiple of 4.</summary>
-    [Export(PropertyHint.Range, "4,320,4")] public int Width = 160;
-    [Export(PropertyHint.Range, "1,200")] public int Height = 128;
+    [Export(PropertyHint.Range, "4,640,4")] public int Width = 160;
+    [Export(PropertyHint.Range, "1,480")] public int Height = 128;
 
     /// <summary>The phosphor's colour in graphics mode.</summary>
     [Export] public Color Phosphor = new(0.35f, 1f, 0.4f);
@@ -32,9 +32,21 @@ public partial class DisplayScreen : Resource
     /// </summary>
     [Export] public Color[] Palette = System.Array.Empty<Color>();
 
+    /// <summary>
+    /// It shows only text and what a drawing processor makes (<see cref="DisplayCardSpec.Lists"/>), at any size: its
+    /// picture is not in the computer's memory, only its list is.
+    /// </summary>
+    [Export] public bool ListsOnly;
+
+    /// <summary>Drawing lists: the sixteen colours they pick from.</summary>
+    [Export] public Color[] Colours = System.Array.Empty<Color>();
+
+    /// <summary>What every screen of a card with a drawing processor has for its lists, bytes.</summary>
+    public const int ListBytes = 4096;
+
     /// <summary>Seconds the phosphor takes to fade to a tenth after the beam leaves.</summary>
     [Export(PropertyHint.Range, "0.01,3,0.01")] public float Persistence = 0.3f;
 
-    /// <summary>Bytes of memory it needs: enough for either mode.</summary>
-    public int MemorySize => Mathf.Max(Columns * Rows * 2, Width / 4 * Height);
+    /// <summary>Bytes of memory it needs: enough for any of its modes.</summary>
+    public int MemorySize => Mathf.Max(Columns * Rows * 2, ListsOnly ? ListBytes : Width / 4 * Height);
 }

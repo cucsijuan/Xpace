@@ -145,7 +145,7 @@ for node_name, ident, title, kind, s, a, b, door, wall, floor in ROOMS:
 # ---------- the bridge ----------
 b = Room("Bridge", "bridge", "Bridge", "bridge", -9, 9, BRIDGE - 15.5, BRIDGE, 4.6)
 walls = None
-for m in ("walls_01", "floor_01", "platform_01", "rear_wall_01", "wall_details_01", "console_01", "console_02", "console_corner_01",
+for m in ("walls_01", "floor_01", "platform_01_wired", "rear_wall_01", "wall_details_01", "console_01", "console_02", "console_corner_01",
           "console_corner_02", "ceiling_01"):
     n = b.put("bridge_" + m, 7.5, BRIDGE, 180)
     # Synty's frame looks the other way about (its bow is +Z): turned round, x from the starboard corner
@@ -153,8 +153,7 @@ for m in ("walls_01", "floor_01", "platform_01", "rear_wall_01", "wall_details_0
 node(walls, "Outside", "Node3D", lines=[f'script = {res("Script", "res://scripts/Interiors/SpaceWindow.cs")}', 'Mesh = "SM_Bld_Bridge_Walls_Glass_01"'])
 b.lamp(-4.5, 3.2, BRIDGE - 4, 0.7, 9)
 b.lamp(4.5, 3.2, BRIDGE - 4, 0.7, 9)
-SEAT = (0.0, 1.0, BRIDGE - 1.5)              # on the captain's platform
-seat = node(b.path, "Helm", scene="res://scenes/interiors/captain_seat.tscn", lines=[pose(SEAT[0] - b.at[0], SEAT[1], SEAT[2] - b.at[1])])
+seat = node(b.path, "Helm", scene="res://scenes/interiors/bridge_helm.tscn")          # the two seats, the desk's controls and its monitors, in the room's own frame
 b.places([(-6, BRIDGE - 5, PORT), (6, BRIDGE - 5, STARBOARD), (-3, BRIDGE - 11, FORE), (3, BRIDGE - 11, FORE)])
 
 # ---------- light ----------

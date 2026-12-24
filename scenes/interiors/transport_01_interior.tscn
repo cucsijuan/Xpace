@@ -29,7 +29,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/wall_04.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_walls_01.tscn" id="28"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_floor_01.tscn" id="29"]
-[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_platform_01.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_platform_01_wired.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_rear_wall_01.tscn" id="31"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_wall_details_01.tscn" id="32"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_01.tscn" id="33"]
@@ -38,7 +38,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_console_corner_02.tscn" id="36"]
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_ceiling_01.tscn" id="37"]
 [ext_resource type="Script" path="res://scripts/Interiors/SpaceWindow.cs" id="38"]
-[ext_resource type="PackedScene" path="res://scenes/interiors/captain_seat.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/bridge_helm.tscn" id="39"]
 [ext_resource type="Script" path="res://scripts/Interiors/InteriorSun.cs" id="40"]
 [ext_resource type="Script" path="res://scripts/Interiors/PodHatch.cs" id="pod_hatch"]
 
@@ -1006,7 +1006,6 @@ omni_range = 9
 omni_attenuation = 1.2
 
 [node name="Helm" parent="Bridge" instance=ExtResource("39")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, 6.25)
 
 [node name="Places" type="Node3D" parent="Bridge"]
 

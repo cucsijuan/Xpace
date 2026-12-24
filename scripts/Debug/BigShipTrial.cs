@@ -19,6 +19,8 @@ public partial class BigShipTrial : Node
     [Export] public Vector3 Away = new(0, 600, 1500);
     /// <summary>Somebody at the operator's desk; off, the hangar opens to nobody until the player stands at it.</summary>
     [Export] public bool Operator = true;
+    /// <summary>One of the crew at the first officer's post, minding the defences; off, the post is free.</summary>
+    [Export] public bool Officer = true;
     /// <summary>The player starts docked in it (else in their ship where the game starts it).</summary>
     [Export] public bool Aboard = true;
 
@@ -42,6 +44,8 @@ public partial class BigShipTrial : Node
         await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         if (Operator)
             Ship.People.Enlist(DutyPost.DockingOperator, World.PilotRecord.OwnerPrefix + World.Universe.Current.LocalPilotId);
+        if (Officer)
+            Ship.People.Enlist(World.CrewPost.FirstOfficer, World.PilotRecord.OwnerPrefix + World.Universe.Current.LocalPilotId);
         if (Aboard)
         {
             mine.Holder = null;

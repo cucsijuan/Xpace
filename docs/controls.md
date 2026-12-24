@@ -35,6 +35,7 @@ All of them have:
   `Sensors/Rwr/RwrTone` means the ship's warning receiver's audio, wherever
   the panel is. Sliders, switches and encoders follow their property: if
   something else changes it, the piece moves to match.
+- `Works`: a node of the panel's own scene, instead of `Target` (a loudspeaker on the panel itself).
 - `Radius`: the clickable sphere round the root.
 - Glow (`GlowColor`, `GlowTint`, `GlowWidth`): the piece turns yellow while
   pointed at.
@@ -53,6 +54,7 @@ or turn the wheel over them.
 |---|---|---|
 | `Systems/ShipComputer` | `Reset()`, `PowerOn()`, `PowerOff()` | methods |
 | `Systems/Display` | `PressKeyOn(screen, key)`: a bezel key for a screen (`"RWR"`, 1 zoom in, 2 zoom out, 3 sound) | method |
+| `.` (the ship) | `PressButton(button)`: a button of the ship's, as its key does (`ShipButton`: 1 chaff, 2 flare, 3 jammer...) | method |
 | `Sensors/Rwr` | `Powered` | bool |
 | `Sensors/Rwr/RwrTone` | `Volume` (0 to 1) | float |
 | `Sensors/Radar` | `Powered` | bool |

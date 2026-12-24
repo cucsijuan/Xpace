@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CrewPost" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/CrewPost.cs" id="1_s"]
+[ext_resource type="Resource" path="res://assets/crew/skills/combat.tres" id="s_combat"]
+
+[resource]
+script = ExtResource("1_s")
+Id = "first_officer"
+Name = "First officer"
+Room = "bridge"
+AtPanels = true
+Skills = Array[Object]([ExtResource("s_combat")])

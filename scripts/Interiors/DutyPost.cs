@@ -24,6 +24,8 @@ public partial class DutyPost : Node3D
     [Export] public float Reach = 1.1f;
     /// <summary>The body of the crew member at it, facing this node's -Z (none: nobody to be seen).</summary>
     [Export] public PackedScene Body;
+    /// <summary>The clip the body holds ("sit"; empty: it stands).</summary>
+    [Export] public string Pose = "";
 
     public const string DockingOperator = "docking_operator";
 
@@ -62,6 +64,8 @@ public partial class DutyPost : Node3D
         {
             _figure = Body.Instantiate<Node3D>();
             AddChild(_figure);
+            if (Pose != "" && _figure is GodotCharacters.Body body)
+                body.Hold = Pose;
         }
         if (_figure != null)
             _figure.Visible = on;

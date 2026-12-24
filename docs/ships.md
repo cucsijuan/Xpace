@@ -217,6 +217,23 @@ Every weapon and decoy is a model: a resource per model in `assets/weapons`, so 
 | `DispenserSpec` | `decoys/` | `DispenserDevice` |
 | `AmmoSpec` | `ammo/` | the turret's magazine (`TurretSpec.Ammunition`) |
 
+### Computer and display card
+
+Every ship has two sockets inside, `Computer` and `Display` (`Fittings.Sockets`): the ship computer's model
+(`ComputerSpec`, assets/ship/computers) and its display card's (`DisplayCardSpec`, assets/ship/displays/cards). What a
+hull comes with is `ShipSpec.Computer` and `ShipSpec.DisplayCard`; a hull that names none has what its scene has, and
+its pilot can't change it. They are bought and fitted like a hardpoint's pieces, and never left empty.
+
+| Model | What it is |
+|---|---|
+| SC-5 | An 8086 at 4.77 MHz, 400,000 instructions a second: every fighter's |
+| SC-186 | An 80186 at 10 MHz, 1,600,000 a second: the transport's |
+| DC-3 | Text and pictures of three colours: every fighter's |
+| DC-16 | Also draws by itself, in sixteen colours, what a program lists for it: the transport's |
+
+A fighter with the better ones runs the same programs on the same screens, with time to spare for more of them; pages
+made for its small screens in sixteen colours are still to be written. `tests/arms_test`.
+
 ### Hardpoints
 
 Weapons are mounted on a hull's hardpoints: `Hardpoint` nodes (a Marker3D, facing -Z) in the ship's scene, each with
@@ -231,7 +248,7 @@ A hull's outside and its hardpoints are one scene, used by the ship flown here a
 (`RemoteShip`, looks only), so a hardpoint placed there looks right to both. In a session the owner of a ship sends
 what is on its hardpoints whenever it changes (`ShipBody.Fitted`, hardpoint=model path pairs: `Session.SetFitting`,
 reliable, kept by the host for whoever joins later), and other machines mount it on their copy (`RemoteShip.Fit`;
-only weapon models under assets/weapons are taken); until then a copy shows its hull's factory fitting. A turret
+only pieces that ships are fitted with are taken); until then a copy shows its hull's factory fitting. A turret
 points on every copy where its owner's points: the snapshot carries its azimuth and elevation (17 bits, only for a
 ship that has one).
 The fighter's is `scenes/ships/fighter_03_exterior.tscn` (in `player_ship.tscn` as Exterior: its Model is hidden from
@@ -274,6 +291,14 @@ isn't drawn at all while no `SpaceWindow` is in view. Only the bridge needs wind
   with the same `Id`.
 - *The helm* is a `ShipSeat` with its `Pilot`. Getting up leaves the ship flying as it was. Only on the machine that owns
   the ship can anyone sit at it.
+- *The bridge's desk* is `scenes/interiors/bridge_helm.tscn`: the captain's seat and the first officer's, five monitors
+  and `scenes/panels/bridge/bridge_desk.tscn`, the model's own knobs, keys and lever as controls. The captain has the
+  radar (SCOPE) and the computer, the first officer the threats (THREAT) and the radio (COMMS), and both the ship's
+  state (STATUS) between them. The monitors sit in housings that grow out of the desk, made by
+  `tools/bridge/build_housings.py`: to move a monitor, change its place in the scene and in the script, and run it.
+- *The first officer* (`first_officer`, a post) works the panels, not the ship: decoys, jammer, radio, power. A player at
+  that seat has the keys for them; one of the crew there minds the defences by themselves (`DefenceOfficer`, by the same
+  rules as an AI pilot's: `ThreatWatch`). With nobody there the captain has it all.
 - `tools/interiors/make_transport.py` wrote the transport's rooms the first time; the scene is now edited by hand, and the
   script doesn't write over it without `--force`.
 
@@ -301,6 +326,9 @@ will hold: at a hatch of the pods' room (`PodHatch`) a player gets into an escap
 the ships in its hangar and whoever is still aboard with it, and the player wakes in the ship the insurer gives them.
 
 **In a session** the big ship belongs to whoever flies it and the host decides its hangar's clearances, as for stations.
+A player at a post whose people work the panels (`CrewPost.AtPanels`) presses the ship's own buttons from their machine
+(`Session.Work`), and the owner's machine sends what its screens show to those inside (`ScreenRelay`). The computer's
+own monitor is not sent: it is dark on other machines.
 See GDD 10.1, "Aboard a big ship".
 
 **Another one:** a hull (`assets/ship/hulls`) with `Interior`, with its `Posts`, a ship's scene with a `ShipInterior` and a `ShipCrew` node, an exterior

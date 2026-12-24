@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CrtMonitor" format=3]
+
+[ext_resource type="Script" path="res://scripts/Cockpit/CrtMonitor.cs" id="1_monitor"]
+
+[resource]
+script = ExtResource("1_monitor")
+Brightness = 1.15
+Scanlines = 0.08
+Bloom = 0.45
+Overscan = 0.015
+Curvature = 0.0
+Vignette = 0.12
+Flicker = 0.0
+Noise = 0.01
+Roll = 0.0
+Glass = 0.008

@@ -196,6 +196,10 @@ public static class Crews
         return levels;
     }
 
+    /// <summary>How good a person is at each of a post's skills.</summary>
+    public static Dictionary<string, double> LevelsAt(PersonRecord person, CrewPost post) =>
+        post?.Skills.ToDictionary(s => s.Id, s => Level(person, s.Id)) ?? new();
+
     private static IEnumerable<(PersonRecord Person, CrewPost Post)> Working(ICrewed ship, UniverseState state)
     {
         foreach (CrewMember member in ship.Aboard)

@@ -291,12 +291,26 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
             turret |= model is TurretSpec;
             h.Mount(model);
         }
+        // The sockets inside: what isn't listed is as the ship's scene has it
+        if (Computer != null)
+        {
+            _ownComputer ??= new[] { Computer.Spec };
+            Computer.Spec = fitted.GetValueOrDefault(Fittings.Computer) as ComputerSpec ?? _ownComputer[0];
+        }
+        if (FindChildren("*", "", true, false).OfType<DisplayDevice>().FirstOrDefault() is DisplayDevice card)
+        {
+            _ownCard ??= new[] { card.Spec };
+            card.Spec = fitted.GetValueOrDefault(Fittings.Display) as DisplayCardSpec ?? _ownCard[0];
+        }
         Fitted = Key(fitted);
         FindDevices();
         if (hadTurret && Device<TurretDevice>() == null)
             for (int i = 0; i < ShipBus.SlotSize; i++)
                 Computer.Bus[TurretDevice.Slot, i] = 0;
     }
+
+    private ComputerSpec[] _ownComputer;
+    private DisplayCardSpec[] _ownCard;
 
     /// <summary>A fitting as a key to compare with <see cref="Fitted"/>.</summary>
     public static string Key(IReadOnlyDictionary<string, Resource> fitted) =>
@@ -562,6 +576,32 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
 
     private static readonly Action<int> RunComputer = i => Computing[i].Computer.Advance(_stepDelta);
 
+    // Steps each panel button is still down
+    private readonly byte[] _pressed = new byte[(int)ShipButton.RadioPower + 1];
+    private const byte PressSteps = 4;
+
+    /// <summary>
+    /// A button on one of the ship's panels, by whoever sits at it: the pilot, another of the crew (<see cref="ShipMate"/>),
+    /// a player on another machine (their machine tells the ship's owner). The pilot's own keys work as well.
+    /// </summary>
+    public void PressButton(ShipButton button)
+    {
+        if (button == ShipButton.None || button > ShipButton.RadioPower)
+            return;
+        if (Net.NetBody.IsPuppet(this))
+        {
+            Net.SessionNode.Instance?.Session?.Work(Net.SessionNode.Instance.IdOf(this) ?? 0, Net.ShipWork.Button, (byte)button, 0);
+            return;
+        }
+        switch (button)
+        {
+            case ShipButton.RadarPower when Device<RadarDevice>() is RadarDevice radar: radar.Powered = !radar.Powered; break;
+            case ShipButton.WarningPower when Device<RwrDevice>() is RwrDevice rwr: rwr.Powered = !rwr.Powered; break;
+            case ShipButton.RadioPower when Device<RadioDevice>() is RadioDevice radio: radio.Powered = !radio.Powered; break;
+            default: _pressed[(int)button] = PressSteps; break;
+        }
+    }
+
     /// <summary>Before its computer runs: sensors and controls on the bus, the interrupt raised.</summary>
     private void GetReady(double delta)
     {
@@ -574,7 +614,14 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
             return;
         }
         ShipBus bus = Computer.Bus;
-        Controls = ControlsSource?.Invoke() ?? default;
+        PilotControls controls = ControlsSource?.Invoke() ?? default;
+        for (int i = 1; i < _pressed.Length; i++)
+            if (_pressed[i] > 0)
+            {
+                _pressed[i]--;
+                controls.Press((ShipButton)i);
+            }
+        Controls = controls;
         if (Wrecked)
         {
             System.Array.Clear(Commands);

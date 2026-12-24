@@ -8,13 +8,22 @@
 [ext_resource type="Script" path="res://scripts/World/CrewPlace.cs" id="6_place"]
 [ext_resource type="Resource" path="res://assets/crew/posts/pilot.tres" id="7_pilot"]
 [ext_resource type="Resource" path="res://assets/crew/posts/docking_operator.tres" id="8_operator"]
+[ext_resource type="Resource" path="res://assets/crew/posts/first_officer.tres" id="9_officer"]
 [ext_resource type="Script" path="res://scripts/Ship/PodBay.cs" id="pod_bay"]
 [ext_resource type="Resource" path="res://assets/ship/models/escape_pod.tres" id="pod_model"]
+
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc186.tres" id="computer"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc16.tres" id="card"]
 
 [sub_resource type="Resource" id="Pilot"]
 script = ExtResource("6_place")
 Id = "pilot"
 Post = ExtResource("7_pilot")
+
+[sub_resource type="Resource" id="Officer"]
+script = ExtResource("6_place")
+Id = "first_officer"
+Post = ExtResource("9_officer")
 
 [sub_resource type="Resource" id="Operator"]
 script = ExtResource("6_place")
@@ -111,7 +120,7 @@ VeilDrag = 0.00032
 VeilCross = Vector2(0.003, 0.003)
 VeilSpin = Vector3(2.7, 2.7, 1.5)
 RatedAcceleration = 15.0
-Posts = Array[Object]([SubResource("Pilot"), SubResource("Operator")])
+Posts = Array[Object]([SubResource("Pilot"), SubResource("Officer"), SubResource("Operator")])
 Interior = "res://scenes/interiors/transport_01_interior.tscn"
 Compartments = PackedInt32Array(6, 6, 5)
 CargoRacks = PackedInt32Array(6, 6)
@@ -127,3 +136,5 @@ Inertia = Vector3(3.5e+09, 3.6e+09, 7e+08)
 FuelTank = 60
 Pods = Array[Object]([SubResource("pod_1"), SubResource("pod_2"), SubResource("pod_3"), SubResource("pod_4"), SubResource("pod_5"), SubResource("pod_6"), SubResource("pod_7"), SubResource("pod_8"), SubResource("pod_9")])
 BreakUpSeconds = 40.0
+Computer = ExtResource("computer")
+DisplayCard = ExtResource("card")

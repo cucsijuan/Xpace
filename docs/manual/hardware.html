@@ -196,7 +196,7 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 
 <h2>The Ship Computer</h2>
 <p>The ship computer is a pc86 personal computer with three cards in its slots: the video card (the console screen in the cockpit), the diskette controller (one 3&frac12;-inch drive, drive A:), and the ship systems bus card, which connects the computer to the rest of the ship. It runs COS from the ship's diskette, and at start-up COS runs <code>AUTOEXEC.BAT</code>, which loads the ship's programs.</p>
-<p>The processor runs about 400,000 instructions a second. That is shared by everything the computer does: the resident programs that fly the ship and work its systems, and whatever you run at the COS prompt. Appendix A says what each of the ship's programs does, and how much of it the two heaviest take.</p>
+<p>The processor of the SC-5, the computer most ships come with, is an 8086 at 4.77 MHz, and runs about 400,000 instructions a second. The SC-186 has an 80186 at 10 MHz and runs about 1,600,000: it does all an 8086 does, so every program for the one runs on the other, and besides it has <code>PUSHA</code> and <code>POPA</code>, <code>PUSH</code> of a constant, <code>IMUL</code> by a constant, shifts by a constant, <code>INS</code> and <code>OUTS</code>, <code>ENTER</code>, <code>LEAVE</code> and <code>BOUND</code>. ASM does not write these; <code>DB</code> does. A program meant for every ship keeps to the 8086, and never counts turns of a loop to tell the time. Either computer goes in the socket of the other, at a station's fitters. What the processor runs is shared by everything the computer does: the resident programs that fly the ship and work its systems, and whatever you run at the COS prompt. Appendix A says what each of the ship's programs does, and how much of it the two heaviest take.</p>
 
 <h2>Slots and Ports</h2>
 <p>The bus card gives the ship's devices thirty-two slots of sixteen ports each, from port 100h to 2FFh. Slot <var>n</var> begins at port 100h + 16 &times; <var>n</var>: slot 3 is 130h to 13Fh. A program reads a device's registers with <code>IN</code> and writes them with <code>OUT</code>, a byte at a time, with the port in DX:</p>
@@ -616,6 +616,7 @@ COOL resident.
 <tr><td>+2</td><td>Strength, 0 to 255 full</td></tr>
 <tr><td>+3</td><td>Status: bit 0 up, bit 1 building back, bit 2 collapsed</td></tr>
 <tr><td>+4</td><td>Collapsed: quarter seconds until it starts again</td></tr>
+<tr><td>+5</td><td>What is left of the hull under it, 0 to 255 whole (version 2)</td></tr>
 </table>
 
 <h2 class="cmd">Radar Jammer<span>1E0h &middot; type 16</span></h2>
@@ -839,7 +840,7 @@ COOL resident.
 <section class="chapter" data-num="8" data-title="The Display Card" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Display Card<span>150h &middot; type 6</span></h2>
-<p>The cockpit's screens, other than the computer's console, with their memory in segment D000h. Each screen has a name (RADAR, WEAPON, RWR, FLIGHT, COMMS), a size and a mode; a program finds the screen it draws on by its name, in the screen table. A cockpit may have more screens or fewer: a program that finds no screen of its name works the same, unseen. Version 4.</p>
+<p>The cockpit's screens, other than the computer's console, with their memory in segment D000h. Each screen has a name (RADAR, WEAPON, RWR, FLIGHT, COMMS), a size and a mode; a program finds the screen it draws on by its name, in the screen table. A cockpit may have more screens or fewer: a program that finds no screen of its name works the same, unseen. Version 4 is the DC-3, the card most ships come with; version 5, the DC-16, also draws by itself, in sixteen colours, from lists (below). One takes the place of the other in its socket, at a station's fitters: programs written for version 4 work with either.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
 <tr><td>+2 word</td><td>The segment of the table and the screens' memory</td></tr>
@@ -856,7 +857,7 @@ COOL resident.
 <table class="ref">
 <tr><th>Offset</th><th>Contents</th></tr>
 <tr><td>+0</td><td>Name: six characters, filled with spaces</td></tr>
-<tr><td>+6</td><td>Mode (the program writes it): 0 text, 1 graphics</td></tr>
+<tr><td>+6</td><td>Mode (the program writes it): 0 text, 1 graphics, 2 a drawing list (version 5)</td></tr>
 <tr><td>+7</td><td>Columns (text)</td></tr>
 <tr><td>+8</td><td>Rows (text)</td></tr>
 <tr><td>+9</td><td>Lent (the programs write it): 0, the screen's own program draws on it; otherwise another program has taken the screen for a while, and this is its mark</td></tr>
@@ -866,6 +867,24 @@ COOL resident.
 </table>
 <p>In text mode the memory holds a character and an attribute for each cell, as the video card's colour text mode does. In graphics mode it holds two bits a pixel (off, dim, half, bright, or on a tube of several colours its three: WEAPON has dim green, bright green and red), four pixels to a byte with the leftmost in the top bits, width/4 bytes a row. The screens' phosphor glows on for a moment after a pixel goes off.</p>
 <p>A program may take another's screen for a while, as FLIGHT takes RADAR while docking: it writes its mark in +9 and draws, and writes 0 when it is done. The screen's own program leaves the screen alone while +9 is not 0, and draws it afresh when it comes back.</p>
+<h3>Drawing Lists</h3>
+<p>In mode 2 a card of version 5 draws what a list says, whenever the list changes. The screen's memory (4096 bytes at least) starts with a word: where in that memory the list to show starts, or 0 for a dark screen. Write the next picture's list beside the one that is shown, and then its place in the word: no half made picture is ever seen, and the computer spends its time only on the list, not on the pixels. A list is one command after another, each a byte and what it needs; coordinates are signed words, in pixels from the top left corner, and angles are words, 65536 to the turn, 0 up and going clockwise. A 0 ends it.</p>
+<table class="ref">
+<tr><th>Command</th><th>What follows</th><th>Draws</th></tr>
+<tr><td>1</td><td>colour (byte, 0 to 15)</td><td>Nothing: the colour of what comes next</td></tr>
+<tr><td>2</td><td>x1, y1, x2, y2</td><td>A line</td></tr>
+<tr><td>3</td><td>x, y, width, height</td><td>A frame</td></tr>
+<tr><td>4</td><td>x, y, width, height</td><td>A filled box</td></tr>
+<tr><td>5</td><td>x, y, size (byte), the text, 0</td><td>Text: size 0 is 8 x 8, 1 is 8 x 16, 2 is 16 x 32</td></tr>
+<tr><td>6</td><td>x, y, radius</td><td>A circle</td></tr>
+<tr><td>7</td><td>x, y</td><td>Nothing: the middle that commands 8 to 12 go round (at first, the screen's)</td></tr>
+<tr><td>8</td><td>angle, from, to</td><td>A ray, between two distances from the middle</td></tr>
+<tr><td>9</td><td>radius, from, to (angles)</td><td>An arc; the same angle twice, the whole circle</td></tr>
+<tr><td>10</td><td>radius, from, to (angles)</td><td>A filled sector</td></tr>
+<tr><td>11</td><td>angle, distance, kind (byte)</td><td>A mark: 0 dot, 1 diamond, 2 circle, 3 cross, 4 brackets, 5 ship</td></tr>
+<tr><td>12</td><td>angle, distance, right, down (signed bytes), the text, 0</td><td>Small text, that far from the place</td></tr>
+</table>
+<p>Which colour each number is belongs to the screen; 0 is its ground. The bridge's screens (SCOPE, THREAT, STATUS) take nothing but lists, and their programs' sources, with the drawing routines in <code>GLASS.H</code>, are on that ship's diskette.</p>
 </section>
 
 <!-- ================================================================== -->
@@ -885,6 +904,15 @@ COOL resident.
 <h2 class="cmd">RWR<span>Threat warning</span></h2>
 <p>Draws the warning receiver's picture on the RWR screen, works the countermeasures dispenser and the jammer, and aims the jammer at the radar that has the ship locked.</p>
 <p>Buttons: chaff, flare, jammer (off, noise, deception if the model has it).</p>
+
+<h2 class="cmd">SCOPE<span>The bridge's radar</span></h2>
+<p>On the SCOPE screen, what the radar sees from above, the ship at the bottom and the bow up, with a list beside it and the target's figures. It puts together what three devices say of each contact: cyan, an echo; green, its radio says who it is; amber, a radar sweeps the ship from there (a ray: a jammer's noise); red, a radar from there has the ship locked. No colour says whose side anyone is on. Caught in an interdictor's beam, it shows the beam's wave over the generator's, and the pilot tunes the generator as with TUNE, which it stands in for. Keys: zoom in and out, the range. Needs a display card of version 5.</p>
+
+<h2 class="cmd">THREATS<span>The threat board</span></h2>
+<p>On the THREAT screen, every radar that looks at the ship, round it, as far out as the warning receiver guesses, and a list of what each is doing; under it what the ship has to answer with. With a missile coming it says from where, how long it has, which way to turn and what to throw: chaff at one a radar guides, flares at one whose launch nobody heard. RWR works the decoys and the jammer: THREATS only shows. Keys: zoom in and out, the range; sound, the receiver's tones. Needs a display card of version 5.</p>
+
+<h2 class="cmd">STATUS<span>The state of the ship</span></h2>
+<p>On the STATUS screen: the weapon chosen and what it has left, the speed and what was asked for, how the power is shared, the shield, the hull, the heat and the fuel. Needs a display card of version 5.</p>
 
 <h2 class="cmd">POWER<span>Power manager</span></h2>
 <p>Moves the power distributor's pips: a pip to systems, engines or weapons, from the others; evens them out; throws heat sinks.</p>
@@ -914,13 +942,16 @@ COOL resident.
 <tr><th>Program</th><th>Signature at 103h</th></tr>
 <tr><td>FLIGHT</td><td>XPFL18</td></tr>
 <tr><td>FIRECTL</td><td>XPFC17</td></tr>
-<tr><td>RWR</td><td>XPRW15</td></tr>
+<tr><td>RWR</td><td>XPRW16</td></tr>
 <tr><td>POWER</td><td>XPPW11</td></tr>
 <tr><td>COMMS</td><td>XPCM19</td></tr>
 <tr><td>DESK</td><td>XPDK10</td></tr>
 <tr><td>SCANNER</td><td>XPSC12</td></tr>
 <tr><td>FLEET</td><td>XPFT10</td></tr>
 <tr><td>TUNE</td><td>XPTU10</td></tr>
+<tr><td>SCOPE</td><td>XPSO10</td></tr>
+<tr><td>THREATS</td><td>XPTB10</td></tr>
+<tr><td>STATUS</td><td>XPSS10</td></tr>
 </table>
 <p>The last two characters are the version. Change them when you change a program, so that a new version is not taken for the old one; a program that finds another version of itself on the chain does not take it out.</p>
 </section>
@@ -1110,7 +1141,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <tr><td>190h</td><td>Laser: +2 status +3 heat +4 fire (write) +5 pulses +6 bolt speed +8 +10 +12 lead point (write) +14 show (write)</td></tr>
 <tr><td>1A0h</td><td>Rating plate: +2 to +14 accelerations; the whole plate at D000:1400</td></tr>
 <tr><td>1B0h</td><td>Power: +2 +3 +4 half pips (write all three, +4 last) +6 +7 +8 capacitors</td></tr>
-<tr><td>1C0h</td><td>Shield: +2 strength +3 status +4 time to restart</td></tr>
+<tr><td>1C0h</td><td>Shield: +2 strength +3 status +4 time to restart +5 hull</td></tr>
 <tr><td>1D0h</td><td>Heat: +2 percent +3 sinks left +4 throw (write) +5 status</td></tr>
 <tr><td>1E0h</td><td>Jammer: +2 mode +3 can do +4 +6 aim (write) +8 aimed (write) +9 status +10 power</td></tr>
 <tr><td>1F0h</td><td>Engine: +2 core +4 coolant +6 status / cooling (write) +7 thrust +8 cut-out +10 resume +12 diagnostic address (write) +14 its byte +15 service (write)</td></tr>

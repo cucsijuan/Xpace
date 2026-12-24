@@ -77,6 +77,7 @@ public static unsafe class Pc86
     [DllImport(Lib)] public static extern int pc_status(IntPtr pc);
     [DllImport(Lib)] private static extern IntPtr pc_error(IntPtr pc);
     [DllImport(Lib)] public static extern void pc_set_speed(IntPtr pc, uint ips);
+    [DllImport(Lib)] public static extern void pc_set_cpu(IntPtr pc, int model);
     [DllImport(Lib)] public static extern uint pc_speed(IntPtr pc);
     [DllImport(Lib)] public static extern void pc_run(IntPtr pc, double dtSeconds);
     [DllImport(Lib)] public static extern ulong pc_time_us(IntPtr pc);
@@ -138,6 +139,7 @@ public static unsafe class Pc86
     [DllImport(XbusLib)] public static extern byte* xbus_written_flags(IntPtr bus);
     [DllImport(XbusLib)] public static extern void xbus_raise_irq(IntPtr bus);
     [DllImport(XbusLib)] public static extern void xbus_render_text(byte* cells, int cols, int rows, byte* rgb);
+    [DllImport(XbusLib)] public static extern int xbus_render_list(byte* list, int size, int width, int height, byte* palette, byte* pixels, byte* rgb);
     [DllImport(XbusLib)] public static extern void xbus_render_graphics(byte* pixels, int width, int height, float* glow, float fade, float* palette, byte* rgb);
 
     // ---------- the microcontroller (xpace_native, native/mcu.c) ----------

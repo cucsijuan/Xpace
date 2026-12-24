@@ -90,17 +90,12 @@ public partial class FighterAi : Node
     [Export] public float LaserCone = 1.5f;             // degrees off the lead point a fixed laser fires within
     [Export] public double MissileInterval = 15;
     [Export] public float CloseRange = 500f;            // nearer than this it eases off
-    [Export] public double BreakSeconds = 4;
-    [Export] public double CountermeasureInterval = 1;
     [Export] public float JinkAmount = 0.5f;            // of the stick, while locked by a radar
-    [Export] public double JamSeconds = 6;              // the jammer stays on this long after the last lock on the ship
-    [Export] public float PlumeThreatRange = 4000f;
-    [Export] public float BearingRateThreat = 3f;       // degrees a second: a plume turning slower than this is coming at the ship
-    [Export] public float SightRange = 2000f;           // near enough to see where a missile points
+    /// <summary>How it minds its defences: warnings, jammer, chaff and flares.</summary>
+    public ThreatWatch Defence { get; private set; }
+    public float SightRange => Defence.SightRange;
     /// <summary>A contact slower than this (m/s) that it has not seen for itself is no missile's mark: it may be a dead hull.</summary>
     [Export] public float StillSpeed = 5f;
-    [Export] public float FlareRange = 2500f;           // flares go only once a heat seeker is this near (they burn 2 s)
-    [Export] public float SightCone = 15f;              // pointing within this of the ship: at it
     [Export] public float AvoidSeconds = 5f;            // the way ahead must be clear for this much flight
     [Export] public float BrakeShare = 0.7f;            // of the reverse thrust it counts on to stop
     [Export] public float CreepSpeed = 8f;              // m/s: never slower than this among rocks (a bump at it barely scratches)
@@ -163,7 +158,6 @@ public partial class FighterAi : Node
     private InterdictorDevice _interdictor;
     private readonly TrackReading _reading = new();
     private bool _interdictPulse;
-    private double _jamFor;
     private LauncherDevice _launcher;
     private LaserDevice _laser;
     private Datalink _link;
@@ -172,16 +166,13 @@ public partial class FighterAi : Node
     private readonly Dictionary<string, int> _held = new(), _rest = new();
     private readonly Queue<(string Button, int Wait)> _plan = new();
     private int _planWait;
-    private double _breakLeft, _sinceMissile = double.MaxValue, _sinceCountermeasure, _jinkLeft, _sinceLockPress, _sinceSeen = double.MaxValue;
-    private bool _breakFlares;
-    private float _threatRange;
+    private double _sinceMissile = double.MaxValue, _jinkLeft, _sinceLockPress, _sinceSeen = double.MaxValue;
     private Vector2 _jink;
-    private float _breakSide = 1;
     private Spot _lastSeen, _anchor, _waypoint;
     private bool _hasWaypoint, _told;
     private double _radarLeft, _radarLook;
     private Vector3 _toldVelocity;
-    private readonly Dictionary<RwrDevice.Contact, Queue<(double At, Vector3 Way, float Range)>> _plumes = new();
+    private IReadOnlyDictionary<string, double> _levels;
     private double _clock, _sinceSafePress = double.MaxValue;
     private readonly RandomNumberGenerator _rng = new() { Seed = 9001 };
 
@@ -200,8 +191,8 @@ public partial class FighterAi : Node
         GunCone *= By("gun_cone");
         LaserCone *= By("laser_cone");
         MissileInterval *= By("missile_interval");
-        CountermeasureInterval *= By("countermeasure_interval");
-        BearingRateThreat *= By("bearing_rate_threat");
+        _levels = levels;
+        Defence?.WorkedBy(levels);
         JinkAmount = MathF.Min(JinkAmount * By("jink_amount"), 1);
     }
 
@@ -222,6 +213,9 @@ public partial class FighterAi : Node
             _eyes ??= n as RockSensor;
             Job ??= n as IPilotJob;
         }
+        Defence = new ThreatWatch(_ship, _rwr, _jammer, _link, _rng, b => Press(b switch { ShipButton.Flare => "flare", ShipButton.Chaff => "chaff", _ => "jam" }));
+        if (_levels != null)
+            Defence.WorkedBy(_levels);
         _anchor = Spot.At(this, _ship.GlobalPosition);
         if (_radar != null && RadarUse == RadarUse.WhenNeeded)
             _radar.Powered = false;
@@ -238,22 +232,20 @@ public partial class FighterAi : Node
         {
             Doing = "wrecked";
             Target = null;
-            _breakLeft = 0;
+            Defence.Forget();
             _controls = Buttons(c);
             return;
         }
         _reading.Take(this, _radar?.Locked, _radar?.Locked != null ? _radar.TrackPosition : Vector3.Zero, dt);
         _sinceMissile += delta;
-        _sinceCountermeasure += delta;
         _sinceLockPress += delta;
         _sinceSeen += delta;
         _sinceSafePress += delta;
         _sinceChase += delta;
 
         KeepRadar(delta);
-        Threats();
-        Jam(delta);
-        if (_breakLeft > 0)
+        Defence.Look(delta);
+        if (Defence.Breaking)
         {
             Break(ref c, delta);
             Avoid(ref c, delta);
@@ -589,81 +581,14 @@ public partial class FighterAi : Node
 
     // ---------- threats ----------
 
-    /// <summary>What its warning receiver says, weighed: a launch at it, or a plume coming its way.</summary>
-    private void Threats()
-    {
-        if (_rwr == null)
-            return;
-        if (_rwr.LaunchWarning)
-            Threatened(flares: false, _rwr.Contacts.FirstOrDefault(x => x.Launch));
-        foreach (RwrDevice.Contact m in _rwr.Contacts.Where(x => x.IsMissile))
-        {
-            if (IsInstanceValid(m.Missile) && _link?.Knows(m.Missile.Shooter) == true)
-                continue;                               // a friend said it fired that one
-            Vector3 way = _ship.GlobalBasis * new Vector3(MathF.Sin(m.Bearing), 0, -MathF.Cos(m.Bearing));
-            if (!_plumes.TryGetValue(m, out var seen))
-                _plumes[m] = seen = new Queue<(double, Vector3, float)>();
-            seen.Enqueue((_clock, way, m.Range));
-            while (seen.Count > 1 && _clock - seen.Peek().At > 1)
-                seen.Dequeue();
-            (double at, Vector3 thenWay, float thenRange) = seen.Peek();
-            double span = _clock - at;
-            // Near enough, it sees where the missile points; further out it only has the plume's bearing and how bright it grows
-            bool coming = m.Range < SightRange
-                ? IsInstanceValid(m.Missile) &&
-                  Mathf.RadToDeg((m.Missile.Velocity - _ship.LinearVelocity).AngleTo(_ship.GlobalPosition - m.Missile.GlobalPosition)) < SightCone
-                : span > 0.5 && m.Range < PlumeThreatRange && m.Range < thenRange &&
-                  Mathf.RadToDeg(thenWay.AngleTo(way)) / span < BearingRateThreat;
-            if (coming)
-                Threatened(flares: true, m);
-        }
-        foreach (RwrDevice.Contact gone in _plumes.Keys.Where(k => !_rwr.Contacts.Contains(k)).ToList())
-            _plumes.Remove(gone);
-    }
-
-    /// <summary>
-    /// The jammer, by its button (the warning receiver's program works it):
-    /// on while a radar has the ship locked, and for a while after;
-    /// deceiving if it can, else noise. Off the rest of the time: it would
-    /// tell everyone where the ship is.
-    /// </summary>
-    private void Jam(double delta)
-    {
-        if (_jammer == null || _rwr == null)
-            return;
-        JamMode want = JamMode.Off;
-        if (_rwr.LockWarning || _rwr.LaunchWarning)
-            _jamFor = JamSeconds;
-        else
-            _jamFor -= delta;
-        if (_jamFor > 0)
-            want = _jammer.Spec?.Deception == true ? JamMode.Deception : JamMode.Noise;
-        if (_jammer.Mode != want)
-            Press("jam");
-    }
-
-    private void Threatened(bool flares, RwrDevice.Contact from)
-    {
-        if (_breakLeft <= 0)
-            _breakSide = from == null ? (_rng.Randf() < 0.5f ? -1 : 1) : from.Bearing >= 0 ? 1 : -1;
-        _breakLeft = BreakSeconds;
-        _breakFlares = flares;
-        _threatRange = from?.Range ?? 0;
-    }
-
     /// <summary>Across the missile's line of sight, as hard as it turns, motor full; flares against a heat seeker, chaff against a radar's.</summary>
     private void Break(ref PilotControls c, double delta)
     {
-        _breakLeft -= delta;
-        Doing = _breakFlares ? "breaking (flares)" : "breaking (chaff)";
-        c.Roll = 0.6f * _breakSide;
+        Doing = Defence.Flares ? "breaking (flares)" : "breaking (chaff)";
+        c.Roll = 0.6f * Defence.Side;
         c.Pitch = 1;
         c.Throttle = 1;
-        if (_sinceCountermeasure >= CountermeasureInterval && (!_breakFlares || _threatRange < FlareRange))
-        {
-            _sinceCountermeasure = 0;
-            Press(_breakFlares ? "flare" : "chaff");
-        }
+        Defence.Counter(delta);
     }
 
     // ---------- flying ----------

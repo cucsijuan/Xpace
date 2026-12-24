@@ -15,6 +15,10 @@ public enum MountKinds
     Turret = 2,
     /// <summary>A missile pylon (<see cref="PylonSpec"/>).</summary>
     Missile = 4,
+    /// <summary>The ship's computer (<see cref="Computer.ComputerSpec"/>), in its socket inside (<see cref="Fittings.Sockets"/>).</summary>
+    Computer = 8,
+    /// <summary>Its display card (<see cref="DisplayCardSpec"/>), likewise.</summary>
+    Display = 16,
 }
 
 /// <summary>
@@ -98,6 +102,8 @@ public partial class Hardpoint : Marker3D
         LaserSpec laser => (accepts & MountKinds.Fixed) != 0 && laser.Size <= size,
         TurretSpec turret => (accepts & MountKinds.Turret) != 0 && turret.Size <= size,
         PylonSpec pylon => (accepts & MountKinds.Missile) != 0 && pylon.Size <= size,
+        Xpace.Computer.ComputerSpec => (accepts & MountKinds.Computer) != 0,
+        DisplayCardSpec => (accepts & MountKinds.Display) != 0,
         _ => false,
     };
 

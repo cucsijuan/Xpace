@@ -1,31 +1,25 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/interiors/kit/space/bridge_chair_captain_01.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/cockpits/captain_console.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/cockpits/pilot.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/OnFoot/ShipSeat.cs" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/characters/walker.tscn" id="5"]
-[ext_resource type="Script" path="res://scripts/Cockpit/CruiseHum.cs" id="6"]
-[ext_resource type="Script" path="res://scripts/Cockpit/RadioVoice.cs" id="7"]
-[ext_resource type="Script" path="res://scripts/Cockpit/RwrTone.cs" id="8"]
 
 [node name="CaptainSeat" type="Node3D"]
 
 [node name="Chair" parent="." instance=ExtResource("1")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Console" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
-
 [node name="Eye" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, -0.2)
 
 [node name="Exit" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 1.15)
 
 [node name="Place" type="Marker3D" parent="."]
 
 [node name="Pilot" parent="." node_paths=PackedStringArray("Eye") instance=ExtResource("3")]
+ReachMetres = 3.0
 Eye = NodePath("../Eye")
 LeverStays = true
 
@@ -34,17 +28,5 @@ script = ExtResource("4")
 Pilot = NodePath("../Pilot")
 WalkerScene = ExtResource("5")
 Exit = NodePath("../Exit")
+BoardDistance = 0.65
 Place = NodePath("../Place")
-BoardDistance = 1.6
-
-[node name="Hum" type="AudioStreamPlayer" parent="."]
-script = ExtResource("6")
-ShipPath = NodePath("")
-
-[node name="Voice" type="AudioStreamPlayer" parent="."]
-script = ExtResource("7")
-RadioPath = NodePath("")
-
-[node name="RwrTone" type="AudioStreamPlayer" parent="."]
-script = ExtResource("8")
-RwrPath = NodePath("")

@@ -7,9 +7,12 @@
 [ext_resource type="Script" uid="uid://c2vctpjj0ce8" path="res://scripts/Computer/ShipComputer.cs" id="8_computer"]
 [ext_resource type="Script" uid="uid://ddb4d5eq3ibf1" path="res://scripts/Ship/DisplayDevice.cs" id="9_display"]
 [ext_resource type="Script" uid="uid://b4gjqqy4j5n51" path="res://scripts/Ship/DisplayScreen.cs" id="10_screen"]
-[ext_resource type="Resource" path="res://assets/ship/displays/radar.tres" id="11_radar_screen"]
-[ext_resource type="Resource" path="res://assets/ship/displays/weapon.tres" id="12_weapon_screen"]
-[ext_resource type="Resource" path="res://assets/ship/displays/rwr.tres" id="13_rwr_screen"]
+[ext_resource type="Resource" path="res://assets/ship/displays/scope.tres" id="11_scope"]
+[ext_resource type="Resource" path="res://assets/ship/displays/threat.tres" id="12_threat"]
+[ext_resource type="Resource" path="res://assets/ship/displays/status.tres" id="13_status"]
+[ext_resource type="Resource" path="res://assets/ship/displays/comms.tres" id="comms_screen"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc16.tres" id="card"]
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc186.tres" id="computer_model"]
 [ext_resource type="Script" uid="uid://ohp60d4evcwd" path="res://scripts/Ship/LaserDevice.cs" id="14_laser"]
 [ext_resource type="Script" uid="uid://c4xgxkaeap2pe" path="res://scripts/Ship/RadarDevice.cs" id="15_radar"]
 [ext_resource type="Script" uid="uid://co14mxnlyoaws" path="res://scripts/Space/RadarEmitter.cs" id="16_emitter"]
@@ -42,6 +45,8 @@
 [ext_resource type="Resource" path="res://assets/voices/operator_m3/voice.tres" id="voice"]
 [ext_resource type="Script" path="res://scripts/Interiors/ShipInterior.cs" id="interior"]
 [ext_resource type="Script" path="res://scripts/Interiors/ShipCrew.cs" id="crew"]
+[ext_resource type="Script" path="res://scripts/Ship/DefenceOfficer.cs" id="officer"]
+[ext_resource type="Script" path="res://scripts/Net/ScreenRelay.cs" id="relay"]
 
 [sub_resource type="SphereMesh" id="ShieldSphere"]
 radius = 1.0
@@ -62,10 +67,13 @@ Spec = ExtResource("generator")
 
 [node name="ShipComputer" type="Node" parent="Systems"]
 script = ExtResource("8_computer")
+Spec = ExtResource("computer_model")
+DiskPath = "res://disks/bridge.img"
 
 [node name="Display" type="Node" parent="Systems"]
 script = ExtResource("9_display")
-Screens = Array[ExtResource("10_screen")]([ExtResource("11_radar_screen"), ExtResource("12_weapon_screen"), ExtResource("13_rwr_screen")])
+Screens = Array[ExtResource("10_screen")]([ExtResource("comms_screen"), ExtResource("11_scope"), ExtResource("12_threat"), ExtResource("13_status")])
+Spec = ExtResource("card")
 
 [node name="Engine" type="Node" parent="Systems"]
 script = ExtResource("46_engine")
@@ -171,6 +179,12 @@ Voice = ExtResource("voice")
 
 [node name="Crew" type="Node" parent="."]
 script = ExtResource("crew")
+
+[node name="FirstOfficer" type="Node" parent="."]
+script = ExtResource("officer")
+
+[node name="Screens" type="Node" parent="."]
+script = ExtResource("relay")
 
 [node name="Interior" type="Node3D" parent="." node_paths=PackedStringArray("Outside")]
 script = ExtResource("interior")

@@ -36,6 +36,7 @@ public partial class ShipCrew : Node, ICrewed
     private ShipBody _ship;
     private ShipInterior _interior;
     private DutyPost[] _desks = System.Array.Empty<DutyPost>();
+    private bool _insideToo;
     private double _sinceLook, _sinceAsk = 1e9;
     private bool _lost;
 
@@ -44,6 +45,13 @@ public partial class ShipCrew : Node, ICrewed
         _ship = ShipBody.Of(this);
         _ship.People = this;
         _interior = _ship.Find<ShipInterior>();
+        Desks();
+    }
+
+    // The posts to be seen at: the interior's once it is made
+    private void Desks()
+    {
+        _insideToo = _interior?.Root != null;
         _desks = _ship.FindChildren("*", "", true, false).OfType<DutyPost>().ToArray();
     }
 
@@ -79,7 +87,7 @@ public partial class ShipCrew : Node, ICrewed
             };
             universe.State.People[person.Id] = person;
         }
-        Crews.Board(crewed, person.Id, place.Id).Compartment = _desks.Any(d => d.Post == post) ? HangarRoom : "";
+        Crews.Board(crewed, person.Id, place.Id).Compartment = place.Post.Room;
         Crews.Take(crewed, place.Id, person.Id);
         Told();
         return person;
@@ -192,6 +200,14 @@ public partial class ShipCrew : Node, ICrewed
         }
     }
 
+    /// <summary>The one of the crew at a post, or null (nobody, a player, or the universe is another machine's).</summary>
+    public PersonRecord PersonAt(string post) =>
+        Universe.Current is { IsGuest: false } universe && Known?.FirstOrDefault(m => IsCrew(m) && IsAt(m, post)) is CrewMember m ? universe.State.People.GetValueOrDefault(m.Actor) : null;
+
+    /// <summary>A player is at a post with the ship's panels at hand, as the list has it (the universe's owner).</summary>
+    public bool AtPanels(string player) =>
+        Known?.FirstOrDefault(m => m.Actor == player) is CrewMember m && m.At != "" && Crews.PlaceOf(Spec, m.At)?.Post?.AtPanels == true;
+
     // The post this machine's player is at, or ""
     private string MyPost()
     {
@@ -204,6 +220,8 @@ public partial class ShipCrew : Node, ICrewed
 
     private void ShowThem()
     {
+        if (!_insideToo && _interior?.Root != null)
+            Desks();
         List<CrewMember> people = Known;
         foreach (DutyPost desk in _desks)
         {

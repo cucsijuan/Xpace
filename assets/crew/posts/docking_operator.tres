@@ -6,3 +6,4 @@
 script = ExtResource("1_s")
 Id = "docking_operator"
 Name = "Docking operator"
+Room = "hangar"

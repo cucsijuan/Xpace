@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ComputerSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Computer/ComputerSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "SC-186"
+Price = 12000
+Processor = 1
+Megahertz = 10.0
+InstructionsPerSecond = 1600000

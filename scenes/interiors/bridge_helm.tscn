@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interiors/captain_seat.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/officer_seat.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/bridge_desk.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/controls/drives/disk_drive.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/scope_monitor.tscn" id="scope_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/status_monitor.tscn" id="status_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/threat_monitor.tscn" id="threat_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/computer_monitor.tscn" id="computer_monitor"]
+[ext_resource type="PackedScene" path="res://scenes/panels/bridge/comms_monitor.tscn" id="comms_monitor"]
+[ext_resource type="PackedScene" path="res://assets/ship/bridge/housings.glb" id="housings"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="atlas"]
+
+[node name="BridgeHelm" type="Node3D"]
+
+[node name="Captain" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 0.91, 4.75)
+
+[node name="FirstOfficer" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.91, 4.75)
+
+[node name="Desk" parent="." instance=ExtResource("3")]
+
+[node name="Housings" parent="." instance=ExtResource("housings")]
+
+[node name="Paint" type="Node" parent="Housings"]
+script = ExtResource("paint")
+Material = ExtResource("atlas")
+
+[node name="Scope" parent="." instance=ExtResource("scope_monitor")]
+transform = Transform3D(1, -0, 0, 0, 0.927184, 0.374607, -0, -0.374607, 0.927184, -0.68, 1.98, 3.08)
+
+[node name="Status" parent="." instance=ExtResource("status_monitor")]
+transform = Transform3D(1, -0, 0, 0, 0.927184, 0.374607, -0, -0.374607, 0.927184, 0, 1.97, 3.04)
+
+[node name="Threats" parent="." instance=ExtResource("threat_monitor")]
+transform = Transform3D(1, -0, 0, 0, 0.927184, 0.374607, -0, -0.374607, 0.927184, 0.68, 1.98, 3.08)
+
+[node name="Computer" parent="." instance=ExtResource("computer_monitor")]
+transform = Transform3D(0.573576, -0.50432, 0.645501, 0, 0.788011, 0.615661, -0.819152, -0.353129, 0.451984, -1.627, 1.92, 4.144)
+
+[node name="Comms" parent="." instance=ExtResource("comms_monitor")]
+transform = Transform3D(0.573576, 0.50432, -0.645501, 0, 0.788011, 0.615661, 0.819152, -0.353129, 0.451984, 1.627, 1.92, 4.144)
+
+[node name="DriveA" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.200752, -0.286703, 0, 0, 0, 0.35, -0.286703, -0.200752, 0, -1.499, 1.704, 4.319)
+Unit = 0
+
+[node name="DriveB" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.200752, -0.286703, 0, 0, 0, 0.35, -0.286703, -0.200752, 0, -1.419, 1.704, 4.205)

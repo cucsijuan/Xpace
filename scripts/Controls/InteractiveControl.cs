@@ -54,6 +54,9 @@ public abstract partial class InteractiveControl : Node3D, IInteractive
     /// <summary>What it works: a path from the host (the ship).</summary>
     [Export] public NodePath Target = "";
 
+    /// <summary>Or the very node it works, when it is in the same scene (a seat's own sounds): it goes before <see cref="Target"/>.</summary>
+    [Export] public Node Works;
+
     /// <summary>Radius of the clickable sphere around this node, metres.</summary>
     [Export] public float Radius = 0.025f;
 
@@ -93,6 +96,8 @@ public abstract partial class InteractiveControl : Node3D, IInteractive
     {
         get
         {
+            if (Works != null)
+                return Works;
             if (_target == null || !IsInstanceValid(_target))
                 _target = Host == null || Target == null || Target.IsEmpty ? null : Host.GetNodeOrNull(Target);
             return _target;

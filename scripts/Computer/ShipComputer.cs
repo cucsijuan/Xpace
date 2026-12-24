@@ -45,8 +45,32 @@ public partial class ShipComputer : Node, IRearmable
     /// <summary>pc86 built-in monitor (0 mono VGA, 1 color VGA, 2 CGA, 3 multisync).</summary>
     [Export] public int MonitorModel = Pc86.MonitorVgaColor;
 
-    /// <summary>Instructions per second; 400,000 is a 4.77 MHz 8088.</summary>
+    /// <summary>Instructions per second; 400,000 is a 4.77 MHz 8088. A model (<see cref="Spec"/>) has its own.</summary>
     [Export] public uint InstructionsPerSecond = 400_000;
+
+    /// <summary>The computer's model; none, the plain one every ship comes with.</summary>
+    [Export]
+    public ComputerSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (_pc != IntPtr.Zero)
+                Fit();
+        }
+    }
+
+    /// <summary>Instructions a second it runs at.</summary>
+    public uint Speed => _spec?.InstructionsPerSecond ?? InstructionsPerSecond;
+
+    private ComputerSpec _spec;
+
+    private void Fit()
+    {
+        Pc86.pc_set_cpu(_pc, (int)(_spec?.Processor ?? Processor.I8086));
+        Pc86.pc_set_speed(_pc, Speed);
+    }
 
     [Export] public bool PowerOnAtStart = true;
 
@@ -102,7 +126,7 @@ public partial class ShipComputer : Node, IRearmable
         Bus = new ShipBus();
         Pc86.pc_insert_card(_pc, 2, Bus.Card);
         Pc86.pc_connect_keyboard(_pc, _keyboard);
-        Pc86.pc_set_speed(_pc, InstructionsPerSecond);
+        Fit();
 
         // Tests run the game's scenes with the factory software, and never touch the pilot's diskettes
         if (!IsInsideTree() || (GetTree().CurrentScene?.SceneFilePath ?? "").StartsWith("res://tests/"))

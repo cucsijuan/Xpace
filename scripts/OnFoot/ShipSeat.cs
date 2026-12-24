@@ -33,6 +33,8 @@ public partial class ShipSeat : Node, IWalkerUse
     [Export] public Node3D Place;
     /// <summary>The post it is (<c>ShipSpec.Posts</c>), for the crew's records: who sits here is at it.</summary>
     [Export] public string Post = "pilot";
+    /// <summary>What sitting down in it is called, for whoever stands at it.</summary>
+    [Export] public string Prompt = "sit at the controls";
 
     /// <summary>The interior it is in, or null (a cockpit).</summary>
     public ShipInterior Interior { get; private set; }
@@ -121,7 +123,7 @@ public partial class ShipSeat : Node, IWalkerUse
 
     public string Offer(Walker walker) =>
         walker.GlobalPosition.DistanceTo(ExitPoint) >= BoardDistance ? null
-        : Interior != null ? (Free ? "sit at the controls" : null)
+        : Interior != null ? (Free ? Prompt : null)
         : walker == Walker ? "board the ship" : null;
 
     public void Use(Walker walker)
@@ -132,8 +134,8 @@ public partial class ShipSeat : Node, IWalkerUse
             SitDown(walker);
     }
 
-    // The ship is flown by the machine it is on, and nobody else sits here
-    private bool Free => Pilot != null && !Pilot.Seated && _ship?.Wrecked == false && !Net.NetBody.IsPuppet(_ship) &&
+    // The ship is flown by the machine it is on (the other posts are anyone's), and nobody else sits here
+    private bool Free => Pilot != null && !Pilot.Seated && _ship?.Wrecked == false && !(Pilot.Flies && Net.NetBody.IsPuppet(_ship)) &&
                          _ship.People?.FreeForMe(Post) != false;
 
     /// <summary>Somebody took the seat here, or got up (the post's place, taken).</summary>

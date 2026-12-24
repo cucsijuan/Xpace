@@ -17,7 +17,8 @@ namespace Xpace.Ship;
 ///
 /// Registers: +0 type 13  +2 strength, 0 to 255 full  +3 status (bit 0 up,
 /// bit 1 building back, bit 2 collapsed)  +4 quarter seconds until it
-/// starts again (collapsed)
+/// starts again (collapsed)  +5 what is left of the hull, 0 to 255 (version 2:
+/// the strain gauges in its frames)
 /// </summary>
 public partial class ShieldDevice : Node, IShipDevice, IRearmable
 {
@@ -44,6 +45,7 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     private GeometryInstance3D _bubble;
     private PowerDevice _power;
     private bool _building;
+    private ShipHull _hull;
     private ShipBody _ship;
 
     public override void _Ready()
@@ -83,10 +85,12 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     {
         ShipBus bus = ship.Computer.Bus;
         bus[Slot, 0] = Type;
-        bus[Slot, 1] = 1;
+        bus[Slot, 1] = 2;
         bus[Slot, 2] = (byte)Math.Round(Fraction * 255);
         bus[Slot, 3] = (byte)((Points > 0 && !Collapsed ? 1 : 0) | (_building ? 2 : 0) | (Collapsed ? 4 : 0));
         bus[Slot, 4] = (byte)Math.Min(255, Math.Ceiling(_collapsedFor * 4));
+        _hull ??= ship.Find<ShipHull>();
+        bus[Slot, 5] = (byte)Math.Round((_hull?.Fraction ?? 1) * 255);
     }
 
     public void AfterStep(ShipBody ship, double delta)

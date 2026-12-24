@@ -57,7 +57,8 @@ public sealed class FittingPiece
 /// takes a piece off a hardpoint into their locker here (<see cref="StationRecord.Lockers"/>), or fits one from the
 /// locker (what was on that hardpoint goes to the locker). A hardpoint takes a piece of its size or smaller, of the
 /// kinds it accepts (<see cref="Hardpoint.Fits"/>); a ship has one turret, and keeps rails for the missiles it has
-/// aboard (a pylon carrying them can't come off). The pilot's record keeps what is fitted
+/// aboard (a pylon carrying them can't come off). The sockets inside, the computer's and the display card's
+/// (<see cref="Fittings.Sockets"/>), change what is in them for another and are never left empty. The pilot's record keeps what is fitted
 /// (<see cref="ShipRecord.Fittings"/>), and the ship follows it (<see cref="PilotShip"/>, which restarts the ship's
 /// computer so its programs see the new fit). Only the universe's owner does it, like the market.
 /// </summary>
@@ -75,7 +76,7 @@ public static class FittingDesk
         Node3D ship = universe.ShipOf(pilotId);
         bool docked = market.Radio.DockedHere(ship);
         ShipSpec hull = ResourceLoader.Exists(pilot.Ship.Hull) ? Xpace.World.ResourceCache.Load<ShipSpec>(pilot.Ship.Hull) : null;
-        HardpointPlace[] places = Fittings.Places(hull);
+        HardpointPlace[] places = Fittings.Places(hull).Concat(Fittings.Sockets.Where(s => Fittings.Of(hull).ContainsKey(s.Name))).ToArray();
         Dictionary<string, Resource> fitted = Fittings.Of(hull, pilot.Ship);
         HardpointPlace place = places.FirstOrDefault(p => p.Name == request.Place);
         string message = "";
@@ -91,6 +92,8 @@ public static class FittingDesk
             {
                 if (fitted.GetValueOrDefault(place.Name) is not Outfit old)
                     message = market.EmptyText;
+                else if (Fittings.IsSocket(place.Name))
+                    message = string.Format(market.NeededText, old.Model);
                 else if (RailsWith(fitted, place.Name, null) < Universe.MissilesAboard(pilot))
                     message = string.Format(market.RailsFullText, Universe.MissilesAboard(pilot), RailsWith(fitted, place.Name, null));
                 else

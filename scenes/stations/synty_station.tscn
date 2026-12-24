@@ -65,6 +65,54 @@
 [ext_resource type="Resource" path="res://assets/recipes/gun_1.tres" id="recipe_gun_1"]
 [ext_resource type="Resource" path="res://assets/recipes/pyl_1.tres" id="recipe_pyl_1"]
 [ext_resource type="Resource" path="res://assets/recipes/rounds_1.tres" id="recipe_rounds_1"]
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc5.tres" id="33_sc_5"]
+[ext_resource type="Resource" path="res://assets/recipes/sc_5.tres" id="recipe_sc_5"]
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc186.tres" id="33_sc_186"]
+[ext_resource type="Resource" path="res://assets/recipes/sc_186.tres" id="recipe_sc_186"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="33_dc_3"]
+[ext_resource type="Resource" path="res://assets/recipes/dc_3.tres" id="recipe_dc_3"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc16.tres" id="33_dc_16"]
+[ext_resource type="Resource" path="res://assets/recipes/dc_16.tres" id="recipe_dc_16"]
+
+[sub_resource type="Resource" id="Works_sc_5"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_sc_5")
+PerHour = 0.25
+
+[sub_resource type="Resource" id="Arms_sc_5"]
+script = ExtResource("33_outfit")
+Item = ExtResource("33_sc_5")
+Stock = 1
+
+[sub_resource type="Resource" id="Works_sc_186"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_sc_186")
+PerHour = 0.25
+
+[sub_resource type="Resource" id="Arms_sc_186"]
+script = ExtResource("33_outfit")
+Item = ExtResource("33_sc_186")
+Stock = 1
+
+[sub_resource type="Resource" id="Works_dc_3"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_dc_3")
+PerHour = 0.25
+
+[sub_resource type="Resource" id="Arms_dc_3"]
+script = ExtResource("33_outfit")
+Item = ExtResource("33_dc_3")
+Stock = 1
+
+[sub_resource type="Resource" id="Works_dc_16"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_dc_16")
+PerHour = 0.25
+
+[sub_resource type="Resource" id="Arms_dc_16"]
+script = ExtResource("33_outfit")
+Item = ExtResource("33_dc_16")
+Stock = 1
 
 [sub_resource type="Resource" id="Works_hydrogen"]
 script = ExtResource("factory_line")
@@ -329,8 +377,8 @@ Voices = Array[ExtResource("20_voice_pack")]([ExtResource("16_voice_f1"), ExtRes
 [node name="Market" type="Node" parent="."]
 script = ExtResource("30_market")
 Goods = Array[ExtResource("31_market_good")]([SubResource("Market_energy"), SubResource("Market_water"), SubResource("Market_food"), SubResource("Market_iron"), SubResource("Market_medicines"), SubResource("Market_metals"), SubResource("Market_machinery"), SubResource("Market_chips"), SubResource("Market_copper"), SubResource("Market_electronics"), SubResource("Market_hydrogen")])
-Outfits = Array[ExtResource("33_outfit")]([SubResource("Arms_msl"), SubResource("Arms_ir"), SubResource("Arms_ir2"), SubResource("Arms_ir3"), SubResource("Arms_chaff"), SubResource("Arms_flare"), SubResource("Arms_rounds"), SubResource("Arms_lsr"), SubResource("Arms_gun"), SubResource("Arms_pyl")])
-Factories = Array[ExtResource("factory_line")]([SubResource("Market_works_solar"), SubResource("Works_hydrogen"), SubResource("Works_machinery"), SubResource("Works_electronics"), SubResource("Works_msl_1"), SubResource("Works_ir_1"), SubResource("Works_ir_2"), SubResource("Works_ir_3"), SubResource("Works_chaff_1"), SubResource("Works_flare_1"), SubResource("Works_lsr_1"), SubResource("Works_gun_1"), SubResource("Works_pyl_1"), SubResource("Works_rounds_1")])
+Outfits = Array[ExtResource("33_outfit")]([SubResource("Arms_msl"), SubResource("Arms_ir"), SubResource("Arms_ir2"), SubResource("Arms_ir3"), SubResource("Arms_chaff"), SubResource("Arms_flare"), SubResource("Arms_rounds"), SubResource("Arms_lsr"), SubResource("Arms_gun"), SubResource("Arms_pyl"), SubResource("Arms_sc_5"), SubResource("Arms_sc_186"), SubResource("Arms_dc_3"), SubResource("Arms_dc_16")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Market_works_solar"), SubResource("Works_hydrogen"), SubResource("Works_machinery"), SubResource("Works_electronics"), SubResource("Works_msl_1"), SubResource("Works_ir_1"), SubResource("Works_ir_2"), SubResource("Works_ir_3"), SubResource("Works_chaff_1"), SubResource("Works_flare_1"), SubResource("Works_lsr_1"), SubResource("Works_gun_1"), SubResource("Works_pyl_1"), SubResource("Works_rounds_1"), SubResource("Works_sc_5"), SubResource("Works_sc_186"), SubResource("Works_dc_3"), SubResource("Works_dc_16")])
 
 [node name="Lockers" type="Node" parent="."]
 script = ExtResource("40_lockers")

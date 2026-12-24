@@ -26,6 +26,15 @@ public interface INetEntity
     void TakeHit(HitEvent hit);
 }
 
+/// <summary>What a player aboard works on a ship's panels (<see cref="Session.Work"/>).</summary>
+public enum ShipWork : byte
+{
+    /// <summary>One of its buttons (<see cref="Xpace.Ship.ShipButton"/>).</summary>
+    Button,
+    /// <summary>A key of one of its screens (which, <see cref="Xpace.Ship.DisplayKey"/>).</summary>
+    Key,
+}
+
 /// <summary>
 /// Network ids: the owning peer in the top 4 bits, then 12 bits of its own.
 /// 0 is the peer's player ship; the host numbers the ships in its scene
@@ -111,7 +120,8 @@ public sealed class Session
     private const byte KindSnapshot = 1, KindFire = 2, KindHit = 3, KindPing = 4, KindPong = 5,
                        KindSpawn = 6, KindDespawn = 7, KindBlast = 8, KindDrop = 9, KindDelta = 10, KindAck = 11, KindRadio = 12,
                        KindRadioState = 13, KindRequest = 14, KindCleared = 15, KindDock = 16, KindPilot = 17, KindDocument = 18,
-                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24, KindQueued = 25, KindBeside = 26;
+                       KindAsk = 19, KindWalker = 20, KindPlace = 21, KindThicken = 22, KindFitting = 23, KindName = 24, KindQueued = 25, KindBeside = 26,
+                       KindWork = 27, KindScreen = 28;
 
     /// <summary>The longest fitting message taken (hardpoint names and model paths).</summary>
     public const int MaxFittingBytes = 1024;
@@ -191,6 +201,11 @@ public sealed class Session
     public event Action<INetEntity, string, int, int> DockQueued;
     /// <summary>An interdictor on another machine has its beam on this ship: the density it adds.</summary>
     public event Action<INetEntity, float, byte> Thickened;
+
+    /// <summary>Someone aboard works a panel of a ship: who (the host's word for it), the ship, what, which, the value.</summary>
+    public event Action<byte, ushort, ShipWork, byte, byte> Worked;
+    /// <summary>What a screen of a ship another machine moves shows: from whom, the ship, the screen, its contents packed.</summary>
+    public event Action<byte, ushort, byte, byte[]> ScreenShown;
 
     /// <summary>The host opened or shut a station's dock (the station, the dock, open).</summary>
     public event Action<string, int, bool> DockChanged;
@@ -652,6 +667,32 @@ public sealed class Session
         if (owner != LocalPeer)
             Send(IsHost ? owner : HostPeer, KindThicken, body.ToArray(), reliable: false);
     }
+
+    /// <summary>The player here works a panel of a ship another machine moves: its owner is told, through the host.</summary>
+    public void Work(ushort ship, ShipWork what, byte which, byte value)
+    {
+        byte owner = NetIds.Owner(ship);
+        if (owner != LocalPeer)
+            Send(IsHost ? owner : HostPeer, KindWork, new[] { (byte)ship, (byte)(ship >> 8), (byte)what, which, value }, reliable: true);
+    }
+
+    /// <summary>What a screen of a ship moved here shows, packed, for a player aboard on another machine (a guest: for the host to pass on).</summary>
+    public void SendScreen(byte peer, ushort ship, byte screen, byte[] packed)
+    {
+        int count = Math.Max(1, (packed.Length + PartBytes - 1) / PartBytes);
+        if (count > 255)
+            return;
+        byte number = ++_screensSent;
+        for (int i = 0; i < count; i++)
+        {
+            var body = new List<byte> { (byte)ship, (byte)(ship >> 8), screen, number, (byte)i, (byte)count };
+            body.AddRange(packed[(i * PartBytes)..Math.Min(packed.Length, (i + 1) * PartBytes)]);
+            Send(peer, KindScreen, body.ToArray(), reliable: true);
+        }
+    }
+
+    private byte _screensSent;
+    private readonly Dictionary<(ushort, byte), (byte Number, byte[][] Parts)> _screenParts = new();
 
     /// <summary>The host: a station's dock opens or shuts, on every machine.</summary>
     public void Dock(string station, int dock, bool open)
@@ -1170,6 +1211,32 @@ public sealed class Session
                         Send(NetIds.Owner(thick), KindThicken, body, reliable: false);
                 }
                 break;
+
+            case KindWork:
+                if (body.Length == 5 && (IsHost || peer == HostPeer))
+                    Worked?.Invoke(peer, BitConverter.ToUInt16(body, 0), (ShipWork)body[2], body[3], body[4]);
+                break;
+
+            case KindScreen:
+            {
+                if (body.Length < 6 || !theirs(BitConverter.ToUInt16(body, 0)))
+                    return;
+                var key = (BitConverter.ToUInt16(body, 0), body[2]);
+                byte number = body[3], part = body[4], count = body[5];
+                if (part >= count)
+                    return;
+                if (!_screenParts.TryGetValue(key, out var pieces) || pieces.Number != number || pieces.Parts.Length != count)
+                    _screenParts[key] = pieces = (number, new byte[count][]);
+                pieces.Parts[part] = body[6..];
+                if (Array.IndexOf(pieces.Parts, null) >= 0)
+                    return;
+                _screenParts.Remove(key);
+                var packed = new List<byte>();
+                foreach (byte[] p in pieces.Parts)
+                    packed.AddRange(p);
+                ScreenShown?.Invoke(peer, key.Item1, key.Item2, packed.ToArray());
+                break;
+            }
 
             case KindCleared:
                 if (!IsHost && peer == HostPeer && body.Length == 4 + Radio.CallsignLength &&
