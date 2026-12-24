@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://scripts/Space/StationMarket.cs" id="market"]
 [ext_resource type="Script" path="res://scripts/Space/StationLockers.cs" id="lockers"]
 [ext_resource type="Script" path="res://scripts/Space/MediumMass.cs" id="medium_mass"]
+[ext_resource type="Script" path="res://scripts/Space/StationModules.cs" id="modules_script"]
+[ext_resource type="Script" path="res://scripts/Space/ModuleSlot.cs" id="slot_script"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/spine.tscn" id="spine"]
 
 [node name="KeelStationThree" type="Node3D"]
 
@@ -66,3 +69,57 @@ Reach = 20000.0
 
 [node name="Registry" type="Node" parent="."]
 script = ExtResource("registry_script")
+
+[node name="Modules" type="Node3D" parent="."]
+script = ExtResource("modules_script")
+
+[node name="Spine" parent="." instance=ExtResource("spine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -196, 0)
+
+[node name="Slot01" type="Marker3D" parent="Modules"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -170, 17)
+script = ExtResource("slot_script")
+
+[node name="Slot02" type="Marker3D" parent="Modules"]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, 14.7224, -170, 8.5)
+script = ExtResource("slot_script")
+
+[node name="Slot03" type="Marker3D" parent="Modules"]
+transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, 14.7224, -170, -8.5)
+script = ExtResource("slot_script")
+
+[node name="Slot04" type="Marker3D" parent="Modules"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -170, -17)
+script = ExtResource("slot_script")
+
+[node name="Slot05" type="Marker3D" parent="Modules"]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -14.7224, -170, -8.5)
+script = ExtResource("slot_script")
+
+[node name="Slot06" type="Marker3D" parent="Modules"]
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, -14.7224, -170, 8.5)
+script = ExtResource("slot_script")
+
+[node name="Slot07" type="Marker3D" parent="Modules"]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 6, -222, 10.3923)
+script = ExtResource("slot_script")
+
+[node name="Slot08" type="Marker3D" parent="Modules"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, -222, 0)
+script = ExtResource("slot_script")
+
+[node name="Slot09" type="Marker3D" parent="Modules"]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 6, -222, -10.3923)
+script = ExtResource("slot_script")
+
+[node name="Slot10" type="Marker3D" parent="Modules"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -6, -222, -10.3923)
+script = ExtResource("slot_script")
+
+[node name="Slot11" type="Marker3D" parent="Modules"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -222, 0)
+script = ExtResource("slot_script")
+
+[node name="Slot12" type="Marker3D" parent="Modules"]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, -6, -222, 10.3923)
+script = ExtResource("slot_script")

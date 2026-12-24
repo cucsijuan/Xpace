@@ -33,7 +33,7 @@ public partial class CargoShipsTest : Node
     {
         var map = GD.Load<SectorMap>("res://assets/sectors/map.tres");
         StationBook book = StationBook.Read(map);
-        Check($"the book has the stations and the gates ({string.Join(", ", book.Stations.Select(s => s.Id))})", book.Stations.Count == 10 && book.Gates.Count == 8);
+        Check($"the book has the stations and the gates ({string.Join(", ", book.Stations.Select(s => s.Id))})", book.Stations.Count == 11 && book.Gates.Count == 8);
         StationBook.Station first = book.Find("ALPHA"), kestrel = book.Find("DRYDOCK"), quartz = book.Find("QUARTZ");
         Check("there is a way across the gate, and none is needed inside a sector",
               book.Way(first.Sector, kestrel.Sector)?.Count == 1 && book.Way(first.Sector, quartz.Sector)?.Count == 0);
@@ -65,9 +65,15 @@ public partial class CargoShipsTest : Node
             double net = book.Stations.Sum(st => Market.Net(good, st.Goods, st.Factories));
             Check($"{good}: made as fast as it is used ({net:+0.0;-0.0} t/h)", net >= 0);
         }
-        Check("all the owners gain, or at least hold, with their ships at work", owners.Values.All(o => o.Credits >= OrganisationCatalog.Find(o.Id).StartingCredits));
-        List<CargoShipRecord> haulers = state.CargoShips.Values.Where(s => !Xpace.World.ResourceCache.Load<ShipModel>(s.Model).Scout).ToList();
-        Check($"the fleets are mustered ({haulers.Count} ships and {state.CargoShips.Count - haulers.Count} scouts, owned as their stations)", haulers.Count == book.Stations.Sum(s => s.Fleet.Where(f => !f.Model.Scout && !f.WhenThreatened).Sum(f => f.Count)) && state.CargoShips.Values.All(s => s.Owner == book.Find(s.Home).Owner));
+        // What they have built with it is theirs too
+        long Built(string owner) => Construction.Invested(state, book, owner);
+        GD.Print("  built: " + string.Join(", ", book.Stations.SelectMany(s => state.Station(s.Id).Modules.Skip(s.Modules.Length).Select(m => $"{m} at {s.Id}"))) + "; going up: " + string.Join(", ", state.Sites.Values.Select(s => $"{s.Name} at {s.Station}")));
+        foreach (OrganisationRecord o in owners.Values.Where(o => o.Credits + Built(o.Id) < OrganisationCatalog.Find(o.Id).StartingCredits))
+            GD.Print($"  {o.Name}: {o.Credits:N0} and {Built(o.Id):N0} built, from {OrganisationCatalog.Find(o.Id).StartingCredits:N0}");
+        // A construction company lives on its jobs, and here there may be none
+        Check("all the owners gain, or at least hold, with their ships at work", owners.Values.Where(o => !book.Stations.Any(s => s.Owner == o.Id && s.Fleet.Any(f => f.Model.Builder))).All(o => o.Credits + Built(o.Id) >= OrganisationCatalog.Find(o.Id).StartingCredits));
+        List<CargoShipRecord> haulers = state.CargoShips.Values.Where(s => Xpace.World.ResourceCache.Load<ShipModel>(s.Model) is { Scout: false, Builder: false }).ToList();
+        Check($"the fleets are mustered ({haulers.Count} ships and {state.CargoShips.Count - haulers.Count} scouts, owned as their stations)", haulers.Count == book.Stations.Sum(s => s.Fleet.Where(f => !f.Model.Scout && !f.Model.Builder && !f.WhenThreatened).Sum(f => f.Count)) && state.CargoShips.Values.All(s => s.Owner == book.Find(s.Home).Owner));
         Check("all the cargo ships have worked", haulers.All(s => s.Delivered > 0));
         Check("the gates took their tolls", owners["gate_authority"].Credits > OrganisationCatalog.Find("gate_authority").StartingCredits);
         Check("nobody is ruined", owners.Values.All(o => o.Credits > 0));

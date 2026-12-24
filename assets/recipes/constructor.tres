@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Recipe.cs" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="2_part"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="sections"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="metals"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="machinery"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="electronics"]
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("2_part")
+Item = ExtResource("sections")
+Amount = 1400.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("2_part")
+Item = ExtResource("metals")
+Amount = 2100.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("2_part")
+Item = ExtResource("machinery")
+Amount = 330.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("2_part")
+Item = ExtResource("electronics")
+Amount = 90.0
+
+[resource]
+script = ExtResource("1_recipe")
+Inputs = Array[ExtResource("2_part")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics")])

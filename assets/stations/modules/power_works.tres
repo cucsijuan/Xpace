@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/plant_pp20.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/plant_pp200.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/shield_sg150.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/recipes/shield_sg1200.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="13"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="14"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp200.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg1200.tres" id="17"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="18"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory.tscn" id="20"]
+
+[sub_resource type="Resource" id="line_plant_pp20"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="line_plant_pp200"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.05
+
+[sub_resource type="Resource" id="line_shield_sg150"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="line_shield_sg1200"]
+script = ExtResource("3")
+Recipe = ExtResource("6")
+PerHour = 0.05
+
+[sub_resource type="Resource" id="good_coils"]
+script = ExtResource("8")
+Good = ExtResource("7")
+Stock = 20
+
+[sub_resource type="Resource" id="good_machinery"]
+script = ExtResource("8")
+Good = ExtResource("9")
+Stock = 10
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("8")
+Good = ExtResource("10")
+Stock = 20
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("8")
+Good = ExtResource("11")
+Stock = 10
+
+[sub_resource type="Resource" id="good_copper"]
+script = ExtResource("8")
+Good = ExtResource("12")
+Stock = 10
+
+[sub_resource type="Resource" id="sells_plant_pp20"]
+script = ExtResource("14")
+Item = ExtResource("13")
+Stock = 3
+
+[sub_resource type="Resource" id="sells_plant_pp200"]
+script = ExtResource("14")
+Item = ExtResource("15")
+Stock = 1
+
+[sub_resource type="Resource" id="sells_shield_sg150"]
+script = ExtResource("14")
+Item = ExtResource("16")
+Stock = 3
+
+[sub_resource type="Resource" id="sells_shield_sg1200"]
+script = ExtResource("14")
+Item = ExtResource("17")
+Stock = 1
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("19")
+Item = ExtResource("18")
+Amount = 70.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("19")
+Item = ExtResource("10")
+Amount = 120.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("19")
+Item = ExtResource("9")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("19")
+Item = ExtResource("11")
+Amount = 40.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("19")
+Item = ExtResource("12")
+Amount = 40.0
+
+[resource]
+script = ExtResource("1")
+Name = "Power and shield works"
+About = "Power plants and shields."
+Lines = Array[ExtResource("3")]([SubResource("line_plant_pp20"), SubResource("line_plant_pp200"), SubResource("line_shield_sg150"), SubResource("line_shield_sg1200")])
+Goods = Array[ExtResource("8")]([SubResource("good_coils"), SubResource("good_machinery"), SubResource("good_metals"), SubResource("good_electronics"), SubResource("good_copper")])
+Outfits = Array[ExtResource("14")]([SubResource("sells_plant_pp20"), SubResource("sells_plant_pp200"), SubResource("sells_shield_sg150"), SubResource("sells_shield_sg1200")])
+Workers = 18
+Energy = 3.0
+UpkeepPerHour = 250.0
+Materials = Array[ExtResource("19")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 3.3
+Piece = ExtResource("20")

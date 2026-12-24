@@ -1,0 +1,124 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/Tools/ViewShots.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/stations/synty_station.tscn" id="2_station"]
+[ext_resource type="Material" path="res://assets/materials/synty_skybox_04.tres" id="3_skybox"]
+
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/solar.tscn" id="p_solar"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/tanks_gas.tscn" id="p_tanks_gas"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/tanks_liquid.tscn" id="p_tanks_liquid"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/greenhouse.tscn" id="p_greenhouse"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/mine.tscn" id="p_mine"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/smelter.tscn" id="p_smelter"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory.tscn" id="p_factory"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory_heavy.tscn" id="p_factory_heavy"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/lab.tscn" id="p_lab"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/lab_dishes.tscn" id="p_lab_dishes"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/coils.tscn" id="p_coils"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/slipway.tscn" id="p_slipway"]
+[ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="s_keel_station"]
+[ext_resource type="PackedScene" path="res://scenes/stations/keel_station_three.tscn" id="s_keel_station_three"]
+[ext_resource type="PackedScene" path="res://scenes/stations/redhold.tscn" id="s_redhold"]
+[ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
+[ext_resource type="Resource" path="res://assets/stations/modules/ore_mine.tres" id="m_ore_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/iron_smelter.tres" id="m_iron_smelter"]
+[ext_resource type="Resource" path="res://assets/stations/modules/greenhouse.tres" id="m_greenhouse"]
+[ext_resource type="Resource" path="res://assets/stations/modules/slipway.tres" id="m_slipway"]
+[ext_resource type="Resource" path="res://assets/stations/modules/coil_winding.tres" id="m_coil_winding"]
+[ext_resource type="Resource" path="res://assets/stations/modules/heavy_engine_works.tres" id="m_heavy_engine_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/sensor_works.tres" id="m_sensor_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/hydrogen_plant.tres" id="m_hydrogen_plant"]
+[ext_resource type="Resource" path="res://assets/stations/modules/water_plant.tres" id="m_water_plant"]
+[ext_resource type="Resource" path="res://assets/stations/modules/chip_fab.tres" id="m_chip_fab"]
+[ext_resource type="Resource" path="res://assets/stations/modules/machine_shop.tres" id="m_machine_shop"]
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="mod"]
+
+[sub_resource type="Sky" id="Sky_space"]
+sky_material = ExtResource("3_skybox")
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 2
+sky = SubResource("Sky_space")
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.27, 0.32, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="Preview" type="Node3D"]
+script = ExtResource("1_script")
+Folder = "user://station_modules"
+Names = PackedStringArray("pieces", "keel", "keel_low", "three", "synty", "redhold")
+Eyes = PackedVector3Array(160, 130, 330, 5230, -60, 330, 5200, -290, 260, 10260, -90, 420, 15600, -150, 650, 20300, -150, -330)
+Targets = PackedVector3Array(160, -35, 40, 5000, -130, 0, 5000, -170, 0, 10000, -150, 0, 15000, -230, 0, 20000, -30, 0)
+Fovs = PackedFloat32Array(50, 55, 45, 50, 60, 60)
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 0, 0, 0)
+light_energy = 1.4
+
+[node name="P0" parent="." instance=ExtResource("p_solar")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="P1" parent="." instance=ExtResource("p_tanks_gas")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 64, 0, 0)
+
+[node name="P2" parent="." instance=ExtResource("p_tanks_liquid")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 128, 0, 0)
+
+[node name="P3" parent="." instance=ExtResource("p_greenhouse")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 192, 0, 0)
+
+[node name="P4" parent="." instance=ExtResource("p_mine")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 256, 0, 0)
+
+[node name="P5" parent="." instance=ExtResource("p_smelter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 320, 0, 0)
+
+[node name="P6" parent="." instance=ExtResource("p_factory")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -70, 0)
+
+[node name="P7" parent="." instance=ExtResource("p_factory_heavy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 64, -70, 0)
+
+[node name="P8" parent="." instance=ExtResource("p_lab")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 128, -70, 0)
+
+[node name="P9" parent="." instance=ExtResource("p_lab_dishes")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 192, -70, 0)
+
+[node name="P10" parent="." instance=ExtResource("p_coils")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 256, -70, 0)
+
+[node name="P11" parent="." instance=ExtResource("p_slipway")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 320, -70, 0)
+
+[node name="St0" parent="." instance=ExtResource("s_keel_station")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5000, 0, 0)
+
+[node name="Market" parent="St0"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_ore_mine"), ExtResource("m_iron_smelter"), ExtResource("m_greenhouse"), ExtResource("m_slipway"), ExtResource("m_coil_winding")])
+
+[node name="St1" parent="." instance=ExtResource("s_keel_station_three")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10000, 0, 0)
+
+[node name="Market" parent="St1"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_ore_mine"), ExtResource("m_iron_smelter"), ExtResource("m_greenhouse"), ExtResource("m_heavy_engine_works"), ExtResource("m_coil_winding"), ExtResource("m_sensor_works"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_chip_fab"), ExtResource("m_solar_array"), ExtResource("m_machine_shop")])
+
+[node name="St2" parent="." instance=ExtResource("2_station")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15000, 0, 0)
+
+[node name="Market" parent="St2"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_ore_mine"), ExtResource("m_iron_smelter"), ExtResource("m_greenhouse"), ExtResource("m_heavy_engine_works"), ExtResource("m_coil_winding"), ExtResource("m_sensor_works"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_chip_fab"), ExtResource("m_solar_array"), ExtResource("m_machine_shop"), ExtResource("m_solar_array"), ExtResource("m_ore_mine"), ExtResource("m_iron_smelter"), ExtResource("m_greenhouse"), ExtResource("m_slipway"), ExtResource("m_coil_winding"), ExtResource("m_solar_array"), ExtResource("m_ore_mine")])
+
+[node name="St3" parent="." instance=ExtResource("s_redhold")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20000, 0, 0)
+
+[node name="Market" parent="St3"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_ore_mine"), ExtResource("m_iron_smelter"), ExtResource("m_greenhouse"), ExtResource("m_slipway"), ExtResource("m_coil_winding")])
+
+[node name="Camera" type="Camera3D" parent="."]
+far = 20000.0

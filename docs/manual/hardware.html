@@ -491,7 +491,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Thrusters<span>120h &middot; type 3</span></h2>
-<div class="by" data-maker="hkp">T-35 (fighters and scouts), H-20 (freighters), C-900 (heavy ships), P-1 (escape pods).</div>
+<div class="by" data-maker="hkp">T-35 (fighters and scouts), H-20 (freighters), C-900 (heavy ships), C-1800 (construction ships), P-1 (escape pods).</div>
 <p>The thruster controller: the manoeuvring thrusters for the three turns and the three directions, and the main engine forward. A program writes six commands, each a share of the most that group of thrusters gives, and then +14, to have them taken.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -535,7 +535,7 @@ COOL resident.
 <p>32767 means there is no top. The veil drags harder across the hull than along it: a ship slides less the faster it goes, and its top speeds sideways are far below its top speed forward.</p>
 
 <h2 class="cmd">Main Engine<span>1F0h &middot; type 17</span></h2>
-<div class="by" data-maker="hkp">D-50, D-2000 (heavy ships), P-6 (escape pods).</div>
+<div class="by" data-maker="hkp">D-50, D-2000 (heavy ships), D-4000 (construction ships), P-6 (escape pods).</div>
 <p>The main engine, its controller and its cooling unit. The engine gives the forward thrust the thrusters' +12 command asks for, as its controller allows. The controller is built into the engine and works on its own: it reckons the core's temperature from the coolant's, as the cooling unit reports it, and from the thrust it gives, and when it reckons the core too hot it cuts the engine out until the core has cooled to its resume temperature. Held at full thrust, the engine pulses. The ship's programs cannot switch the controller off.</p>
 <p>The cooling unit carries the core's heat to the radiators. More power to the engines (Chapter 6) drives it harder; its boost harder still, drawing power and making the radiators glow brighter, which heat-seeking missiles see.</p>
 <table class="ref">
@@ -1239,7 +1239,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <table class="ref">
 <tr><th>Port</th><th>Device</th><th>Models</th><th>Maker</th></tr>
 <tr><td></td><td>Ship computer</td><td>SC-5, SC-186</td><td>CucsiCorp</td></tr>
-<tr><td>120h</td><td>Thrusters</td><td>T-35, H-20, C-900, P-1</td><td>Halvorsen-Kessler</td></tr>
+<tr><td>120h</td><td>Thrusters</td><td>T-35, H-20, C-900, C-1800, P-1</td><td>Halvorsen-Kessler</td></tr>
 <tr><td>130h</td><td>Radar</td><td>SR-1</td><td>Miltec</td></tr>
 <tr><td>140h</td><td>Gimballed turret</td><td>GUN-1</td><td>Miltec</td></tr>
 <tr><td>150h</td><td>Display card</td><td>DC-3, DC-16</td><td>Tritone</td></tr>
@@ -1250,7 +1250,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <tr><td>1B0h</td><td>Power distributor</td><td>PP-20, PP-200</td><td>Ostrander</td></tr>
 <tr><td>1C0h</td><td>Shield generator</td><td>SG-150, SG-1200</td><td>Ostrander</td></tr>
 <tr><td>1E0h</td><td>Radar jammer</td><td>NJ-1, NJ-2, DJ-3</td><td>Miltec</td></tr>
-<tr><td>1F0h</td><td>Main engine</td><td>D-50, D-2000, P-6</td><td>Halvorsen-Kessler</td></tr>
+<tr><td>1F0h</td><td>Main engine</td><td>D-50, D-2000, D-4000, P-6</td><td>Halvorsen-Kessler</td></tr>
 <tr><td>200h</td><td>Radio</td><td>SR-1</td><td>Miltec</td></tr>
 <tr><td>220h</td><td>Cruise generator</td><td>G-1, G-1S, G-2S, G-8, G-05</td><td>Ostrander</td></tr>
 <tr><td>230h</td><td>Interdictor</td><td>I-1</td><td>Ostrander</td></tr>
@@ -1265,6 +1265,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <tr><th>Model</th><th class=n>Rated thrust</th><th class=n>Weight</th><th class=n>Thrust to weight</th><th>Fitted to</th></tr>
 <tr><td>D-50</td><td class=n>1,000 kN</td><td class=n>3 t</td><td class=n>34</td><td>Fighters, scouts, freighters</td></tr>
 <tr><td>D-2000</td><td class=n>20,000 kN</td><td class=n>60 t</td><td class=n>34</td><td>Transports</td></tr>
+<tr><td>D-4000</td><td class=n>40,000 kN</td><td class=n>120 t</td><td class=n>34</td><td>Construction ships</td></tr>
 <tr><td>P-6</td><td class=n>120 kN</td><td class=n>0.4 t</td><td class=n>31</td><td>Escape pods</td></tr>
 </table>
 <h3>Thrusters: thrust</h3>
@@ -1273,6 +1274,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <tr><td>T-35</td><td class=n>700 kN</td><td class=n>1,000 kN</td><td class=n>2,000 kN</td><td class=n>1.5 t</td></tr>
 <tr><td>H-20</td><td class=n>500 kN</td><td class=n>500 kN</td><td class=n>800 kN</td><td class=n>2.5 t</td></tr>
 <tr><td>C-900</td><td class=n>9,000 kN</td><td class=n>7,000 kN</td><td class=n>9,000 kN</td><td class=n>45 t</td></tr>
+<tr><td>C-1800</td><td class=n>18,000 kN</td><td class=n>14,000 kN</td><td class=n>18,000 kN</td><td class=n>90 t</td></tr>
 <tr><td>P-1</td><td class=n>90 kN</td><td class=n>60 kN</td><td class=n>90 kN</td><td class=n>0.2 t</td></tr>
 </table>
 <h3>Thrusters: torque</h3>
@@ -1281,6 +1283,7 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 <tr><td>T-35</td><td class=n>168 kN m</td><td class=n>112 kN m</td><td class=n>168 kN m</td></tr>
 <tr><td>H-20</td><td class=n>1,200 kN m</td><td class=n>1,200 kN m</td><td class=n>1,200 kN m</td></tr>
 <tr><td>C-900</td><td class=n>300,000 kN m</td><td class=n>300,000 kN m</td><td class=n>120,000 kN m</td></tr>
+<tr><td>C-1800</td><td class=n>2,000,000 kN m</td><td class=n>2,000,000 kN m</td><td class=n>500,000 kN m</td></tr>
 <tr><td>P-1</td><td class=n>16 kN m</td><td class=n>16 kN m</td><td class=n>12 kN m</td></tr>
 </table>
 <h3>Engine cooling</h3>

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/tanks_liquid.glb" id="model"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="paint"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint_script"]
+[ext_resource type="Script" path="res://scripts/Space/Solid.cs" id="solid"]
+
+[sub_resource type="BoxShape3D" id="box1"]
+size = Vector3(10, 10, 20)
+
+[sub_resource type="BoxShape3D" id="box2"]
+size = Vector3(22, 14, 12)
+
+[sub_resource type="BoxShape3D" id="box3"]
+size = Vector3(30, 28, 38)
+
+[node name="TanksLiquid" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Solid" type="Node3D" parent="."]
+script = ExtResource("solid")
+
+[node name="Box1" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, -10.0)
+shape = SubResource("box1")
+
+[node name="Box2" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, -26.0)
+shape = SubResource("box2")
+
+[node name="Box3" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, -55.0)
+shape = SubResource("box3")

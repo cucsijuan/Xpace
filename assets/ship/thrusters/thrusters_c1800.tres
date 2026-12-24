@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThrusterSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ThrusterSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Price = 480000
+Mass = 90000.0
+Model = "C-1800"
+ReverseThrust = 18000000.0
+LateralThrust = 14000000.0
+VerticalThrust = 18000000.0
+Torque = Vector3(2e+09, 2e+09, 5e+08)

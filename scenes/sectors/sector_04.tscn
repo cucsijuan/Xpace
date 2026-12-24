@@ -14,10 +14,8 @@
 [ext_resource type="Resource" path="res://assets/organisations/red_maw.tres" id="owner_red_maw"]
 [ext_resource type="PackedScene" path="res://scenes/gates/jump_gate.tscn" id="gate_scene"]
 [ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="market_good"]
-[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="factory_line"]
 [ext_resource type="Script" path="res://scripts/World/FleetLine.cs" id="fleet_line"]
 [ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="freighter_model"]
-[ext_resource type="Resource" path="res://assets/recipes/solar.tres" id="recipe_solar"]
 [ext_resource type="Resource" path="res://assets/goods/energy.tres" id="good_energy"]
 [ext_resource type="Resource" path="res://assets/goods/food.tres" id="good_food"]
 [ext_resource type="Resource" path="res://assets/goods/water.tres" id="good_water"]
@@ -30,9 +28,6 @@
 [ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
 [ext_resource type="Resource" path="res://assets/stations/laws/laws_gate_far.tres" id="x_laws_gate_far_tres"]
 [ext_resource type="Script" path="res://scripts/Space/RockBox.cs" id="x_RockBox_cs"]
-[ext_resource type="Resource" path="res://assets/recipes/veilite.tres" id="x_recipe_veilite_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/copper.tres" id="x_recipe_copper_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/silicon.tres" id="x_recipe_silicon_tres"]
 [ext_resource type="Resource" path="res://assets/ship/models/escort.tres" id="x_escort_tres"]
 [ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="x_keel_station_tscn"]
 [ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
@@ -52,8 +47,13 @@
 [ext_resource type="Script" path="res://scripts/Space/ShipSpawner.cs" id="x_ShipSpawner_cs"]
 [ext_resource type="PackedScene" path="res://scenes/ships/ai_miner_veilite.tscn" id="x_ai_miner_veilite_tscn"]
 [ext_resource type="PackedScene" path="res://scenes/beacons/commercial_beacon.tscn" id="x_commercial_beacon_tscn"]
-[ext_resource type="Resource" path="res://assets/recipes/water.tres" id="x_recipe_water"]
-[ext_resource type="Resource" path="res://assets/recipes/hydrogen.tres" id="x_recipe_hydrogen"]
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="m_StationModule"]
+[ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
+[ext_resource type="Resource" path="res://assets/stations/modules/hydrogen_plant.tres" id="m_hydrogen_plant"]
+[ext_resource type="Resource" path="res://assets/stations/modules/water_plant.tres" id="m_water_plant"]
+[ext_resource type="Resource" path="res://assets/stations/modules/veilite_mine.tres" id="m_veilite_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/copper_mine.tres" id="m_copper_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/silicon_mine.tres" id="m_silicon_mine"]
 
 [sub_resource type="Sky" id="Sky_space"]
 sky_material = ExtResource("skybox")
@@ -89,19 +89,19 @@ Falloff = 900.0
 script = ExtResource("market_good")
 Good = ExtResource("good_water")
 Stock = 120
-Uses = 6.0
+Uses = 2.94
 
 [sub_resource type="Resource" id="Lode_food"]
 script = ExtResource("market_good")
 Good = ExtResource("good_food")
 Stock = 90
-Uses = 4.0
+Uses = 1.96
 
 [sub_resource type="Resource" id="Lode_medicines"]
 script = ExtResource("market_good")
 Good = ExtResource("good_medicines")
 Stock = 20
-Uses = 0.5
+Uses = 0.245
 
 [sub_resource type="Resource" id="Lode_hydrogen"]
 script = ExtResource("market_good")
@@ -113,7 +113,7 @@ Uses = 1.0
 script = ExtResource("market_good")
 Good = ExtResource("good_energy")
 Stock = 50
-Uses = 10.0
+Uses = 1.0
 
 [sub_resource type="Resource" id="Lode_veilite"]
 script = ExtResource("market_good")
@@ -142,26 +142,6 @@ Good = ExtResource("x_good_optics_tres")
 Stock = 6
 Uses = 0.1
 
-[sub_resource type="Resource" id="Lode_works_solar"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_solar")
-PerHour = 15.0
-
-[sub_resource type="Resource" id="Lode_works_veilite"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("x_recipe_veilite_tres")
-PerHour = 3.0
-
-[sub_resource type="Resource" id="Lode_works_copper"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("x_recipe_copper_tres")
-PerHour = 8.0
-
-[sub_resource type="Resource" id="Lode_works_silicon"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("x_recipe_silicon_tres")
-PerHour = 5.0
-
 [sub_resource type="Resource" id="fleet_Lode_freighter"]
 script = ExtResource("fleet_line")
 Model = ExtResource("freighter_model")
@@ -171,16 +151,6 @@ Count = 2
 script = ExtResource("fleet_line")
 Model = ExtResource("x_escort_tres")
 WhenThreatened = true
-
-[sub_resource type="Resource" id="Lode_works_water"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("x_recipe_water")
-PerHour = 40.0
-
-[sub_resource type="Resource" id="Lode_works_hydrogen"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("x_recipe_hydrogen")
-PerHour = 40.0
 
 [node name="Sector" type="Node3D"]
 script = ExtResource("origin")
@@ -225,10 +195,11 @@ OwnedBy = ExtResource("x_stillwater_mining_tres")
 
 [node name="Market" parent="Lode"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Lode_freighter"), SubResource("fleet_Lode_escort")])
-UpkeepPerHour = 1000.0
-Worth = 2500000
+UpkeepPerHour = 590.0
 Goods = Array[ExtResource("market_good")]([SubResource("Lode_water"), SubResource("Lode_food"), SubResource("Lode_medicines"), SubResource("Lode_hydrogen"), SubResource("Lode_energy"), SubResource("Lode_veilite"), SubResource("Lode_copper"), SubResource("Lode_silicon"), SubResource("Lode_coils"), SubResource("Lode_optics")])
-Factories = Array[ExtResource("factory_line")]([SubResource("Lode_works_solar"), SubResource("Lode_works_hydrogen"), SubResource("Lode_works_water"), SubResource("Lode_works_veilite"), SubResource("Lode_works_copper"), SubResource("Lode_works_silicon")])
+Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_veilite_mine"), ExtResource("m_copper_mine"), ExtResource("m_silicon_mine")])
+Worth = 2160000
+
 
 [node name="Belt" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38000, 1000, -53500)

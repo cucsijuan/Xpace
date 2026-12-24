@@ -97,7 +97,7 @@ public partial class MarketTest : Node
             return;
         }
         Check($"the window shows the market ({window.View?.Lines.Count} goods, {window.View?.Credits} credits)",
-              window.View is { Docked: true } v && v.Lines.Count == market.Goods.Count(g => g.Good.Traded) && v.Credits == PilotRecord.StartingCredits);
+              window.View is { Docked: true } v && v.Lines.Count == market.Plant.Goods.Count(g => g.Good.Traded) && v.Credits == PilotRecord.StartingCredits);
         Shot("1_window");
 
         MarketLine food = window.View.Lines.First(l => l.Good == "food");
@@ -331,7 +331,7 @@ public partial class MarketTest : Node
         // Nothing comes from nowhere: everything sold in the game's stations has a recipe, and only raw goods are mined
         var haven = GD.Load<PackedScene>("res://scenes/stations/synty_station.tscn").Instantiate<Node>();
         var market = haven.GetNode<StationMarket>("Market");
-        var missing = market.Outfits.Where(o => market.Factories.All(f => Recipe.IdOf(f.Recipe.Output) != o.Id)).Select(o => o.Id).ToList();
+        var missing = market.Plant.Outfits.Where(o => market.Plant.Factories.All(f => Recipe.IdOf(f.Recipe.Output) != o.Id)).Select(o => o.Id).ToList();
         Check($"the station's factories make all its dealer sells ({(missing.Count == 0 ? "all" : string.Join(", ", missing))})", missing.Count == 0);
         haven.Free();
     }

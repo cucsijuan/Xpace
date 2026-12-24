@@ -264,7 +264,8 @@ public partial class TradeBalanceTest : Node
         foreach (string good in _book.Stations.SelectMany(s => s.Goods).Select(g => g.Good.Id).Distinct())
             if (!_book.Stations.Any(s => s.Factories.Any(f => Recipe.IdOf(f?.Recipe?.Output) == good) ||
                                          good == Xpace.Space.StationRegistry.Good.Id && s.RegistryMax > 0) ||     // copied out of registries
-                !_book.Stations.Any(s => s.Goods.Any(g => g.Good.Id == good && g.Uses > 0) || s.Factories.Any(f => f?.Recipe?.Inputs.Any(p => Recipe.IdOf(p?.Item) == good) == true)))
+                !_book.Stations.Any(s => s.Goods.Any(g => g.Good.Id == good && g.Uses > 0) || s.Factories.Any(f => f?.Recipe?.Inputs.Any(p => Recipe.IdOf(p?.Item) == good) == true)) &&
+                !BuildCatalog.Current.Plans.Any(p => Construction.Tonnes(p.Materials).ContainsKey(good)))        // or stations are built of it
                 alone.Add(good);
         Check($"every good is made somewhere and used somewhere ({(alone.Count == 0 ? "all" : "not: " + string.Join(", ", alone))})", alone.Count == 0);
     }
@@ -342,11 +343,12 @@ public partial class TradeBalanceTest : Node
         {
             AdvanceBoth((OwnerHours - OwnerWindowHours + hour) * 3600);
             foreach (OrganisationRecord owner in _state.Organisations.Values)
-                sums[owner.Id] = sums.GetValueOrDefault(owner.Id) + owner.Credits / (double)OwnerWindowHours;
+                sums[owner.Id] = sums.GetValueOrDefault(owner.Id) + (owner.Credits + Construction.Invested(_state, _book, owner.Id)) / (double)OwnerWindowHours;
         }
         foreach (OrganisationRecord owner in _state.Organisations.Values.OrderBy(o => o.Id, StringComparer.Ordinal))
         {
             long start = OrganisationCatalog.Find(owner.Id).StartingCredits;
+            GD.Print($"    owns {string.Join(", ", _book.Stations.Where(s => CargoShips.OwnerOf(_state, s) == owner.Id).Select(s => $"{s.Id} ({(_state.Station(s.Id).Modules?.Count ?? 0) - s.Modules.Length:+0;-0;0} modules)"))}, {_state.CargoShips.Values.Count(s => s.Owner == owner.Id)} ships, {_state.ShipOrders.Values.Count(o => o.Owner == owner.Id)} on order");
             GD.Print($"  {owner.Name}: {start} to {sums[owner.Id]:0}");
             Check($"{owner.Name} doesn't lose money just working", sums[owner.Id] >= start);
         }
@@ -413,8 +415,8 @@ public partial class TradeBalanceTest : Node
         {
             Name = station,
             Sign = stationNode.GetNode<StationRadio>("Radio").Id,
-            Goods = stationNode.GetNode<StationMarket>("Market").Goods.Where(g => g?.Good != null).ToArray(),
-            Factories = stationNode.GetNode<StationMarket>("Market").Factories,
+            Goods = stationNode.GetNode<StationMarket>("Market").Plant.Goods,
+            Factories = stationNode.GetNode<StationMarket>("Market").Plant.Factories,
             Station = At(stationNode as Node3D),
             Gate = At(root.GetNode<Node3D>(gate)),
             Masses = masses,

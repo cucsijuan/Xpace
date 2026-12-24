@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g1.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g1s.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g2s.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_p1.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g8.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/recipes/interdictor_i1.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="9"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g1.tres" id="14"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="15"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g1s.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g2s.tres" id="17"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="18"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g8.tres" id="19"]
+[ext_resource type="Resource" path="res://assets/ship/interdictors/interdictor_i1.tres" id="20"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="22"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory.tscn" id="24"]
+
+[sub_resource type="Resource" id="line_generator_g1"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="line_generator_g1s"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="line_generator_g2s"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="line_generator_p1"]
+script = ExtResource("3")
+Recipe = ExtResource("6")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="line_generator_g8"]
+script = ExtResource("3")
+Recipe = ExtResource("7")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="line_interdictor_i1"]
+script = ExtResource("3")
+Recipe = ExtResource("8")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="good_coils"]
+script = ExtResource("10")
+Good = ExtResource("9")
+Stock = 20
+
+[sub_resource type="Resource" id="good_machinery"]
+script = ExtResource("10")
+Good = ExtResource("11")
+Stock = 10
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("10")
+Good = ExtResource("12")
+Stock = 10
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("10")
+Good = ExtResource("13")
+Stock = 10
+
+[sub_resource type="Resource" id="sells_generator_g1"]
+script = ExtResource("15")
+Item = ExtResource("14")
+Stock = 3
+
+[sub_resource type="Resource" id="sells_generator_g1s"]
+script = ExtResource("15")
+Item = ExtResource("16")
+Stock = 2
+
+[sub_resource type="Resource" id="sells_generator_g2s"]
+script = ExtResource("15")
+Item = ExtResource("17")
+Stock = 2
+
+[sub_resource type="Resource" id="sells_generator_p1"]
+script = ExtResource("15")
+Item = ExtResource("18")
+Stock = 4
+
+[sub_resource type="Resource" id="sells_generator_g8"]
+script = ExtResource("15")
+Item = ExtResource("19")
+Stock = 1
+
+[sub_resource type="Resource" id="sells_interdictor_i1"]
+script = ExtResource("15")
+Item = ExtResource("20")
+Stock = 2
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("22")
+Item = ExtResource("21")
+Amount = 70.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("22")
+Item = ExtResource("12")
+Amount = 120.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("22")
+Item = ExtResource("11")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("22")
+Item = ExtResource("13")
+Amount = 40.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("22")
+Item = ExtResource("23")
+Amount = 30.0
+
+[resource]
+script = ExtResource("1")
+Name = "Generator works"
+About = "Cruise generators and interdictors."
+Lines = Array[ExtResource("3")]([SubResource("line_generator_g1"), SubResource("line_generator_g1s"), SubResource("line_generator_g2s"), SubResource("line_generator_p1"), SubResource("line_generator_g8"), SubResource("line_interdictor_i1")])
+Goods = Array[ExtResource("10")]([SubResource("good_coils"), SubResource("good_machinery"), SubResource("good_metals"), SubResource("good_electronics")])
+Outfits = Array[ExtResource("15")]([SubResource("sells_generator_g1"), SubResource("sells_generator_g1s"), SubResource("sells_generator_g2s"), SubResource("sells_generator_p1"), SubResource("sells_generator_g8"), SubResource("sells_interdictor_i1")])
+Workers = 18
+Energy = 3.0
+UpkeepPerHour = 250.0
+Materials = Array[ExtResource("22")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 3.3
+Piece = ExtResource("24")

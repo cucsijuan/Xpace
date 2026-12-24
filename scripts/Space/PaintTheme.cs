@@ -20,6 +20,20 @@ public partial class PaintTheme : Node
     /// </summary>
     public Material Livery { get; set; }
 
+    /// <summary>The material of the stations' hulls, the one their themes swap.</summary>
+    public const string Hull = "res://assets/materials/synty_station.tres";
+
+    /// <summary>What a station's hull is painted with by its own theme (empty: nothing else than usual).</summary>
+    public static string HullPaint(Node station)
+    {
+        PaintTheme theme = station.GetNodeOrNull(NodeName) as PaintTheme ?? station.GetNodeOrNull($"Modules/{NodeName}") as PaintTheme;
+        if (theme != null)
+            foreach ((Material from, Material to) in theme.Swaps)
+                if (from?.ResourcePath == Hull && to != null)
+                    return to.ResourcePath;
+        return "";
+    }
+
     private const string Atlas = "res://assets/materials/synty_atlas.tres";
     private const string PaintShader = "res://assets/materials/synty_paint.gdshader";
 

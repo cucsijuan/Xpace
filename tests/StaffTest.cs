@@ -133,6 +133,8 @@ public partial class StaffTest : Node
 
     private void Company()
     {
+        for (int i = 0; i < 40 && !_state.CargoShips.Values.Any(s => s.Owner == "quartz_works" && s.Phase == CargoShipRecord.Parked); i++)
+            Run(0.25);                                  // both its ships may be out just now
         CargoShipRecord ship = _state.CargoShips.Values.First(s => s.Owner == "quartz_works" && s.Phase == CargoShipRecord.Parked);
         PersonRecord pilot = _state.People[Crews.At(ship, CrewPost.Pilot)];
         Check($"a company's pilot is paid too ({pilot.Wage} an hour, has {pilot.Credits})", pilot.Wage > 0 && pilot.Credits > 0);

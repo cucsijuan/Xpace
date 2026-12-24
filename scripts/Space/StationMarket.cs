@@ -179,8 +179,8 @@ public partial class StationMarket : Node
     // What a pilot can buy at the kiosk; the parts yards build in are ordered from their maker
     private static bool Counter(OutfitLine line) => line?.Item != null && !Fittings.IsBuiltIn(line.Item);
 
-    /// <summary>The station's factories and mines: what it makes, from what, and how fast.</summary>
-    [Export] public FactoryLine[] Factories = System.Array.Empty<FactoryLine>();
+    /// <summary>The production modules it has when a universe starts; from then on its record says which it has (<see cref="StationRecord.Modules"/>).</summary>
+    [Export] public StationModule[] Modules = System.Array.Empty<StationModule>();
 
     /// <summary>The ships working for this station when a universe starts.</summary>
     [Export] public FleetLine[] Fleet = System.Array.Empty<FleetLine>();
@@ -276,6 +276,10 @@ public partial class StationMarket : Node
             Radio ??= n as StationRadio;
     }
 
+    /// <summary>What it deals in, makes and costs now, with the modules it has.</summary>
+    public StationPlant Plant => Universe.Current?.Book?.Find(Radio?.Id)?.Plant ?? (_plant ??= StationPlant.Bare(this).With(Modules));
+    private StationPlant _plant;
+
     public override void _EnterTree()
     {
         _all.Add(this);
@@ -313,7 +317,7 @@ public partial class StationMarket : Node
         UniverseState state = universe.State;
         StationRecord station = state.Station(Radio.Id);
         PilotRecord pilot = state.Pilot(pilotId);
-        Market.Advance(station, Goods, state.Clock, Outfits, Factories, Radio.Cash, UpkeepPerHour);
+        Market.Advance(station, Plant.Goods, state.Clock, Plant.Outfits, Plant.Factories, Radio.Cash, Plant.Upkeep);
         Node3D ship = universe.ShipOf(pilotId);
         bool docked = Radio.DockedHere(ship), present = docked || Radio.Inside(ship) || universe.OnFootAt(pilotId) == Radio.Id;
         CrimeRecord crimes = station.CrimesOf(pilotId);
@@ -323,7 +327,7 @@ public partial class StationMarket : Node
         bool repaired = false;
         if (request.Do != MarketRequest.Look)
         {
-            MarketGood line = Goods.FirstOrDefault(g => g?.Good != null && g.Good.Id == request.Good);
+            MarketGood line = Plant.Goods.FirstOrDefault(g => g?.Good != null && g.Good.Id == request.Good);
             bool impounded = station.Impounded.ContainsKey(pilotId);
             if (request.Do is MarketRequest.Pay or MarketRequest.Surrender && !present)
                 message = NotPresentText;
@@ -367,7 +371,7 @@ public partial class StationMarket : Node
                     message = RefusedText;
                 else
                 {
-                    int tonnes = Market.Refuel(station, Goods, pilot, Tank(pilot), Radio.Cash, out long paid);
+                    int tonnes = Market.Refuel(station, Plant.Goods, pilot, Tank(pilot), Radio.Cash, out long paid);
                     message = tonnes > 0 ? string.Format(RefuelledText, tonnes, paid) : FuelNoneText;
                     changed |= tonnes > 0;
                 }
@@ -385,7 +389,7 @@ public partial class StationMarket : Node
                     message = RefusedText;
                 else if (ResourceLoader.Exists(pilot.Ship.Hull) && Xpace.World.ResourceCache.Load<ShipSpec>(pilot.Ship.Hull) is ShipSpec hull)
                 {
-                    long cost = Market.Repair(station, Goods, hull, Mathf.Clamp(request.Tonnes, 0, 100) / 100f, pilot, Radio.Cash, long.MaxValue);
+                    long cost = Market.Repair(station, Plant.Goods, hull, Mathf.Clamp(request.Tonnes, 0, 100) / 100f, pilot, Radio.Cash, long.MaxValue);
                     repaired = cost >= 0;
                     message = repaired ? string.Format(RepairedText, cost) : NoRepairText;
                     changed |= repaired;
@@ -456,7 +460,7 @@ public partial class StationMarket : Node
                         Title = universe.NameOf(id), Name = line.Good.Name, Hours = (state.Clock - news.AsOf) / 3600, Stock = (int)good.Stock, Buy = good.Buy, Sell = good.Sell,
                     });
         Personality fence = Fencer(universe);
-        foreach (MarketGood line in Goods.Where(g => g?.Good is { Traded: true }))
+        foreach (MarketGood line in Plant.Goods.Where(g => g?.Good is { Traded: true }))
         {
             double stock = station.Stock.GetValueOrDefault(line.Good.Id);
             view.Lines.Add(new MarketLine
@@ -509,14 +513,14 @@ public partial class StationMarket : Node
         UniverseState state = universe.State;
         StationRecord station = state.Station(Radio.Id);
         PilotRecord pilot = state.Pilot(pilotId);
-        Market.Advance(station, Goods, state.Clock, Outfits, Factories, Radio.Cash, UpkeepPerHour);
+        Market.Advance(station, Plant.Goods, state.Clock, Plant.Outfits, Plant.Factories, Radio.Cash, Plant.Upkeep);
         Node3D ship = universe.ShipOf(pilotId);
         bool docked = Radio.DockedHere(ship);
-        string message = Outfits.Any(Counter) ? "" : NoArmsText;
+        string message = Plant.Outfits.Any(Counter) ? "" : NoArmsText;
         bool changed = false;
         if (request.Do is MarketRequest.Buy or MarketRequest.Sell)
         {
-            OutfitLine line = Outfits.FirstOrDefault(o => Counter(o) && o.Id == request.Good);
+            OutfitLine line = Plant.Outfits.FirstOrDefault(o => Counter(o) && o.Id == request.Good);
             if (line == null)
                 message = NoArmsText;
             else if (!docked)
@@ -564,7 +568,7 @@ public partial class StationMarket : Node
 
         var fitted = Fittings.Of(ResourceLoader.Exists(pilot.Ship.Hull) ? Xpace.World.ResourceCache.Load<ShipSpec>(pilot.Ship.Hull) : null, pilot.Ship);
         var view = new ArmsView { Station = Radio.Id, Title = Radio.ShownName, Docked = docked, Credits = pilot.Credits, Message = message };
-        foreach (OutfitLine line in Outfits.Where(Counter))
+        foreach (OutfitLine line in Plant.Outfits.Where(Counter))
         {
             double stock = station.Stock.GetValueOrDefault(line.Id);
             RecipePart scarcest = Scarcest(line, station);
@@ -591,19 +595,19 @@ public partial class StationMarket : Node
 
     // Of what the factory makes this outfit from, what the station has the fewest runs of (none: no factory here, or a mine)
     private RecipePart Scarcest(OutfitLine line, StationRecord station) =>
-        Factories.FirstOrDefault(f => Recipe.IdOf(f?.Recipe?.Output) == line.Id)?.Recipe.Inputs.Where(p => p?.Amount > 0)
+        Plant.Factories.FirstOrDefault(f => Recipe.IdOf(f?.Recipe?.Output) == line.Id)?.Recipe.Inputs.Where(p => p?.Amount > 0)
                  .OrderBy(p => station.Stock.GetValueOrDefault(Recipe.IdOf(p.Item)) / p.Amount).FirstOrDefault();
 
     /// <summary>Whether its market deals in <paramref name="good"/>.</summary>
-    public bool Deals(Good good) => good != null && Goods.Any(g => g?.Good?.Id == good.Id);
+    public bool Deals(Good good) => good != null && Plant.Goods.Any(g => g?.Good?.Id == good.Id);
 
     /// <summary>The universe's owner: a ship of the station's own hands over tonnes of a good; what the market has no room for is lost.</summary>
     public void Deliver(Good good, double tonnes)
     {
-        if (Universe.Current is not Universe universe || Goods.FirstOrDefault(g => g?.Good?.Id == good?.Id) is not MarketGood line)
+        if (Universe.Current is not Universe universe || Plant.Goods.FirstOrDefault(g => g?.Good?.Id == good?.Id) is not MarketGood line)
             return;
         StationRecord station = universe.State.Station(Radio.Id);
-        Market.Advance(station, Goods, universe.State.Clock, Outfits, Factories, Radio.Cash, UpkeepPerHour);
+        Market.Advance(station, Plant.Goods, universe.State.Clock, Plant.Outfits, Plant.Factories, Radio.Cash, Plant.Upkeep);
         station.Stock[line.Good.Id] = System.Math.Min(Market.Full * line.Stock, station.Stock.GetValueOrDefault(line.Good.Id) + tonnes);
         universe.Touch();
     }
@@ -659,7 +663,7 @@ public partial class StationMarket : Node
         Personality fence = Fencer(Universe.Current);
         var holder = new PilotRecord { Ship = ship };
         foreach ((string id, int tonnes) in ship.Cargo.ToList())
-            if (Goods.FirstOrDefault(g => g?.Good?.Id == id) is MarketGood line)
+            if (Plant.Goods.FirstOrDefault(g => g?.Good?.Id == id) is MarketGood line)
                 Market.Sell(station, line, holder, tonnes, out _, out _, Radio.Cash, fence);
         foreach ((string id, int tonnes) in ship.Cargo)
             holder.Credits += (fence == null ? ship.Clean(id) : tonnes) * (GoodsCatalog.Find(id)?.BasePrice ?? 0) / 2;

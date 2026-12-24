@@ -82,6 +82,10 @@ Whatever a `FighterAi` goes after (attacking, intercepting an echo, searching wh
 
 A ship on a record that leaves its way (to attack, to run, to fight off who attacks its ward) goes on as its way had it going: where it was, as fast, its generator as its crew worked it (`CargoRun.LetGo`, `CruiseDevice.TakeOver`).
 
+## Construction ships
+
+`assets/ship/models/constructor.tres` (a `ShipModel` with `Builder`): 306 m, too big for any hangar, so it moors beside stations. `tools/construction_ship/build_constructor.py` (Blender) makes it out of Synty's Massive Transport: a frame of trusses with loads in it where the hull was closed, and cranes on top; the result is Synty's geometry and goes to `assets/synty/cut` (and the private art repository). It flies on an HKP D-4000 engine (four nozzles) and C-1800 thrusters. Hired by the hour (`HirePerHour`) to build modules and bases (docs/universe.md "Building").
+
 ## Ships meeting ships
 
 `ShipCollision` runs after `ShipContact` in a ship's step: its hitboxes against those of the ships near (`Spatial.Ships`), along the way both went this step, so a fast ship can't go through another. The impulse goes by their masses, with the hull's `Restitution` and `Friction`; the energy lost goes to the hulls, half each, as in a crash into a rock. A ship held by a pad or on its way doesn't move, and its hull takes its half. A crash taking `BlowJoules` from a hull counts as a blow from the faster ship (`Combat.Struck`), so ramming is an attack.

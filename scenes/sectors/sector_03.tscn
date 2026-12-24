@@ -15,17 +15,9 @@
 [ext_resource type="Resource" path="res://assets/organisations/red_maw.tres" id="owner_red_maw"]
 [ext_resource type="PackedScene" path="res://scenes/gates/jump_gate.tscn" id="gate_scene"]
 [ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="market_good"]
-[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="factory_line"]
-[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="outfit_line"]
 [ext_resource type="Resource" path="res://assets/goods/registry_data.tres" id="good_registry"]
-[ext_resource type="Resource" path="res://assets/outfits/callsign.tres" id="outfit_callsign"]
-[ext_resource type="Resource" path="res://assets/outfits/spoof.tres" id="outfit_spoof"]
-[ext_resource type="Resource" path="res://assets/recipes/callsign.tres" id="recipe_callsign"]
-[ext_resource type="Resource" path="res://assets/recipes/spoof.tres" id="recipe_spoof"]
 [ext_resource type="Script" path="res://scripts/World/FleetLine.cs" id="fleet_line"]
 [ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="freighter_model"]
-[ext_resource type="Resource" path="res://assets/recipes/solar.tres" id="recipe_solar"]
-[ext_resource type="Resource" path="res://assets/recipes/food.tres" id="recipe_food"]
 [ext_resource type="Resource" path="res://assets/goods/energy.tres" id="good_energy"]
 [ext_resource type="Resource" path="res://assets/goods/food.tres" id="good_food"]
 [ext_resource type="Resource" path="res://assets/goods/water.tres" id="good_water"]
@@ -42,6 +34,10 @@
 [ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
 [ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
 [ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="m_StationModule"]
+[ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
+[ext_resource type="Resource" path="res://assets/stations/modules/greenhouse.tres" id="m_greenhouse"]
+[ext_resource type="Resource" path="res://assets/stations/modules/callsign_shop.tres" id="m_callsign_shop"]
 
 [sub_resource type="Sky" id="Sky_space"]
 sky_material = ExtResource("skybox")
@@ -68,19 +64,19 @@ glow_enabled = true
 script = ExtResource("market_good")
 Good = ExtResource("good_energy")
 Stock = 100
-Uses = 20.0
+Uses = 16.0
 
 [sub_resource type="Resource" id="Redhold_food"]
 script = ExtResource("market_good")
 Good = ExtResource("good_food")
 Stock = 200
-Uses = 12.0
+Uses = 11.2
 
 [sub_resource type="Resource" id="Redhold_water"]
 script = ExtResource("market_good")
 Good = ExtResource("good_water")
 Stock = 300
-Uses = 2.0
+Uses = 0.8
 
 [sub_resource type="Resource" id="Redhold_hydrogen"]
 script = ExtResource("market_good")
@@ -140,43 +136,12 @@ Uses = 0.0
 script = ExtResource("market_good")
 Good = ExtResource("good_medicines")
 Stock = 10
-Uses = 0.0
 
 [sub_resource type="Resource" id="Redhold_registry"]
 script = ExtResource("market_good")
 Good = ExtResource("good_registry")
 Stock = 20
 Uses = 0.0
-
-[sub_resource type="Resource" id="Redhold_arms_callsign"]
-script = ExtResource("outfit_line")
-Item = ExtResource("outfit_callsign")
-Stock = 8
-
-[sub_resource type="Resource" id="Redhold_arms_spoof"]
-script = ExtResource("outfit_line")
-Item = ExtResource("outfit_spoof")
-Stock = 3
-
-[sub_resource type="Resource" id="Redhold_works_callsign"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_callsign")
-PerHour = 2.0
-
-[sub_resource type="Resource" id="Redhold_works_spoof"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_spoof")
-PerHour = 0.5
-
-[sub_resource type="Resource" id="Redhold_works_solar"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_solar")
-PerHour = 30.0
-
-[sub_resource type="Resource" id="Redhold_works_food"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_food")
-PerHour = 20.0
 
 [sub_resource type="Resource" id="fleet_Redhold"]
 script = ExtResource("fleet_line")
@@ -233,12 +198,12 @@ OwnedBy = ExtResource("owner_red_maw")
 
 [node name="Market" parent="Redhold"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Redhold")])
-UpkeepPerHour = 900.0
-Worth = 1500000
+UpkeepPerHour = 700.0
 Goods = Array[ExtResource("market_good")]([SubResource("Redhold_energy"), SubResource("Redhold_coils"), SubResource("Redhold_optics"), SubResource("Redhold_veilite"), SubResource("Redhold_food"), SubResource("Redhold_water"), SubResource("Redhold_hydrogen"), SubResource("Redhold_iron_ore"), SubResource("Redhold_iron"), SubResource("Redhold_metals"), SubResource("Redhold_silicon"), SubResource("Redhold_copper"), SubResource("Redhold_chips"), SubResource("Redhold_electronics"), SubResource("Redhold_machinery"), SubResource("Redhold_medicines"), SubResource("Redhold_registry")])
-Factories = Array[ExtResource("factory_line")]([SubResource("Redhold_works_solar"), SubResource("Redhold_works_food"), SubResource("Redhold_works_callsign"), SubResource("Redhold_works_spoof")])
-Outfits = Array[ExtResource("outfit_line")]([SubResource("Redhold_arms_callsign"), SubResource("Redhold_arms_spoof")])
 Factor = true
+Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), ExtResource("m_solar_array"), ExtResource("m_greenhouse"), ExtResource("m_callsign_shop")])
+Worth = 1360000
+
 
 [node name="Projectiles" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("rounds")

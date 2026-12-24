@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/callsign.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/spoof.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/goods/registry_data.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/outfits/callsign.tres" id="8"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="9"]
+[ext_resource type="Resource" path="res://assets/outfits/spoof.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="12"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/lab_dishes.tscn" id="17"]
+
+[sub_resource type="Resource" id="line_callsign"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 2.0
+
+[sub_resource type="Resource" id="line_spoof"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="good_registry_data"]
+script = ExtResource("6")
+Good = ExtResource("5")
+Stock = 20
+
+[sub_resource type="Resource" id="good_chips"]
+script = ExtResource("6")
+Good = ExtResource("7")
+Stock = 20
+
+[sub_resource type="Resource" id="sells_callsign"]
+script = ExtResource("9")
+Item = ExtResource("8")
+Stock = 8
+
+[sub_resource type="Resource" id="sells_spoof"]
+script = ExtResource("9")
+Item = ExtResource("10")
+Stock = 3
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("12")
+Item = ExtResource("11")
+Amount = 20.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("12")
+Item = ExtResource("13")
+Amount = 20.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("12")
+Item = ExtResource("14")
+Amount = 10.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("12")
+Item = ExtResource("15")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("12")
+Item = ExtResource("16")
+Amount = 10.0
+
+[resource]
+script = ExtResource("1")
+Name = "Back office"
+About = "Callsigns that check out, for a while. Nobody asks."
+Lines = Array[ExtResource("3")]([SubResource("line_callsign"), SubResource("line_spoof")])
+Goods = Array[ExtResource("6")]([SubResource("good_registry_data"), SubResource("good_chips")])
+Outfits = Array[ExtResource("9")]([SubResource("sells_callsign"), SubResource("sells_spoof")])
+Workers = 6
+Energy = 1.0
+UpkeepPerHour = 100.0
+Materials = Array[ExtResource("12")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 1.3
+Piece = ExtResource("17")

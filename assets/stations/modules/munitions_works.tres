@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/chaff_1.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/flare_1.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/rounds_1.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="7"]
+[ext_resource type="Resource" path="res://assets/weapons/decoys/chaff_1.tres" id="8"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="9"]
+[ext_resource type="Resource" path="res://assets/weapons/decoys/flare_1.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/weapons/ammo/rounds_1.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="13"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory.tscn" id="17"]
+
+[sub_resource type="Resource" id="line_chaff_1"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 60.0
+
+[sub_resource type="Resource" id="line_flare_1"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 60.0
+
+[sub_resource type="Resource" id="line_rounds_1"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 3000.0
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("7")
+Good = ExtResource("6")
+Stock = 30
+
+[sub_resource type="Resource" id="sells_chaff_1"]
+script = ExtResource("9")
+Item = ExtResource("8")
+Stock = 80
+
+[sub_resource type="Resource" id="sells_flare_1"]
+script = ExtResource("9")
+Item = ExtResource("10")
+Stock = 80
+
+[sub_resource type="Resource" id="sells_rounds_1"]
+script = ExtResource("9")
+Item = ExtResource("11")
+Stock = 3000
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("13")
+Item = ExtResource("12")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("13")
+Item = ExtResource("6")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("13")
+Item = ExtResource("14")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("13")
+Item = ExtResource("15")
+Amount = 10.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("13")
+Item = ExtResource("16")
+Amount = 20.0
+
+[resource]
+script = ExtResource("1")
+Name = "Munitions works"
+About = "Rounds, chaff and flares."
+Lines = Array[ExtResource("3")]([SubResource("line_chaff_1"), SubResource("line_flare_1"), SubResource("line_rounds_1")])
+Goods = Array[ExtResource("7")]([SubResource("good_metals")])
+Outfits = Array[ExtResource("9")]([SubResource("sells_chaff_1"), SubResource("sells_flare_1"), SubResource("sells_rounds_1")])
+Workers = 12
+Energy = 2.0
+UpkeepPerHour = 200.0
+Materials = Array[ExtResource("13")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 1.7
+Piece = ExtResource("17")

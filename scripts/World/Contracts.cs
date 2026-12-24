@@ -548,7 +548,8 @@ public static class Contracts
             return;
         long setAside = state.Contracts.Values.Where(c => c.Open && c.Giver == owner).Sum(c => c.Escrow);
         StationRecord record = state.Station(station.Id);
-        foreach (MarketGood line in station.Goods.Where(g => g.Good.Traded && Market.Net(g.Good.Id, station.Goods, station.Factories) < 0))
+        SiteRecord site = Construction.At(state, station.Id);
+        foreach (MarketGood line in station.Goods.Where(g => g.Good.Traded && (Market.Net(g.Good.Id, station.Goods, station.Factories) < 0 || site?.Missing(g.Good.Id) >= Rules.FewestTonnes)))
         {
             if (open.Any(c => c.Good == line.Good.Id && c.Kind == ContractRecord.Deliver))
                 continue;

@@ -77,6 +77,8 @@ public partial class SectorHost : Node
     {
         Current = this;
         Combat.Damaged += Fought;
+        if (Xpace.World.Universe.Current is Xpace.World.Universe universe)
+            universe.Fitted += Built;
     }
 
     /// <summary>How long after the last hit a sector the player left goes on running, seconds.</summary>
@@ -128,6 +130,8 @@ public partial class SectorHost : Node
         if (Current == this)
             Current = null;
         Combat.Damaged -= Fought;
+        if (Xpace.World.Universe.Current is Xpace.World.Universe universe)
+            universe.Fitted -= Built;
         if (GameSettings.Current is GameSettings s)
             s.Changed -= ApplySettings;
     }
@@ -346,6 +350,7 @@ public partial class SectorHost : Node
             origin.MoveChild(ship, start?.GetIndex() + 1 ?? 0);    // ready before the sector's session starts with it
             origin.Ship = ship;
         }
+        AddBases(origin, info.Id);
         var port = new SubViewport { Name = "World", OwnWorld3D = true };
         port.AddChild(origin);
         var frame = new SubViewportContainer { Name = info.Id, Stretch = true, Visible = false };
@@ -358,6 +363,30 @@ public partial class SectorHost : Node
         GameSettings.Current?.ApplyTo(port);
         Loaded?.Invoke(origin);
         return loaded;
+    }
+
+    // The bases built there in play, which no scene has
+    private static bool AddBases(FloatingOrigin origin, string sector)
+    {
+        bool any = false;
+        if (Xpace.World.Universe.Current is not Xpace.World.Universe universe)
+            return false;
+        foreach (Xpace.World.BaseRecord record in universe.BasesBuilt.Where(b => b.Sector == sector).ToList())
+            if (origin.GetNodeOrNull(record.Id) == null && Xpace.World.Bases.Make(record) is Node3D station)
+            {
+                station.Position = origin.Origin.To(new SectorPoint(record.X, record.Y, record.Z));
+                origin.AddChild(station);
+                any = true;
+            }
+        return any;
+    }
+
+    // Something was built: a base may stand where there was none
+    private void Built(string station)
+    {
+        foreach (Running l in _loaded.Values)
+            if (AddBases(l.Origin, l.Info.Id) && l == _here)
+                Show(l);                                // its floors, to walk on
     }
 
     private void Unload(Running l)

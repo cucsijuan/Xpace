@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ShipSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShipSpec.cs" id="1_spec"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_c1800.tres" id="2_thrusters"]
+[ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="3_dispenser"]
+[ext_resource type="PackedScene" path="res://scenes/ships/constructor_01_exterior.tscn" id="5_exterior"]
+[ext_resource type="Script" path="res://scripts/Ship/PodBay.cs" id="pod_bay"]
+[ext_resource type="Resource" path="res://assets/ship/models/escape_pod.tres" id="pod_model"]
+
+[sub_resource type="Resource" id="pod"]
+script = ExtResource("pod_bay")
+Id = "pod"
+Pod = ExtResource("pod_model")
+Launch = Vector3(0, 45, -80)
+
+[resource]
+script = ExtResource("1_spec")
+Mass = 4200000.0
+MainThrust = 40000000.0
+Thrusters = ExtResource("2_thrusters")
+VeilDrag = 0.0003
+VeilCross = Vector2(0.002, 0.002)
+VeilSpin = Vector3(3, 3, 1.5)
+RatedAcceleration = 15.0
+Compartments = PackedInt32Array(6, 6)
+CargoRacks = PackedInt32Array(6, 6)
+MissileRack = 0
+RepairMetals = 300
+RepairElectronics = 80
+Dispenser = ExtResource("3_dispenser")
+Exterior = ExtResource("5_exterior")
+Inertia = Vector3(3.4e+10, 3.6e+10, 4e+09)
+FuelTank = 120
+Pods = Array[Object]([SubResource("pod")])
+BreakUpSeconds = 40.0

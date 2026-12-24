@@ -89,6 +89,13 @@ public partial class ShipModel : Resource
     [Export] public bool Scout;
     /// <summary>An escape pod: it takes whoever is in it to a station, and there it is done with (<see cref="Escapes"/>).</summary>
     [Export] public bool Pod;
+    /// <summary>
+    /// A construction ship: its owner hires it out to whoever has something built (<see cref="Construction"/>). Too big for
+    /// any pad, it lies beside the station.
+    /// </summary>
+    [Export] public bool Builder;
+    /// <summary>What its owner asks for it an hour, on the way and at work, before their margin.</summary>
+    [Export] public double HirePerHour = 2500;
     /// <summary>Its pilot fights back under attack; else it runs (see <see cref="Xpace.Space.CargoView"/>).</summary>
     [Export] public bool Fights;
     /// <summary>How far from a station it asks for a pad, and how soon it asks again one that won't have it, metres and seconds.</summary>

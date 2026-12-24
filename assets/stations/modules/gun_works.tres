@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/lsr_1.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/gun_1.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/pyl_1.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="7"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/weapons/lasers/lsr_1.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="12"]
+[ext_resource type="Resource" path="res://assets/weapons/turrets/gun_1.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/weapons/pylons/pyl_1.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="15"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="16"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory.tscn" id="18"]
+
+[sub_resource type="Resource" id="line_lsr_1"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 1.0
+
+[sub_resource type="Resource" id="line_gun_1"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="line_pyl_1"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 1.0
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("7")
+Good = ExtResource("6")
+Stock = 30
+
+[sub_resource type="Resource" id="good_machinery"]
+script = ExtResource("7")
+Good = ExtResource("8")
+Stock = 10
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("7")
+Good = ExtResource("9")
+Stock = 10
+
+[sub_resource type="Resource" id="good_optics"]
+script = ExtResource("7")
+Good = ExtResource("10")
+Stock = 5
+
+[sub_resource type="Resource" id="sells_lsr_1"]
+script = ExtResource("12")
+Item = ExtResource("11")
+Stock = 4
+
+[sub_resource type="Resource" id="sells_gun_1"]
+script = ExtResource("12")
+Item = ExtResource("13")
+Stock = 2
+
+[sub_resource type="Resource" id="sells_pyl_1"]
+script = ExtResource("12")
+Item = ExtResource("14")
+Stock = 4
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("16")
+Item = ExtResource("15")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("16")
+Item = ExtResource("6")
+Amount = 90.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("16")
+Item = ExtResource("8")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("16")
+Item = ExtResource("9")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("16")
+Item = ExtResource("17")
+Amount = 20.0
+
+[resource]
+script = ExtResource("1")
+Name = "Gun works"
+About = "Lasers, turrets and pylons."
+Lines = Array[ExtResource("3")]([SubResource("line_lsr_1"), SubResource("line_gun_1"), SubResource("line_pyl_1")])
+Goods = Array[ExtResource("7")]([SubResource("good_metals"), SubResource("good_machinery"), SubResource("good_electronics"), SubResource("good_optics")])
+Outfits = Array[ExtResource("12")]([SubResource("sells_lsr_1"), SubResource("sells_gun_1"), SubResource("sells_pyl_1")])
+Workers = 14
+Energy = 3.0
+UpkeepPerHour = 300.0
+Materials = Array[ExtResource("16")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 2.7
+Piece = ExtResource("18")

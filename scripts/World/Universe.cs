@@ -142,6 +142,7 @@ public partial class Universe : Node
         Answer(Contracts.Topic, Xpace.Space.ContractBoard.Desk);
         Answer(Crews.Topic, Crews.Desk);
         Answer(Xpace.Space.StaffDesk.Topic, Xpace.Space.StaffDesk.Desk);
+        Answer(Xpace.Space.BaseDesk.Topic, Xpace.Space.BaseDesk.Desk);
         Answer(CrewDisk.Topic, CrewDisk.Desk);
         Answer(Xpace.Space.FleetDesk.Topic, Xpace.Space.FleetDesk.Desk);
         Answer(Escapes.Topic, Escapes.Desk);
@@ -198,6 +199,67 @@ public partial class Universe : Node
             record.Callsign = Xpace.Space.Radio.Callsign(callsign, null);
         Touch();
         Renamed?.Invoke(station, record.Callsign, record.Title);
+    }
+
+    /// <summary>The modules a station has now, by id (null: nothing known of it).</summary>
+    public IReadOnlyList<string> ModulesOf(string station) => WorksOf(station)?.Modules;
+
+    private readonly Works _works = new();
+    private bool _worksChanged;
+    private double _sinceWorksTold;
+    private readonly Dictionary<string, (string Site, double Share, bool Yard)> _worksSeen = new();
+
+    /// <summary>A station's modules and what is being built there, as this machine knows it (null: nothing known).</summary>
+    public WorksView WorksOf(string station) =>
+        string.IsNullOrEmpty(station) ? null : IsGuest ? _works.Told(station) : State.Stations.ContainsKey(station) ? Works.Of(State, station) : null;
+
+    /// <summary>The bases built in play, as this machine knows them.</summary>
+    public IEnumerable<BaseRecord> BasesBuilt => IsGuest ? _works.Bases : State.Bases.Values.OrderBy(b => b.Number);
+
+    /// <summary>The universe's owner: something was built, or begun, at a station. Whoever shows it follows, here and on the guests.</summary>
+    public void TellWorks(string station)
+    {
+        _dirty = _worksChanged = true;
+        Fitted?.Invoke(station);
+    }
+
+    // Yards fill up a little at a time: told by tenths, and every few seconds at most
+    private void WatchWorks(double delta)
+    {
+        _sinceWorksTold += delta;
+        if (_sinceWorksTold < 2)
+            return;
+        _sinceWorksTold = 0;
+        foreach (SiteRecord site in State.Sites.Values)
+        {
+            WorksView view = Works.Of(State, site.Station);
+            var now = (site.Id, view.Share, view.Yard);
+            if (!_worksSeen.TryGetValue(site.Station, out var seen) || seen != now)
+            {
+                _worksSeen[site.Station] = now;
+                TellWorks(site.Station);
+            }
+        }
+        if (!_worksChanged)
+            return;
+        _worksChanged = false;
+        if (_peers.Count == 0)
+            return;
+        string text = Works.Write(State);
+        foreach (byte peer in _peers.Keys)
+            _session?.SendDocument(peer, Works.Topic, text);
+    }
+
+    /// <summary>What a station is made of, or what is being built there, changed (empty: any of them may have).</summary>
+    public event Action<string> Fitted;
+
+    /// <summary>A station's modules change: what it makes, and what is seen of it.</summary>
+    public void Fit(string station, List<string> modules)
+    {
+        State.Station(station).Modules = modules;
+        Book?.Find(station)?.Fit(modules, Construction.Demand(State, station));
+        Touch();
+        TellWorks(station);
     }
 
     /// <summary>A station changes hands, with the ships that work for it.</summary>
@@ -697,6 +759,7 @@ public partial class Universe : Node
         _peers.Clear();
         _documents.Clear();
         _crews.Clear();
+        _works.Forget();
         _mine = null;
     }
 
@@ -711,6 +774,7 @@ public partial class Universe : Node
         _peers[peer] = id;
         PilotRecord pilot = State.Pilot(id, name);
         Touch(pilot);
+        _session?.SendDocument(peer, Works.Topic, Works.Write(State));
     }
 
     /// <summary>
@@ -794,6 +858,8 @@ public partial class Universe : Node
             _crews[view.Ship] = view;
             CrewChanged?.Invoke(view.Ship);
         }
+        if (topic == Works.Topic && _works.Read(text))
+            Fitted?.Invoke("");
         if (topic == Escapes.Topic)
             Escapes.Answered(text);
         Changed?.Invoke(topic);
@@ -847,6 +913,7 @@ public partial class Universe : Node
             }
         }
         Journals();
+        WatchWorks(delta);
         _sinceFiredSent += delta;
         if (_firedBy.Count > 0 && _sinceFiredSent >= FiredSendSeconds)
         {

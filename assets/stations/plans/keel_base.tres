@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="StationPlan" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationPlan.cs" id="1_s"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="part"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="line"]
+[ext_resource type="PackedScene" path="res://scenes/stations/keel_station_three.tscn" id="scene"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="sections"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="metals"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="machinery"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="electronics"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="copper"]
+[ext_resource type="Resource" path="res://assets/goods/water.tres" id="water"]
+[ext_resource type="Resource" path="res://assets/goods/food.tres" id="food"]
+[ext_resource type="Resource" path="res://assets/goods/medicines.tres" id="medicines"]
+[ext_resource type="Resource" path="res://assets/goods/hydrogen.tres" id="hydrogen"]
+[ext_resource type="Resource" path="res://assets/goods/energy.tres" id="energy"]
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("part")
+Item = ExtResource("sections")
+Amount = 600.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("part")
+Item = ExtResource("metals")
+Amount = 450.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("part")
+Item = ExtResource("machinery")
+Amount = 100.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("part")
+Item = ExtResource("electronics")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("part")
+Item = ExtResource("copper")
+Amount = 60.0
+
+[sub_resource type="Resource" id="line_water"]
+script = ExtResource("line")
+Good = ExtResource("water")
+Stock = 40
+Uses = 2.6
+
+[sub_resource type="Resource" id="line_food"]
+script = ExtResource("line")
+Good = ExtResource("food")
+Stock = 30
+Uses = 1.7
+
+[sub_resource type="Resource" id="line_medicines"]
+script = ExtResource("line")
+Good = ExtResource("medicines")
+Stock = 10
+Uses = 0.2
+
+[sub_resource type="Resource" id="line_hydrogen"]
+script = ExtResource("line")
+Good = ExtResource("hydrogen")
+Stock = 60
+Uses = 1.0
+
+[sub_resource type="Resource" id="line_energy"]
+script = ExtResource("line")
+Good = ExtResource("energy")
+Stock = 50
+Uses = 1.0
+
+[resource]
+script = ExtResource("1_s")
+Name = "Keel base"
+About = "Three hangars on one keel, and places for twelve modules."
+Scene = ExtResource("scene")
+Slots = 12
+Hangars = 3
+Materials = Array[ExtResource("part")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 8.0
+Goods = Array[ExtResource("line")]([SubResource("line_water"), SubResource("line_food"), SubResource("line_medicines"), SubResource("line_hydrogen"), SubResource("line_energy")])
+UpkeepPerHour = 260.0

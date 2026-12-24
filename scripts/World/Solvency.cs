@@ -19,6 +19,8 @@ public sealed class SaleRecord
     public long Asking { get; set; }
     public long Floor { get; set; }
     public double Since { get; set; }
+    /// <summary>Something its owner has no more use for: having money again doesn't take it off the market.</summary>
+    public bool Surplus { get; set; }
     /// <summary>How long the price takes to reach its floor, seconds.</summary>
     public double Falls { get; set; }
 
@@ -82,7 +84,7 @@ public static class Solvency
         {
             if (upkeep > 0 || owner is OrganisationRecord)
                 SetBroke(owner, -1);
-            foreach (SaleRecord mine in state.Sales.Values.Where(s => s.Seller == id).ToList())
+            foreach (SaleRecord mine in state.Sales.Values.Where(s => s.Seller == id && !s.Surplus).ToList())
                 state.Sales.Remove(mine.Id);
             return;
         }
@@ -114,11 +116,12 @@ public static class Solvency
     }
 
     /// <summary>A pilot puts a station of theirs up for sale, for what it is worth; it falls as anyone's does. Whether it could.</summary>
-    public static bool Offer(string station, string pilotOwner, StationBook book, UniverseState state)
+    public static bool Offer(string station, string pilotOwner, StationBook book, UniverseState state, bool surplus = false)
     {
         if (book.Find(station) is not StationBook.Station s || CargoShips.OwnerOf(state, s) != pilotOwner || state.Sales.ContainsKey($"{SaleRecord.Station}:{station}"))
             return false;
         Put(SaleRecord.Station, station, pilotOwner, s.Worth, Ordinary, state);
+        state.Sales[$"{SaleRecord.Station}:{station}"].Surplus = surplus;
         return true;
     }
 
@@ -135,7 +138,7 @@ public static class Solvency
         // Organisations and free people alike: a person who saved enough for a station founds a company of their own
         string buyer = state.Organisations.Values.Select(o => (Id: o.Id, Account: (IAccount)o))
             .Concat(state.People.Values.Where(p => p.Employer == "" && p.Livelihood != nameof(Livelihood.Crew)).Select(p => (Id: p.Id, Account: (IAccount)p)))
-            .Where(b => b.Id != sale.Seller && b.Id != Abandoned && Wants(b.Id, b.Account, sale, price, state, book))
+            .Where(b => b.Id != sale.Seller && b.Id != Abandoned && b.Account is not OrganisationRecord { TakenOverBy: not "" } && Wants(b.Id, b.Account, sale, price, state, book))
             .OrderByDescending(b => b.Account.Nature?.Ambition ?? 0).ThenBy(b => b.Id, StringComparer.Ordinal).Select(b => b.Id).FirstOrDefault();
         if (buyer != null)
             Buy(sale, buyer, state, book, account);

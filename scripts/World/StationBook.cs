@@ -18,14 +18,34 @@ public sealed class StationBook
         public Vector3 At;
         /// <summary>How far round it a passing ship keeps clear, metres.</summary>
         public float Radius;
+        /// <summary>The material its hull is painted with, when it isn't the usual one (a path).</summary>
+        public string Paint = "";
         public List<Pad> Pads = new();
-        public MarketGood[] Goods;
-        public OutfitLine[] Outfits;
-        public FactoryLine[] Factories;
+        /// <summary>What it is with the modules it has now (<see cref="Fit"/>).</summary>
+        public StationPlant Plant { get; private set; }
+        public MarketGood[] Goods => Plant.Goods;
+        public OutfitLine[] Outfits => Plant.Outfits;
+        public FactoryLine[] Factories => Plant.Factories;
+        public ShipModel[] Shipyard => Plant.Shipyard;
+        public double Upkeep => Plant.Upkeep;
+        public long Worth => Plant.Worth;
         public FleetLine[] Fleet;
-        public ShipModel[] Shipyard;
-        public double Upkeep;
-        public long Worth;
+        /// <summary>The modules it is set up with, and what it is without any.</summary>
+        public StationModule[] Modules = Array.Empty<StationModule>();
+        public StationPlant Bare;
+        /// <summary>How many modules it has room for.</summary>
+        public int Slots;
+        private string _fitted;
+
+        /// <summary>Reckons what it makes with those modules, and deals in with the materials of what is being built there, if they aren't the ones it has.</summary>
+        public void Fit(IReadOnlyCollection<string> modules, MarketGood[] sites = null)
+        {
+            string fitted = string.Join(",", modules) + "|" + string.Join(",", (sites ?? Array.Empty<MarketGood>()).Select(g => $"{g.Good.Id}{g.Stock}"));
+            if (fitted == _fitted)
+                return;
+            _fitted = fitted;
+            Plant = Bare.With(modules.Select(StationModule.Find), sites);
+        }
         /// <summary>Its registry (<see cref="Xpace.Space.StationRegistry"/>): the tonnes a copy gives, the bounty for being logged, how long until it is new again (none: max 0).</summary>
         public int RegistryMin, RegistryMax;
         public long RegistryBounty;
@@ -91,6 +111,12 @@ public sealed class StationBook
 
     public Station Find(string id) => Stations.FirstOrDefault(s => s.Id == id);
 
+    private readonly Dictionary<string, HashSet<string>> _ores = new();
+
+    /// <summary>A module can work in that sector: anywhere, or for a mine where the rocks hold what it digs.</summary>
+    public bool Suits(StationModule module, string sector) =>
+        !module.Mined || module.Lines.All(l => _ores.GetValueOrDefault(sector)?.Contains(Recipe.IdOf(l.Recipe?.Output)) == true);
+
     private readonly Dictionary<string, string> _sectorTitles = new();
 
     /// <summary>A sector's name as the map gives it.</summary>
@@ -101,7 +127,10 @@ public sealed class StationBook
         var book = new StationBook { CourierSeconds = map?.CourierSeconds ?? 0 };
         foreach (Sector sector in map?.Sectors ?? new Godot.Collections.Array<Sector>())
             if (sector != null)
+            {
                 book._sectorTitles[sector.Id] = sector.Title;
+                book._ores[sector.Id] = sector.Ores.Where(g => g != null).Select(g => g.Id).ToHashSet();
+            }
         foreach (Sector sector in map?.Sectors ?? new Godot.Collections.Array<Sector>())
             if (!string.IsNullOrEmpty(sector?.Scene) && Xpace.World.ResourceCache.Load<PackedScene>(sector.Scene)?.Instantiate() is Node root)
             {
@@ -111,10 +140,11 @@ public sealed class StationBook
         return book;
     }
 
-    private void Add(string sector, Node root)
+    /// <summary>What a sector's scene has, or a base built there in play.</summary>
+    public void Add(string sector, Node root)
     {
-        var space = new Voyage.Space();
-        Space[sector] = space;
+        if (!Space.TryGetValue(sector, out Voyage.Space space))
+            Space[sector] = space = new Voyage.Space();
         foreach (Node node in root.FindChildren("*", "", true, false))
         {
             if (node is MediumMass mass)
@@ -138,11 +168,12 @@ public sealed class StationBook
                     Toll = radio.Laws?.Toll ?? 0, TransitSeconds = gate.TransitSeconds, Unpaid = gate.GetNodeOrNull<Xpace.Space.StationSecurity>("Security")?.UnpaidTransitBounty ?? 0,
                 });
             else if (parent.GetNodeOrNull<StationMarket>("Market") is StationMarket market)
+            {
                 Stations.Add(new Station
                 {
-                    Pads = PadsOf(parent), Radius = RadiusOf(parent, at),
-                    Id = radio.Id, Title = radio.ShownName, Sector = sector, At = at, Owner = radio.OwnedBy?.Id ?? "", Upkeep = market.UpkeepPerHour, Worth = market.Worth,
-                    Goods = market.Goods.Where(g => g?.Good != null).ToArray(), Outfits = market.Outfits, Factories = market.Factories, Fleet = market.Fleet, Shipyard = market.Shipyard,
+                    Pads = PadsOf(parent), Radius = RadiusOf(parent, at), Paint = PaintTheme.HullPaint(parent),
+                    Id = radio.Id, Title = radio.ShownName, Sector = sector, At = at, Owner = radio.OwnedBy?.Id ?? "",
+                    Fleet = market.Fleet, Modules = market.Modules.Where(m => m != null).ToArray(), Bare = StationPlant.Bare(market), Slots = parent.FindChildren("*", "", true, false).OfType<ModuleSlot>().Count(),
                     RegistryMin = parent.GetNodeOrNull<Xpace.Space.StationRegistry>("Registry")?.MinTonnes ?? 0,
                     RegistryMax = parent.GetNodeOrNull<Xpace.Space.StationRegistry>("Registry")?.MaxTonnes ?? 0,
                     RegistryBounty = parent.GetNodeOrNull<Xpace.Space.StationRegistry>("Registry")?.TheftBounty ?? 0,
@@ -151,6 +182,20 @@ public sealed class StationBook
                     ForgeryBounty = parent.GetNodeOrNull<Xpace.Space.StationSecurity>("Security")?.ForgeryBounty ?? 0,
                     Watches = WatchesOf(parent),
                 });
+                Stations[^1].Fit(Stations[^1].Modules.Select(m => m.Id).ToList());
+            }
+        }
+    }
+
+    /// <summary>Every station as its record has it: the modules it was set up with, the first time.</summary>
+    public void Fit(UniverseState state)
+    {
+        Bases.Add(state, this);
+        foreach (Station station in Stations)
+        {
+            StationRecord record = state.Station(station.Id);
+            record.Modules ??= station.Modules.Select(m => m.Id).ToList();
+            station.Fit(record.Modules, Construction.Demand(state, station.Id));
         }
     }
 
@@ -185,7 +230,7 @@ public sealed class StationBook
             return new Watch { At = pose.Origin, Look = -pose.Basis.Z.Normalized(), Cos = Mathf.Cos(Mathf.DegToRad(w.ConeDegrees)), Range = Mathf.Min(w.WatchRange, reach) };
         }).ToList();
 
-    private static float RadiusOf(Node station, Vector3 at)
+    public static float RadiusOf(Node station, Vector3 at)
     {
         float radius = 0;
         foreach (AvoidCapsule capsule in station.FindChildren("*", "", true, false).OfType<AvoidCapsule>())
@@ -356,6 +401,13 @@ public sealed class StationBook
     /// <summary>Where a ship coming from <paramref name="from"/> asks a station for a pad.</summary>
     public static Vector3 Contact(Station station, Vector3 from, ShipModel model) => station.At + (from - station.At).Normalized() * model.AskAtMeters;
 
+    /// <summary>Where the ship with that berth lies beside a station: under it and out of the way of its hangars.</summary>
+    public static Vector3 BerthOf(Station station, int berth)
+    {
+        float turn = berth * Mathf.Tau * 0.2f;
+        return station.At + new Vector3(Mathf.Cos(turn) * 0.7f, -0.7f, Mathf.Sin(turn) * 0.7f).Normalized() * (station.Radius * 1.5f + 250);
+    }
+
     /// <summary>How long a ship leaving a pad takes to be out of the hangar and clear of its door, of its <see cref="Departure"/>: the wait for the door, up, across the hangar, and out.</summary>
     public static double OutSeconds(List<Leg> departure) => departure.Take(4).Sum(l => l.Seconds);
 
@@ -363,7 +415,7 @@ public sealed class StationBook
     /// From a pad to where it asks the next station for one: it waits for the door, lifts off, goes out of the hangar and
     /// across the gates on the way. With no pad (none was free where it started) it sets out from the station.
     /// </summary>
-    public List<Leg> Departure(Station from, Pad pad, Station to, ShipModel model, int tonnes, out Vector3 contact, bool slipOut = false, int slipIn = 0, string via = "")
+    public List<Leg> Departure(Station from, Pad pad, Station to, ShipModel model, int tonnes, out Vector3 contact, bool slipOut = false, int slipIn = 0, string via = "", int berth = 0)
     {
         var legs = new List<Leg>();
         Vector3 at = from.At;
@@ -409,7 +461,7 @@ public sealed class StationBook
             contact = into.Hug;
             return legs;
         }
-        contact = Contact(to, at, model);
+        contact = berth > 0 ? BerthOf(to, berth) : Contact(to, at, model);
         legs.Add(Stretch(sector, at, contact, model, tonnes));
         legs[^1].Open = true;
         legs[^1].Own = from.Id;
@@ -574,7 +626,7 @@ public sealed class StationBook
     public List<Leg> Way(CargoShipRecord ship, ShipModel model, out Vector3 contact)
     {
         (ShipModel pace, int tonnes) = Pace(ship, model);
-        var key = new WayKey(ship.From, ship.FromSector, ship.FromX, ship.FromY, ship.FromZ, ship.Going, ship.LeftDock, ship.LeftPad, pace, tonnes, ship.SlipOut, ship.SlipDock, ship.Via);
+        var key = new WayKey(ship.From, ship.FromSector, ship.FromX, ship.FromY, ship.FromZ, ship.Going, ship.LeftDock, ship.LeftPad, pace, tonnes, ship.SlipOut, ship.SlipDock, ship.Via, ship.Berth);
         if (_ways.TryGetValue(ship, out WayKnown known) && known.Key == key)
         {
             contact = known.Contact;
@@ -582,12 +634,12 @@ public sealed class StationBook
         }
         contact = default;
         List<Leg> legs = Origin(ship) is Station from && Find(ship.Going) is Station to
-            ? Departure(from, PadOf(from, ship.LeftDock, ship.LeftPad), to, pace, tonnes, out contact, ship.SlipOut, ship.SlipDock, ship.Via) : null;
+            ? Departure(from, PadOf(from, ship.LeftDock, ship.LeftPad), to, pace, tonnes, out contact, ship.SlipOut, ship.SlipDock, ship.Via, ship.Berth) : null;
         _ways.AddOrUpdate(ship, new WayKnown { Key = key, Legs = legs, Contact = contact });
         return legs;
     }
 
-    private readonly record struct WayKey(string From, string FromSector, double FromX, double FromY, double FromZ, string Going, int LeftDock, int LeftPad, ShipModel Pace, int Tonnes, bool SlipOut, int SlipDock, string Via);
+    private readonly record struct WayKey(string From, string FromSector, double FromX, double FromY, double FromZ, string Going, int LeftDock, int LeftPad, ShipModel Pace, int Tonnes, bool SlipOut, int SlipDock, string Via, int Berth);
 
     private sealed class WayKnown
     {
@@ -629,6 +681,9 @@ public sealed class StationBook
             case CargoShipRecord.Landing:
                 return Find(ship.Going) is Station there && PadOf(there, ship.Dock, ship.Pad) is Pad pad
                     ? Where(ship.SlipDock > 0 ? SlipLanding(there, pad, ship.ContactPoint, model, ship.Tonnes) : Landing(there, pad, ship.ContactPoint, model, ship.Tonnes), model, ship.Tonnes, clock - ship.Left) : null;
+            case CargoShipRecord.Moored:
+                // Across the way to the station, at its feet
+                return Find(ship.At) is Station by ? new Fix(by.Sector, ship.ContactPoint, (by.At - ship.ContactPoint).Cross(Vector3.Up).Normalized(), 0) : null;
             case CargoShipRecord.Holding:
                 return Find(ship.Going) is Station waits ? new Fix(waits.Sector, ship.ContactPoint, (waits.At - ship.ContactPoint).Normalized(), 0) : null;
             default:

@@ -1,9 +1,15 @@
 [gd_resource type="Resource" script_class="Sector" format=3]
 
 [ext_resource type="Script" path="res://scripts/Space/Sector.cs" id="1_sector"]
+[ext_resource type="Script" path="res://scripts/World/Good.cs" id="good"]
+[ext_resource type="Resource" path="res://assets/goods/iron_ore.tres" id="iron_ore"]
+[ext_resource type="Resource" path="res://assets/goods/silicon.tres" id="silicon"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="copper"]
+[ext_resource type="Resource" path="res://assets/goods/water.tres" id="water"]
 
 [resource]
 script = ExtResource("1_sector")
 Id = "sector_02"
 Title = "Sector 2"
 Scene = "res://scenes/sectors/sector_02.tscn"
+Ores = Array[ExtResource("good")]([ExtResource("iron_ore"), ExtResource("silicon"), ExtResource("copper"), ExtResource("water")])

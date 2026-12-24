@@ -294,7 +294,7 @@ public static class Market
     }
 
     // Tonnes of a good going out of the stock (sold, used): what was bought stolen goes first
-    private static void PassOn(StationRecord station, string good, double tonnes)
+    public static void PassOn(StationRecord station, string good, double tonnes)
     {
         if (tonnes <= 0 || !station.Fenced.TryGetValue(good, out double held))
             return;

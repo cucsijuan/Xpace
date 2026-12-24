@@ -71,6 +71,33 @@ What it is now is its `OrganisationRecord`, made from the resource the first tim
 
 What pilots pay a station goes to its owner, tolls, fines and bounties too; what it pays comes from its owner, and with no money left it buys nothing. Its people pay for what they use up (`MarketGood.Uses`, at the market's price): that is where money comes from. `StationMarket.UpkeepPerHour` is where it goes. A station with no owner trades as if its money had no end (tests' stations). Today a station's money moves only when someone deals with it (`Market.Advance`).
 
+## Modules
+
+What a station does is the sum of its modules. A module (`StationModule`, assets/stations/modules) brings production lines, the outfits it makes or a yard's berth, the energy it takes (or makes, a solar array), the people it needs, what it costs to run, and what it is built of (`Materials`, `BuildHours`). `StationPlant` adds up a station's modules into the lines its market runs on: what it uses, makes and keeps in stock. The station's scene lists the ones it starts with (`StationModules`, node `Modules`); the record has what it has now (`StationRecord.Modules`). It has as many as it has places for (`ModuleSlot`), and each shows there as a piece of the station (docs/stations.md).
+
+To add one: a .tres in assets/stations/modules, and into assets/stations/catalog.tres (`BuildCatalog`) if it can be built. One that digs something up (`Mined`) can only stand in a sector that has it (`Sector.Ores`).
+
+### Building
+
+An owner orders a module for its station, or a bigger base (`StationPlan`, assets/stations/plans), with `Construction.Order`: companies, free people and players the same way. One thing is built at a time. From the order:
+
+1. The site (`SiteRecord`) hires a construction ship, the one that comes to least of those free (`Construction.Cheapest`): a ship whose model is a `Builder`, at `ShipModel.HirePerHour` for its trip and the work, paid to its owner. An owner with its own pays nothing. With none free, it waits.
+2. The ship comes and moors beside the station (`CargoShipRecord.Moored`).
+3. The materials pile up in the yard. The station buys them like anything else it needs, from whoever sells them, pilots too, and its own ships fetch them. Its works keep a share of what they need (`Construction.KeepShare`).
+4. With everything there the work takes the module's hours, and the module starts.
+
+Called off before the work starts, what is in the yard goes back to the stores.
+
+A bigger base is a new station, with an id of its own, beside the old one. The modules, the stock, the ships and the people move over, and the old one is put on sale. `UniverseState.Bases` keeps the ones built in play (`Bases`): every machine adds them to the sector's scene.
+
+`BaseDesk` is the terminal in a hangar (`works_kiosk.tscn`, `BaseWindow`): anyone sees the modules and what a site still lacks; the owner, at the station, builds.
+
+### Growing
+
+Every half hour each organisation looks at what its stations could add (`Growth`). It builds what is short and dear (`Personality.BuildAbovePrice`), once that has lasted `MullHours`, if what goes into it is plentiful, nobody else is building one, and it pays for itself in `PaybackHours`; a solar array first if it lacks the energy. With no place left it builds a bigger base. A company that is broke, and not `Permanent`, can be taken over by one that can afford it: its stations, ships and people go to the buyer.
+
+Construction ships belong to Dunmore Heavy Construction, a small company with a yard in the second sector that makes structural sections. It can go under, be bought or grow like any other.
+
 ## Going under
 
 An owner with less than `Personality.ReserveHours` of its upkeep in hand is broke. After `GraceHours` of that it sells, one thing at a time (`Solvency`): escorts first, then the ships that have brought home least, never the last one that can earn; stations last, cheapest first (`StationMarket.Worth`). A ship is worth `ShipModel.BuildFee` x `Resale`. The price of a `SaleRecord` falls to `SaleFloor` of the value in `SaleFallHours`. An organisation buys when the price is within its `Ambition` share of its money and what is left pays the upkeep of all it would own for `ReserveHours` + `GraceHours` (so that one who has just sold something to get by doesn't spend it on the next bargain); a pilot buys a station at any market kiosk, being at a station, and puts one of theirs up for sale at its own kiosk. A station nobody takes by then is abandoned: it stops working, at that price, until someone buys it. With money back it stops selling.

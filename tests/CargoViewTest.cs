@@ -37,7 +37,7 @@ public partial class CargoViewTest : Node
         CargoView view = main.GetNode<CargoView>("CargoView");
         StationBook book = universe.Book;
         UniverseState state = universe.State;
-        Check($"the universe has its ships ({state.CargoShips.Count})", state.CargoShips.Count == 19);     // Alpha 2, Quartz 1, Kestrel and Drydock 5, Redhold 1, Lode 2, the four makers 1 each, and scouts: Alpha, Quartz, Drydock, Kestrel 1 each
+        Check($"the universe has its ships ({state.CargoShips.Count})", state.CargoShips.Count == 22);     // Alpha 2, Quartz 1, Kestrel and Drydock 5, Redhold 1, Lode 2, the four makers 1 each, Dunmore 3, and scouts: Alpha, Quartz, Drydock, Kestrel 1 each
         foreach (CargoShipRecord other in state.CargoShips.Values)
             other.NextLook = 1e12;                              // only the one we set off
 
@@ -167,7 +167,10 @@ public partial class CargoViewTest : Node
         pilot.Ask(RadioRequest.Docking, station);
         await Seconds(0.7);
         Check("asking again doesn't jump the line", pilot.Dock == 0);
-        await Seconds(8);
+        // The records are worked a little each step, as the machine has time: when it looks is not to the second
+        for (int i = 0; i < 40 && late.Phase != CargoShipRecord.Landing; i++)
+            await Seconds(0.5);
+        await Seconds(1.5);
         Check($"the cargo ship ahead takes it ({late.Phase}, {late.Dock}:{late.Pad})", late.Phase == CargoShipRecord.Landing && late.Dock == theirs[0].Dock && late.Pad == theirs[0].Number);
         Check($"the pilot moves up ({pilot.Place})", pilot.Place == 1 && pilot.ConfirmIn == 0);
         Free(theirs[1]);

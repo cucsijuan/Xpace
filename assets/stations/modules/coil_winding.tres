@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/coils.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="9"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/coils.tscn" id="13"]
+
+[sub_resource type="Resource" id="line_coils"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 4.6
+
+[sub_resource type="Resource" id="good_coils"]
+script = ExtResource("5")
+Good = ExtResource("4")
+Stock = 40
+
+[sub_resource type="Resource" id="good_veilite"]
+script = ExtResource("5")
+Good = ExtResource("6")
+Stock = 20
+
+[sub_resource type="Resource" id="good_copper"]
+script = ExtResource("5")
+Good = ExtResource("7")
+Stock = 30
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("5")
+Good = ExtResource("8")
+Stock = 30
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("10")
+Item = ExtResource("9")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("10")
+Item = ExtResource("8")
+Amount = 80.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("10")
+Item = ExtResource("11")
+Amount = 40.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("10")
+Item = ExtResource("12")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("10")
+Item = ExtResource("7")
+Amount = 60.0
+
+[resource]
+script = ExtResource("1")
+Name = "Coil winding hall"
+About = "Winds field coils out of copper and veilite."
+Lines = Array[ExtResource("3")]([SubResource("line_coils")])
+Goods = Array[ExtResource("5")]([SubResource("good_coils"), SubResource("good_veilite"), SubResource("good_copper"), SubResource("good_metals")])
+Workers = 14
+Energy = 3.0
+UpkeepPerHour = 150.0
+Materials = Array[ExtResource("10")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 2.7
+Piece = ExtResource("13")

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="7"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/ship/models/escort.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/ship/models/free_fighter.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/ship/models/scout_s3.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/ship/models/scout_s4.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/ship/models/constructor.tres" id="14"]
+[ext_resource type="Script" path="res://scripts/World/ShipModel.cs" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/slipway.tscn" id="16"]
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("3")
+Good = ExtResource("2")
+Stock = 200
+
+[sub_resource type="Resource" id="good_machinery"]
+script = ExtResource("3")
+Good = ExtResource("4")
+Stock = 100
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("3")
+Good = ExtResource("5")
+Stock = 60
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("7")
+Item = ExtResource("6")
+Amount = 200.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("7")
+Item = ExtResource("2")
+Amount = 400.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("7")
+Item = ExtResource("4")
+Amount = 150.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("7")
+Item = ExtResource("5")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("7")
+Item = ExtResource("8")
+Amount = 60.0
+
+[resource]
+script = ExtResource("1")
+Name = "Slipway"
+About = "Lays down hulls and fits them out: small ships and freighters."
+Goods = Array[ExtResource("3")]([SubResource("good_metals"), SubResource("good_machinery"), SubResource("good_electronics")])
+Ships = Array[ExtResource("15")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
+Workers = 60
+Energy = 10.0
+UpkeepPerHour = 1500.0
+Materials = Array[ExtResource("7")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 5.3
+Piece = ExtResource("16")

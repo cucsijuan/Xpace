@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/food.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/goods/food.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/water.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/greenhouse.tscn" id="13"]
+
+[sub_resource type="Resource" id="line_food"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 30.0
+
+[sub_resource type="Resource" id="good_food"]
+script = ExtResource("5")
+Good = ExtResource("4")
+Stock = 90
+
+[sub_resource type="Resource" id="good_water"]
+script = ExtResource("5")
+Good = ExtResource("6")
+Stock = 40
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("8")
+Item = ExtResource("7")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("8")
+Item = ExtResource("9")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("8")
+Item = ExtResource("10")
+Amount = 10.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("8")
+Item = ExtResource("11")
+Amount = 10.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("8")
+Item = ExtResource("12")
+Amount = 20.0
+
+[sub_resource type="Resource" id="part_water"]
+script = ExtResource("8")
+Item = ExtResource("6")
+Amount = 60.0
+
+[resource]
+script = ExtResource("1")
+Name = "Greenhouse"
+About = "Decks of crops under lamps. Food, out of water."
+Lines = Array[ExtResource("3")]([SubResource("line_food")])
+Goods = Array[ExtResource("5")]([SubResource("good_food"), SubResource("good_water")])
+Workers = 8
+Energy = 3.0
+UpkeepPerHour = 60.0
+Materials = Array[ExtResource("8")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper"), SubResource("part_water")])
+BuildHours = 1.3
+Piece = ExtResource("13")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EngineSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/EngineSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Price = 700000
+Mass = 120000.0
+Model = "D-4000"
+RatedThrust = 40000000.0
+MaxThrust = 52000000.0
+RadiatorGlowPerMegawatt = 24.0
+CoreGlow = 480.0

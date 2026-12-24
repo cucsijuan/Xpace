@@ -1,0 +1,201 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/OnFoot/BaseWindow.cs" id="1_window"]
+[ext_resource type="Theme" path="res://assets/ui/menu_theme.tres" id="2_theme"]
+
+[node name="BaseWindow" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_window")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Shade" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.01, 0.02, 0.5)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(940, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Box" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+text = ""
+
+[node name="Info" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Plan" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Site" type="PanelContainer" parent="Root/Center/Panel/Margin/Box/Plan"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Pad" type="MarginContainer" parent="Root/Center/Panel/Margin/Box/Plan/Site"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Lines" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad"]
+layout_mode = 2
+
+[node name="SiteName" type="Label" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderSmall"
+
+[node name="SiteStage" type="Label" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SiteBar" type="ProgressBar" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+
+[node name="SiteMissing" type="Label" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SiteCancel" type="Button" parent="Root/Center/Panel/Margin/Box/Plan/Site/Pad/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+focus_mode = 0
+text = "Call it off"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Center/Panel/Margin/Box/Plan"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 420)
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="GridContainer" parent="Root/Center/Panel/Margin/Box/Plan/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="Bigger" type="Button" parent="Root/Center/Panel/Margin/Box/Plan"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "Build a bigger base..."
+
+[node name="Choose" type="HBoxContainer" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 480)
+theme_override_constants/separation = 18
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Center/Panel/Margin/Box/Choose"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 0)
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Choose/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Detail" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Choose"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="PickName" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+
+[node name="PickAbout" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PickNeeds" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PickCost" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PickWhy" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
+
+[node name="Build" type="Button" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(180, 44)
+focus_mode = 0
+text = "Build"
+
+[node name="Message" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Foot" type="HBoxContainer" parent="Root/Center/Panel/Margin/Box"]
+layout_mode = 2
+alignment = 2
+
+[node name="Back" type="Button" parent="Root/Center/Panel/Margin/Box/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Back"
+
+[node name="Close" type="Button" parent="Root/Center/Panel/Margin/Box/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+focus_mode = 0
+text = "Close"

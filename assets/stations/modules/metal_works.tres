@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/metals.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/iron_ore.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/smelter.tscn" id="12"]
+
+[sub_resource type="Resource" id="line_metals"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 78.0
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("5")
+Good = ExtResource("4")
+Stock = 150
+
+[sub_resource type="Resource" id="good_iron_ore"]
+script = ExtResource("5")
+Good = ExtResource("6")
+Stock = 80
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("8")
+Item = ExtResource("7")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("8")
+Item = ExtResource("4")
+Amount = 150.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("8")
+Item = ExtResource("9")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("8")
+Item = ExtResource("10")
+Amount = 15.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("8")
+Item = ExtResource("11")
+Amount = 30.0
+
+[resource]
+script = ExtResource("1")
+Name = "Metal works"
+About = "Rolls ore into plate and section."
+Lines = Array[ExtResource("3")]([SubResource("line_metals")])
+Goods = Array[ExtResource("5")]([SubResource("good_metals"), SubResource("good_iron_ore")])
+Workers = 24
+Energy = 8.0
+UpkeepPerHour = 200.0
+Materials = Array[ExtResource("8")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 2.0
+Piece = ExtResource("12")

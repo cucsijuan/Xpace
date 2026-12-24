@@ -59,6 +59,17 @@ public partial class Personality : Resource
     /// <summary>The most ships a station gets on top of its fleet this way.</summary>
     [Export] public int MostExtraShips = 2;
 
+    [ExportGroup("Building")]
+    /// <summary>It has a module built when what it would earn, at the prices it knows, pays for it in this long, hours.</summary>
+    [Export] public double PaybackHours = 120;
+    /// <summary>Only what is short is worth making more of: those who use it pay this many times its base price, and have for this long, hours.</summary>
+    [Export] public double BuildAbovePrice = 1.7;
+    [Export] public double MullHours = 24;
+    /// <summary>How long it lets pass between one thing built and the next, hours.</summary>
+    [Export] public double BuildEveryHours = 12;
+    /// <summary>What it offers for another company in trouble, of what all it has is worth.</summary>
+    [Export(PropertyHint.Range, "0,2,0.05")] public double TakeoverShare = 0.8;
+
     [ExportGroup("Shipyard")]
     /// <summary>What a yard asks on top of its fee, of the upkeep it has paid since it last sold a ship: little sold, more on each.</summary>
     [Export(PropertyHint.Range, "0,1,0.05")] public double YardRecovers = 0.25;

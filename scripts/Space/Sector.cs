@@ -14,5 +14,7 @@ public partial class Sector : Resource
     /// <summary>Its name as players see it.</summary>
     [Export] public string Title = "";
     /// <summary>Its scene, loaded when someone goes there.</summary>
+    /// <summary>What its rocks and ice hold: only here can a mine for it be put up (<see cref="Xpace.World.StationModule.Mined"/>).</summary>
+    [Export] public Xpace.World.Good[] Ores = System.Array.Empty<Xpace.World.Good>();
     [Export(PropertyHint.File, "*.tscn")] public string Scene = "";
 }

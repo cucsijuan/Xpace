@@ -69,6 +69,8 @@ public static class UniverseStore
             ["Version"] = state.Version, ["Clock"] = state.Clock, ["PeopleEver"] = state.PeopleEver, ["CrewEver"] = state.CrewEver, ["PodsEver"] = state.PodsEver, ["PeopleMustered"] = state.PeopleMustered,
             ["Sightings"] = JsonSerializer.SerializeToNode(state.Sightings),
             ["NextArrival"] = JsonSerializer.SerializeToNode(state.NextArrival),
+            ["Sites"] = JsonSerializer.SerializeToNode(state.Sites), ["SitesEver"] = state.SitesEver, ["NextGrowth"] = state.NextGrowth,
+            ["Bases"] = JsonSerializer.SerializeToNode(state.Bases), ["BasesEver"] = state.BasesEver,
             ["Sales"] = JsonSerializer.SerializeToNode(state.Sales),
             ["CrewDisks"] = JsonSerializer.SerializeToNode(state.CrewDisks),
             ["Contracts"] = JsonSerializer.SerializeToNode(state.Contracts), ["ContractsEver"] = state.ContractsEver,
@@ -105,6 +107,11 @@ public static class UniverseStore
         state.PeopleMustered = universe["PeopleMustered"]?.GetValue<bool>() ?? false;
         state.Sightings = universe["Sightings"]?.Deserialize<Dictionary<string, Sighting>>() ?? new();
         state.NextArrival = universe["NextArrival"]?.Deserialize<Dictionary<int, double>>() ?? new();
+        state.Sites = universe["Sites"]?.Deserialize<Dictionary<string, SiteRecord>>() ?? new();
+        state.SitesEver = universe["SitesEver"]?.GetValue<int>() ?? 0;
+        state.NextGrowth = universe["NextGrowth"]?.GetValue<double>() ?? 0;
+        state.Bases = universe["Bases"]?.Deserialize<Dictionary<string, BaseRecord>>() ?? new();
+        state.BasesEver = universe["BasesEver"]?.GetValue<int>() ?? 0;
         state.Sales = universe["Sales"]?.Deserialize<Dictionary<string, SaleRecord>>() ?? new();
         state.Contracts = universe["Contracts"]?.Deserialize<Dictionary<string, ContractRecord>>() ?? new();
         state.CrewDisks = universe["CrewDisks"]?.Deserialize<Dictionary<string, Dictionary<string, byte[]>>>() ?? new();

@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard.glb" id="model"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="paint"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint_script"]
+[ext_resource type="Script" path="res://scripts/Space/Solid.cs" id="solid"]
+[ext_resource type="Script" path="res://scripts/Space/BuildYard.cs" id="yard"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_1.glb" id="load1"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_2.glb" id="load2"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_3.glb" id="load3"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_4.glb" id="load4"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_5.glb" id="load5"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_6.glb" id="load6"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_7.glb" id="load7"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_8.glb" id="load8"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_9.glb" id="load9"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_10.glb" id="load10"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_11.glb" id="load11"]
+[ext_resource type="PackedScene" path="res://assets/stations/pieces/yard_load_12.glb" id="load12"]
+
+[sub_resource type="BoxShape3D" id="cage"]
+size = Vector3(80, 38, 68)
+
+[node name="Yard" type="Node3D"]
+script = ExtResource("yard")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Loads" type="Node3D" parent="."]
+
+[node name="Load1" parent="Loads" instance=ExtResource("load1")]
+
+[node name="Paint" type="Node" parent="Loads/Load1"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load2" parent="Loads" instance=ExtResource("load2")]
+
+[node name="Paint" type="Node" parent="Loads/Load2"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load3" parent="Loads" instance=ExtResource("load3")]
+
+[node name="Paint" type="Node" parent="Loads/Load3"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load4" parent="Loads" instance=ExtResource("load4")]
+
+[node name="Paint" type="Node" parent="Loads/Load4"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load5" parent="Loads" instance=ExtResource("load5")]
+
+[node name="Paint" type="Node" parent="Loads/Load5"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load6" parent="Loads" instance=ExtResource("load6")]
+
+[node name="Paint" type="Node" parent="Loads/Load6"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load7" parent="Loads" instance=ExtResource("load7")]
+
+[node name="Paint" type="Node" parent="Loads/Load7"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load8" parent="Loads" instance=ExtResource("load8")]
+
+[node name="Paint" type="Node" parent="Loads/Load8"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load9" parent="Loads" instance=ExtResource("load9")]
+
+[node name="Paint" type="Node" parent="Loads/Load9"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load10" parent="Loads" instance=ExtResource("load10")]
+
+[node name="Paint" type="Node" parent="Loads/Load10"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load11" parent="Loads" instance=ExtResource("load11")]
+
+[node name="Paint" type="Node" parent="Loads/Load11"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Load12" parent="Loads" instance=ExtResource("load12")]
+
+[node name="Paint" type="Node" parent="Loads/Load12"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Solid" type="Node3D" parent="."]
+script = ExtResource("solid")
+
+[node name="Box1" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34)
+shape = SubResource("cage")

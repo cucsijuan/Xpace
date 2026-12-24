@@ -164,7 +164,7 @@ public static class StaffDesk
 
     // What a pilot can have built for themselves: what carries cargo, which they can give orders to
     private static IEnumerable<ShipModel> ForSale(StationBook.Station yard) =>
-        (yard?.Shipyard ?? Array.Empty<ShipModel>()).Where(m => m is { Escort: false, Scout: false, Hull: not null, Recipe: not null } && m.Hull.CargoCapacity > 0);
+        (yard?.Shipyard ?? Array.Empty<ShipModel>()).Where(m => m is { Escort: false, Scout: false, Builder: false, Hull: not null, Recipe: not null } && m.Hull.CargoCapacity > 0);
 
     private static StaffView View(UniverseState state, StationBook book, CrewSpec crew, Func<string, IAccount> account, PilotRecord pilot, string owner, StationBook.Station here, bool present, string message, Func<string, string> nameOf)
     {
@@ -187,7 +187,7 @@ public static class StaffDesk
             });
         }
         foreach (SaleRecord sale in state.Sales.Values.Where(x => x.Kind == SaleRecord.Ship && x.Seller != owner).OrderBy(x => x.Id, StringComparer.Ordinal))
-            if (state.CargoShips.GetValueOrDefault(sale.Item) is CargoShipRecord used && CargoShips.ModelOf(used) is { Escort: false, Scout: false } model)
+            if (state.CargoShips.GetValueOrDefault(sale.Item) is CargoShipRecord used && CargoShips.ModelOf(used) is { Escort: false, Scout: false, Builder: false } model)
                 view.Yard.Add(new YardLine
                 {
                     Id = sale.Id, Kind = YardLine.Used, Name = $"{model.Name} {CargoShips.CallsignOf(used.Id)}, used", Price = sale.PriceAt(state.Clock),

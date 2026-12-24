@@ -33,11 +33,12 @@ public partial class StationTest : Node
 
         Solid[] solids = Solid.All.Where(s => station.IsAncestorOf(s)).ToArray();
         int triangles = solids.Sum(s => s.A.Length);
+        int modules = station.GetNode<StationModules>("Modules").Shown;
         int pads = station.FindChildren("*", "", true, false).OfType<LandingPad>().Count();
-        Check($"every module and part is solid ({solids.Length} solids, {pads} of them landing pads, {triangles} triangles)",
-              solids.Length == 33 + pads && triangles > 4000);
+        Check($"every module and part is solid ({solids.Length} solids, {pads} of them landing pads and {modules} production modules, {triangles} triangles)",
+              solids.Length == 34 + modules + pads && triangles > 4000);
         int capsules = AvoidCapsule.All.Count(c => station.IsAncestorOf(c));
-        Check($"every module has its capsule ({capsules})", capsules == 6);
+        Check($"every module has its capsule ({capsules})", capsules == 7);
 
         // The ring's outer wall, straight in from outside at its middle height
         Vector3 centre = station.ToGlobal(new Vector3(0, -72, 0));

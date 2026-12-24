@@ -51,6 +51,15 @@ public sealed class UniverseState
     /// <summary>What is on sale now (<see cref="Solvency"/>).</summary>
     public Dictionary<string, SaleRecord> Sales { get; set; } = new();
 
+    /// <summary>What is being built (<see cref="Construction"/>), and how many sites there ever were (it numbers them).</summary>
+    public Dictionary<string, SiteRecord> Sites { get; set; } = new();
+    public int SitesEver { get; set; }
+    /// <summary>When owners next look at what they could build (<see cref="Growth"/>).</summary>
+    public double NextGrowth { get; set; }
+    /// <summary>The bases built in play (<see cref="Bases"/>), and how many there ever were.</summary>
+    public Dictionary<string, BaseRecord> Bases { get; set; } = new();
+    public int BasesEver { get; set; }
+
     /// <summary>Work offered and taken (<see cref="Contracts"/>), by id.</summary>
     public Dictionary<string, ContractRecord> Contracts { get; set; } = new();
 
@@ -96,10 +105,12 @@ public sealed class UniverseState
 /// <summary>A working cargo ship: it exists here, wherever it is and whether anyone sees it or not (<see cref="CargoShips"/>).</summary>
 public sealed class CargoShipRecord : ICrewed
 {
-    public const string Waiting = "waiting", Fetching = "fetching", Returning = "returning", Escorting = "escorting", Scouting = "scouting";
+    public const string Waiting = "waiting", Fetching = "fetching", Returning = "returning", Escorting = "escorting", Scouting = "scouting", Building = "building";
     public const string Parked = "parked", Flying = "flying", Holding = "holding", Landing = "landing";
     /// <summary>Off its way, a real ship flown by its pilot: an escort fighting.</summary>
     public const string Loose = "loose";
+    /// <summary>A construction ship lying beside a station, too big for its pads (<see cref="Berth"/>).</summary>
+    public const string Moored = "moored";
     /// <summary>An escape pod in its bay, its people getting in: it leaves at <see cref="Arrives"/>, drifting with the wreck until then.</summary>
     public const string Boarding = "boarding";
 
@@ -139,6 +150,9 @@ public sealed class CargoShipRecord : ICrewed
     public double Arrives { get; set; }
     /// <summary>The ship it goes with (an escort).</summary>
     public string Ward { get; set; } = "";
+    /// <summary>The site a construction ship is hired for (empty: none), and its berth beside the station it is at or goes to (0: it takes pads).</summary>
+    public string Site { get; set; } = "";
+    public int Berth { get; set; }
     /// <summary>Whose way it flies at: the model and the load of the ship it goes with (empty: its own).</summary>
     public string PaceModel { get; set; } = "";
     public int PaceTonnes { get; set; }
@@ -344,6 +358,13 @@ public sealed class OrganisationRecord : IAccount, IRemembers
     public int MemoryRoom { get; set; } = 64;
     /// <summary>When it ran out of money (below 0: it has some).</summary>
     public double BrokeSince { get; set; } = -1;
+    /// <summary>What it has become (empty: what it was set up as, <see cref="Growth.Kind"/>), when it last had something built, and who bought it whole (empty: nobody).</summary>
+    public string Kind { get; set; } = "";
+    public double BuiltLast { get; set; }
+    /// <summary>The good it is thinking of making more of, and since when: it builds once the shortage has lasted (<see cref="Personality.MullHours"/>).</summary>
+    public string Mulling { get; set; } = "";
+    public double MullingSince { get; set; }
+    public string TakenOverBy { get; set; } = "";
     /// <summary>The organisation it belongs to now (empty: its own). It can join and leave.</summary>
     public string Parent { get; set; } = "";
 }
@@ -601,6 +622,9 @@ public sealed class StationRecord
 
     /// <summary>Who waits for a pad here.</summary>
     [JsonIgnore] public PadQueue Queue { get; } = new();
+
+    /// <summary>The production modules it has, by id, in the order of their places (null: as its scene sets it up, <see cref="StationBook.Fit"/>).</summary>
+    public List<string> Modules { get; set; }
 
     /// <summary>Its fleet has come into being, once: from then on ships are built, not given.</summary>
     public bool Mustered { get; set; }

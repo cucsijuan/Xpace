@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WorkforceSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/WorkforceSpec.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="2"]
+[ext_resource type="Resource" path="res://assets/goods/water.tres" id="water"]
+[ext_resource type="Resource" path="res://assets/goods/food.tres" id="food"]
+[ext_resource type="Resource" path="res://assets/goods/medicines.tres" id="medicines"]
+[ext_resource type="Resource" path="res://assets/goods/energy.tres" id="energy"]
+
+[sub_resource type="Resource" id="need_water"]
+script = ExtResource("2")
+Good = ExtResource("water")
+Stock = 40
+Uses = 0.06
+
+[sub_resource type="Resource" id="need_food"]
+script = ExtResource("2")
+Good = ExtResource("food")
+Stock = 30
+Uses = 0.04
+
+[sub_resource type="Resource" id="need_medicines"]
+script = ExtResource("2")
+Good = ExtResource("medicines")
+Stock = 10
+Uses = 0.005
+
+[sub_resource type="Resource" id="need_energy"]
+script = ExtResource("2")
+Good = ExtResource("energy")
+Stock = 50
+
+[resource]
+script = ExtResource("1")
+Needs = Array[ExtResource("2")]([SubResource("need_water"), SubResource("need_food"), SubResource("need_medicines")])
+Energy = SubResource("need_energy")

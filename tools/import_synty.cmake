@@ -93,6 +93,7 @@ set(MODELS
   SM_Veh_WarpGate_Glow_01
   FX_Meshes/SM_Tunnel_Mesh
   SM_Ship_Transport_01
+  SM_Ship_Massive_Transport_01
 )
 # The interior kit's pieces (KIT_SPACE, KIT_HORROR, KIT_GENERIC), listed by tools/interiors/make_kit.py
 include("${ROOT}/tools/interiors/models.cmake")
@@ -103,6 +104,7 @@ set(TEXTURES
   Alts/PolygonSciFiSpace_Texture_01_B
   Alts/PolygonSciFiSpace_Texture_03_B
   Alts/PolygonSciFiSpace_Texture_02_C
+  Alts/PolygonSciFiSpace_Texture_02_D
   Alts/PolygonSciFiSpace_Texture_01_E
   Alts/PolygonSciFiSpace_Texture_04_F
   Alts/PolygonSciFiSpace_Texture_03_C
@@ -284,6 +286,12 @@ if(BLENDER)
                   RESULT_VARIABLE made)
   if(NOT made EQUAL 0)
     message(FATAL_ERROR "Blender failed on tools/big_ship/build_transport.py (${made})")
+  endif()
+  # The construction ship, out of the massive transport
+  execute_process(COMMAND "${BLENDER}" -b --factory-startup --python-exit-code 3 -P "${ROOT}/tools/construction_ship/build_constructor.py"
+                  RESULT_VARIABLE made)
+  if(NOT made EQUAL 0)
+    message(FATAL_ERROR "Blender failed on tools/construction_ship/build_constructor.py (${made})")
   endif()
   execute_process(COMMAND "${BLENDER}" -b -P "${ROOT}/tools/cockpit/build_dash.py"
                   RESULT_VARIABLE made)

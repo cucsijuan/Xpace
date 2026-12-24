@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/engine_d2000.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_c900.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/engine_d4000.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_c1800.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_d2000.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="12"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_c900.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_d4000.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_c1800.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="17"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory_heavy.tscn" id="19"]
+
+[sub_resource type="Resource" id="line_engine_d2000"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="line_thrusters_c900"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="line_engine_d4000"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 0.02
+
+[sub_resource type="Resource" id="line_thrusters_c1800"]
+script = ExtResource("3")
+Recipe = ExtResource("6")
+PerHour = 0.02
+
+[sub_resource type="Resource" id="good_machinery"]
+script = ExtResource("8")
+Good = ExtResource("7")
+Stock = 60
+
+[sub_resource type="Resource" id="good_metals"]
+script = ExtResource("8")
+Good = ExtResource("9")
+Stock = 40
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("8")
+Good = ExtResource("10")
+Stock = 10
+
+[sub_resource type="Resource" id="sells_engine_d2000"]
+script = ExtResource("12")
+Item = ExtResource("11")
+Stock = 1
+
+[sub_resource type="Resource" id="sells_thrusters_c900"]
+script = ExtResource("12")
+Item = ExtResource("13")
+Stock = 1
+
+[sub_resource type="Resource" id="sells_engine_d4000"]
+script = ExtResource("12")
+Item = ExtResource("14")
+Stock = 4
+
+[sub_resource type="Resource" id="sells_thrusters_c1800"]
+script = ExtResource("12")
+Item = ExtResource("15")
+Stock = 4
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("17")
+Item = ExtResource("16")
+Amount = 100.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("17")
+Item = ExtResource("9")
+Amount = 200.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("17")
+Item = ExtResource("7")
+Amount = 100.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("17")
+Item = ExtResource("10")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("17")
+Item = ExtResource("18")
+Amount = 30.0
+
+[resource]
+script = ExtResource("1")
+Name = "Heavy engine works"
+About = "Engines and thrusters for big ships, one at a time."
+Lines = Array[ExtResource("3")]([SubResource("line_engine_d2000"), SubResource("line_thrusters_c900"), SubResource("line_engine_d4000"), SubResource("line_thrusters_c1800")])
+Goods = Array[ExtResource("8")]([SubResource("good_machinery"), SubResource("good_metals"), SubResource("good_electronics")])
+Outfits = Array[ExtResource("12")]([SubResource("sells_engine_d2000"), SubResource("sells_thrusters_c900"), SubResource("sells_engine_d4000"), SubResource("sells_thrusters_c1800")])
+Workers = 20
+Energy = 3.0
+UpkeepPerHour = 300.0
+Materials = Array[ExtResource("17")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 4.0
+Piece = ExtResource("19")

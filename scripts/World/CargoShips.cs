@@ -18,7 +18,8 @@ public static class CargoShips
     /// <summary>Gives each station the fleet it starts with, once: after that, ships are ordered and built.</summary>
     public static void Muster(UniverseState state, StationBook book, Func<string, IAccount> account)
     {
-        foreach (StationBook.Station station in book.Stations)
+        book.Fit(state);
+        foreach (StationBook.Station station in book.Stations.ToList())
         {
             StationRecord record = state.Station(station.Id);
             if (record.Mustered)
@@ -37,6 +38,11 @@ public static class CargoShips
                         NextLook = state.Clock + n * 60,
                     };
                     state.CargoShips[id] = ship;
+                    if (station.Fleet[line].Model.Builder)
+                    {
+                        Moor(ship, station, state);
+                        continue;
+                    }
                     // From the far end of the station's pads: the first hangars stay open for those who come
                     if (station.Pads.LastOrDefault(p => book.Fits(p, station.Fleet[line].Model) && Free(station, p, state)) is StationBook.Pad pad)
                         Take(ship, station, pad, state);
@@ -171,7 +177,7 @@ public static class CargoShips
                     continue;
                 string model = line.Model.ResourcePath;
                 int fleet = line.Model.Scout ? Scouts(station, owner, line, state, book, account)
-                    : line.Count + (line.WhenThreatened ? 0 : Grown(station, owner, line, state, account));
+                    : line.Count + (line.WhenThreatened || line.Model.Builder ? 0 : Grown(station, owner, line, state, account));
                 int have = state.CargoShips.Values.Count(s => s.Home == station.Id && s.Owner == owner && s.Model == model && s.Orders == "") + state.ShipOrders.Values.Count(o => o.Home == station.Id && o.Owner == owner && o.Model == model && !o.Private);
                 StationBook.Station yard = book.Stations.Where(s => s.Shipyard?.Contains(line.Model) == true && book.Way(station.Sector, s.Sector) != null)
                     .OrderBy(s => book.Way(station.Sector, s.Sector).Count).ThenBy(s => s.At.DistanceTo(station.At)).FirstOrDefault();
@@ -304,7 +310,7 @@ public static class CargoShips
                 continue;
             if (order.Ready == 0)
                 Start(order, yard, model, state, book, account);
-            else if (state.Clock >= order.Ready && FreeFor(order.Id, yard, model, state, book).FirstOrDefault() is StationBook.Pad pad)
+            else if (state.Clock >= order.Ready && (model.Builder ? null : FreeFor(order.Id, yard, model, state, book).FirstOrDefault()) is var pad && (pad != null || model.Builder))
             {
                 var ship = new CargoShipRecord
                 {
@@ -319,7 +325,10 @@ public static class CargoShips
                     Notices.Tell(state, ship.Owner, $"Your {model.Name} {CallsignOf(ship.Id)} is ready at {{0}}. It needs a pilot.", yard.Id);
                 }
                 state.CargoShips[ship.Id] = ship;
-                Take(ship, yard, pad, state);
+                if (model.Builder)
+                    Moor(ship, yard, state);
+                else
+                    Take(ship, yard, pad, state);
                 state.ShipOrders.Remove(order.Id);
             }
         }
@@ -485,11 +494,14 @@ public static class CargoShips
     /// <summary>The same a piece at a time, as it is asked for: the game does a little of it each step, so nobody sees it happen.</summary>
     public static IEnumerable<bool> Work(UniverseState state, StationBook book, Func<string, IAccount> account)
     {
-        foreach (StationBook.Station station in book.Stations)
+        foreach (StationBook.Station station in book.Stations.ToList())
         {
             Bring(state, station, account);
             yield return true;
         }
+        Construction.Work(state, book, account);
+        Growth.Work(state, book, account);
+        yield return true;
         Staff.Muster(state, Population, book);
         Staff.Pay(state, Population?.Crew, account);
         yield return true;
@@ -541,6 +553,12 @@ public static class CargoShips
             return;
         Crews.Man(ship, state, Population, account);
         account = ShipPurse.For(ship, account);
+        if (model.Builder && ship.Phase is CargoShipRecord.Parked or CargoShipRecord.Moored)
+        {
+            if (state.Clock >= ship.NextLook && !Crews.Idle(ship, Population))
+                Build(ship, model, state, book, account);
+            return;
+        }
         switch (ship.Phase)
         {
             case CargoShipRecord.Parked:
@@ -599,7 +617,9 @@ public static class CargoShips
             case CargoShipRecord.Holding:
                 if (state.Clock < ship.NextLook)
                     return;
-                if (ship.SlipDock > 0)
+                if (model.Builder)
+                    Arrive(ship, model, state, book, account);      // no pad takes it: it stays where it is
+                else if (ship.SlipDock > 0)
                     SlipIn(ship, model, state, book, account);
                 else
                     Ask(ship, model, state, book, account);
@@ -609,6 +629,39 @@ public static class CargoShips
                     Arrive(ship, model, state, book, account);
                 return;
         }
+    }
+
+    // A construction ship: to the station it is hired for, and home once it is done there
+    private static void Build(CargoShipRecord ship, ShipModel model, UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        string site = state.Sites.GetValueOrDefault(ship.Site)?.Station;
+        if (site == null)
+            ship.Site = "";
+        if (book.Find(site ?? ship.Home) is StationBook.Station to && to.Id != ship.At)
+        {
+            ship.State = site != null ? CargoShipRecord.Building : CargoShipRecord.Returning;
+            ship.Berth = FreeBerth(ship, to, state);
+            Depart(ship, model, to, state, book, account);
+        }
+        else
+        {
+            ship.State = site != null ? CargoShipRecord.Building : CargoShipRecord.Waiting;
+            ship.NextLook = state.Clock + (site != null ? QueueLookSeconds : model.WaitSeconds);
+        }
+    }
+
+    // Beside a station, where no other ship too big for its pads lies or is going to
+    private static void Moor(CargoShipRecord ship, StationBook.Station station, UniverseState state)
+    {
+        ship.Berth = FreeBerth(ship, station, state);
+        ship.ContactPoint = StationBook.BerthOf(station, ship.Berth);
+        ship.Phase = CargoShipRecord.Moored;
+    }
+
+    private static int FreeBerth(CargoShipRecord ship, StationBook.Station station, UniverseState state)
+    {
+        HashSet<int> taken = state.CargoShips.Values.Where(s => s != ship && s.Berth > 0 && (s.Phase == CargoShipRecord.Moored ? s.At : s.Going) == station.Id).Select(s => s.Berth).ToHashSet();
+        return Enumerable.Range(1, taken.Count + 1).First(n => !taken.Contains(n));
     }
 
     /// <summary>Whether a pad is free: no cargo ship has it, no pilot was cleared to it, and nobody sits on it (a ship that slipped in).</summary>
@@ -838,7 +891,7 @@ public static class CargoShips
             return;
         }
         ship.PaceModel = "";
-        ship.Phase = CargoShipRecord.Parked;
+        ship.Phase = model.Builder ? CargoShipRecord.Moored : CargoShipRecord.Parked;
         ship.SlipOut = false;
         if (ship.SlipDock > 0)
         {
@@ -859,6 +912,11 @@ public static class CargoShips
         Crews.Learn(ship, state, Crews.Tuned, ship.TunedSeconds / 60);
         ship.TunedSeconds = 0;
         Crews.Learn(ship, state, Crews.Landed);
+        if (model.Builder)
+        {
+            ship.NextLook = state.Clock;
+            return;
+        }
         if (ship.State == CargoShipRecord.Fetching)
         {
             Load(ship, model, state, book, account);
@@ -937,6 +995,7 @@ public static class CargoShips
         foreach (ShipOrderRecord order in state.ShipOrders.Values.Where(o => o.Yard == home.Id && o.Ready == 0))
             if (ResourceLoader.Exists(order.Model) && Xpace.World.ResourceCache.Load<ShipModel>(order.Model) is ShipModel building)
                 wanted += Math.Max(0, building.Materials.GetValueOrDefault(good) - order.Laid.GetValueOrDefault(good));
+        wanted += Construction.At(state, home.Id)?.Missing(good) ?? 0;
         return wanted;
     }
 
@@ -1034,11 +1093,15 @@ public static class CargoShips
         ship.Stowed = false;
         if (!ship.SlipOut && Xpace.Space.StationRadio.Called(from.Id) is Xpace.Space.StationRadio radio)
             radio.Traffic(Sign(ship), radio.TrafficLaunchAskText, radio.TrafficLaunchAskSpeech, radio.TrafficLaunchText, radio.TrafficLaunchSpeech);
+        bool moored = ship.Phase == CargoShipRecord.Moored;
         StationRecord leaving = state.Station(from.Id);
         string left = leaving.CargoPads.Remove(Key(ship.Dock, ship.Pad)) ? Key(ship.Dock, ship.Pad) : null;
         ship.Sending = "";
-        ship.From = from.Id;
-        ship.FromSector = "";
+        // From where it lies: there is no pad to leave
+        ship.From = moored ? "" : from.Id;
+        ship.FromSector = moored ? from.Sector : "";
+        if (moored)
+            (ship.FromX, ship.FromY, ship.FromZ) = (ship.ContactPoint.X, ship.ContactPoint.Y, ship.ContactPoint.Z);
         ship.LeftDock = ship.Dock;
         ship.LeftPad = ship.Pad;
         ship.Dock = ship.Pad = 0;
@@ -1053,7 +1116,7 @@ public static class CargoShips
         ship.ContactPoint = contact;
         if (left != null)                               // for no one else until it is out of the way
             leaving.PadsResting[left] = state.Clock + StationBook.OutSeconds(way) + model.PadRestSeconds;
-        if (!model.Escort && !model.Scout && EscortFor(ship, state, from.Id) is CargoShipRecord escort && ModelOf(escort) is ShipModel guard)
+        if (!model.Escort && !model.Scout && !model.Builder && EscortFor(ship, state, from.Id) is CargoShipRecord escort && ModelOf(escort) is ShipModel guard)
         {
             escort.Ward = ship.Id;
             escort.PaceModel = ship.Model;

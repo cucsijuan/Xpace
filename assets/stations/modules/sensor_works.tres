@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/sensors_sr1.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/scanner_cs1.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/scanner_cs2.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="7"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="10"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="11"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="12"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs2.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="14"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="15"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="17"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/lab_dishes.tscn" id="19"]
+
+[sub_resource type="Resource" id="line_sensors_sr1"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="line_scanner_cs1"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="line_scanner_cs2"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 0.2
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("7")
+Good = ExtResource("6")
+Stock = 10
+
+[sub_resource type="Resource" id="good_optics"]
+script = ExtResource("7")
+Good = ExtResource("8")
+Stock = 5
+
+[sub_resource type="Resource" id="good_chips"]
+script = ExtResource("7")
+Good = ExtResource("9")
+Stock = 10
+
+[sub_resource type="Resource" id="sells_sensors_sr1"]
+script = ExtResource("11")
+Item = ExtResource("10")
+Stock = 3
+
+[sub_resource type="Resource" id="sells_scanner_cs1"]
+script = ExtResource("11")
+Item = ExtResource("12")
+Stock = 3
+
+[sub_resource type="Resource" id="sells_scanner_cs2"]
+script = ExtResource("11")
+Item = ExtResource("13")
+Stock = 1
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("15")
+Item = ExtResource("14")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("15")
+Item = ExtResource("16")
+Amount = 50.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("15")
+Item = ExtResource("17")
+Amount = 30.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("15")
+Item = ExtResource("6")
+Amount = 40.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("15")
+Item = ExtResource("18")
+Amount = 20.0
+
+[resource]
+script = ExtResource("1")
+Name = "Sensor works"
+About = "Radars and cargo scanners."
+Lines = Array[ExtResource("3")]([SubResource("line_sensors_sr1"), SubResource("line_scanner_cs1"), SubResource("line_scanner_cs2")])
+Goods = Array[ExtResource("7")]([SubResource("good_electronics"), SubResource("good_optics"), SubResource("good_chips")])
+Outfits = Array[ExtResource("11")]([SubResource("sells_sensors_sr1"), SubResource("sells_scanner_cs1"), SubResource("sells_scanner_cs2")])
+Workers = 12
+Energy = 2.0
+UpkeepPerHour = 250.0
+Materials = Array[ExtResource("15")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 2.3
+Piece = ExtResource("19")

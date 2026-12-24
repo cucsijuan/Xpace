@@ -9,7 +9,6 @@
 [ext_resource type="Shader" path="res://assets/materials/planet_surface.gdshader" id="planet_surface"]
 [ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="keel_station"]
 [ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="quartz_market_good"]
-[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="quartz_factory_line"]
 [ext_resource type="Resource" path="res://assets/goods/silicon.tres" id="good_silicon"]
 [ext_resource type="Resource" path="res://assets/goods/copper.tres" id="good_copper"]
 [ext_resource type="Resource" path="res://assets/goods/chips.tres" id="good_chips"]
@@ -18,8 +17,6 @@
 [ext_resource type="Resource" path="res://assets/goods/medicines.tres" id="good_medicines"]
 [ext_resource type="Resource" path="res://assets/goods/hydrogen.tres" id="good_hydrogen"]
 [ext_resource type="Resource" path="res://assets/goods/energy.tres" id="good_energy"]
-[ext_resource type="Resource" path="res://assets/recipes/solar.tres" id="recipe_solar"]
-[ext_resource type="Resource" path="res://assets/recipes/chips.tres" id="recipe_chips"]
 [ext_resource type="Script" path="res://scripts/Space/InterdictorBuoy.cs" id="interdictor_buoy"]
 [ext_resource type="Resource" path="res://assets/ship/interdictors/interdictor_fixed.tres" id="interdictor_fixed"]
 [ext_resource type="Script" uid="uid://ckiwalmif04k4" path="res://scripts/Space/RockKind.cs" id="8_kind"]
@@ -90,22 +87,18 @@
 [ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="x_good_electronics_tres"]
 [ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
 [ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/electronics.tres" id="x_recipe_electronics_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/sc_5.tres" id="x_recipe_sc_5_tres"]
-[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc5.tres" id="x_computer_sc5_tres"]
-[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="x_OutfitLine_cs"]
-[ext_resource type="Resource" path="res://assets/recipes/sc_186.tres" id="x_recipe_sc_186_tres"]
-[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc186.tres" id="x_computer_sc186_tres"]
 [ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
 [ext_resource type="Material" path="res://assets/materials/synty_station_cucsicorp.tres" id="x_synty_station_cucsicorp_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/cucsicorp.tres" id="x_cucsicorp_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/optics.tres" id="x_recipe_optics_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/dc_3.tres" id="x_recipe_dc_3_tres"]
-[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="x_card_dc3_tres"]
-[ext_resource type="Resource" path="res://assets/recipes/dc_16.tres" id="x_recipe_dc_16_tres"]
-[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc16.tres" id="x_card_dc16_tres"]
 [ext_resource type="Material" path="res://assets/materials/synty_station_tritone.tres" id="x_synty_station_tritone_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/tritone.tres" id="x_tritone_tres"]
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="m_StationModule"]
+[ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
+[ext_resource type="Resource" path="res://assets/stations/modules/chip_fab.tres" id="m_chip_fab"]
+[ext_resource type="Resource" path="res://assets/stations/modules/electronics_line.tres" id="m_electronics_line"]
+[ext_resource type="Resource" path="res://assets/stations/modules/computer_works.tres" id="m_computer_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/optics_bench.tres" id="m_optics_bench"]
+[ext_resource type="Resource" path="res://assets/stations/modules/card_works.tres" id="m_card_works"]
 [sub_resource type="Sky" id="Sky_space"]
 sky_material = ExtResource("43_skybox")
 
@@ -162,19 +155,19 @@ Stock = 100
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_water")
 Stock = 40
-Uses = 6.0
+Uses = 4.62
 
 [sub_resource type="Resource" id="Quartz_food"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_food")
 Stock = 30
-Uses = 4.0
+Uses = 3.08
 
 [sub_resource type="Resource" id="Quartz_medicines"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_medicines")
 Stock = 10
-Uses = 0.5
+Uses = 0.385
 
 [sub_resource type="Resource" id="Quartz_hydrogen"]
 script = ExtResource("quartz_market_good")
@@ -186,17 +179,7 @@ Uses = 1.0
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_energy")
 Stock = 50
-Uses = 10.0
-
-[sub_resource type="Resource" id="Quartz_works_solar"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("recipe_solar")
-PerHour = 15.0
-
-[sub_resource type="Resource" id="Quartz_works_chips"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("recipe_chips")
-PerHour = 8.0
+Uses = 6.0
 
 [sub_resource type="Resource" id="fleet_Station_escort"]
 script = ExtResource("fleet_line")
@@ -232,19 +215,19 @@ Count = 1
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_water")
 Stock = 40
-Uses = 6.0
+Uses = 4.26
 
 [sub_resource type="Resource" id="CucsiCorp_food"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_food")
 Stock = 30
-Uses = 4.0
+Uses = 2.84
 
 [sub_resource type="Resource" id="CucsiCorp_medicines"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_medicines")
 Stock = 10
-Uses = 0.5
+Uses = 0.355
 
 [sub_resource type="Resource" id="CucsiCorp_hydrogen"]
 script = ExtResource("quartz_market_good")
@@ -256,7 +239,7 @@ Uses = 1.0
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_energy")
 Stock = 50
-Uses = 10.0
+Uses = 6.0
 
 [sub_resource type="Resource" id="CucsiCorp_chips"]
 script = ExtResource("quartz_market_good")
@@ -286,36 +269,6 @@ Good = ExtResource("x_good_optics_tres")
 Stock = 6
 Uses = 0.1
 
-[sub_resource type="Resource" id="CucsiCorp_works_solar"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("recipe_solar")
-PerHour = 15.0
-
-[sub_resource type="Resource" id="CucsiCorp_works_electronics"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_electronics_tres")
-PerHour = 7.5
-
-[sub_resource type="Resource" id="CucsiCorp_works_computer_sc5"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_sc_5_tres")
-PerHour = 0.5
-
-[sub_resource type="Resource" id="CucsiCorp_sells_computer_sc5"]
-script = ExtResource("x_OutfitLine_cs")
-Item = ExtResource("x_computer_sc5_tres")
-Stock = 4
-
-[sub_resource type="Resource" id="CucsiCorp_works_computer_sc186"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_sc_186_tres")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="CucsiCorp_sells_computer_sc186"]
-script = ExtResource("x_OutfitLine_cs")
-Item = ExtResource("x_computer_sc186_tres")
-Stock = 2
-
 [sub_resource type="Resource" id="fleet_CucsiCorp_freighter"]
 script = ExtResource("fleet_line")
 Model = ExtResource("freighter_model")
@@ -330,19 +283,19 @@ WhenThreatened = true
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_water")
 Stock = 40
-Uses = 6.0
+Uses = 4.26
 
 [sub_resource type="Resource" id="Tritone_food"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_food")
 Stock = 30
-Uses = 4.0
+Uses = 2.84
 
 [sub_resource type="Resource" id="Tritone_medicines"]
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_medicines")
 Stock = 10
-Uses = 0.5
+Uses = 0.355
 
 [sub_resource type="Resource" id="Tritone_hydrogen"]
 script = ExtResource("quartz_market_good")
@@ -354,7 +307,7 @@ Uses = 1.0
 script = ExtResource("quartz_market_good")
 Good = ExtResource("good_energy")
 Stock = 50
-Uses = 10.0
+Uses = 6.0
 
 [sub_resource type="Resource" id="Tritone_silicon"]
 script = ExtResource("quartz_market_good")
@@ -386,36 +339,6 @@ script = ExtResource("quartz_market_good")
 Good = ExtResource("x_good_coils_tres")
 Stock = 6
 Uses = 0.15
-
-[sub_resource type="Resource" id="Tritone_works_solar"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("recipe_solar")
-PerHour = 15.0
-
-[sub_resource type="Resource" id="Tritone_works_optics"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_optics_tres")
-PerHour = 5.0
-
-[sub_resource type="Resource" id="Tritone_works_card_dc3"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_dc_3_tres")
-PerHour = 0.5
-
-[sub_resource type="Resource" id="Tritone_sells_card_dc3"]
-script = ExtResource("x_OutfitLine_cs")
-Item = ExtResource("x_card_dc3_tres")
-Stock = 4
-
-[sub_resource type="Resource" id="Tritone_works_card_dc16"]
-script = ExtResource("quartz_factory_line")
-Recipe = ExtResource("x_recipe_dc_16_tres")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="Tritone_sells_card_dc16"]
-script = ExtResource("x_OutfitLine_cs")
-Item = ExtResource("x_card_dc16_tres")
-Stock = 2
 
 [sub_resource type="Resource" id="fleet_Tritone_freighter"]
 script = ExtResource("fleet_line")
@@ -487,7 +410,8 @@ OwnedBy = ExtResource("owner_miltec")
 
 [node name="Market" parent="MiltecAlpha"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Station"), SubResource("fleet_Station_escort"), SubResource("fleet_Station_scout")])
-UpkeepPerHour = 6500.0
+UpkeepPerHour = 4650.0
+Worth = 1260000
 
 [node name="Security" parent="MiltecAlpha"]
 RegistrationRange = 250.0
@@ -505,9 +429,11 @@ OwnedBy = ExtResource("owner_quartz_works")
 
 [node name="Market" parent="Quartz"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Quartz"), SubResource("fleet_Quartz_escort"), SubResource("fleet_Quartz_scout")])
-UpkeepPerHour = 300.0
+UpkeepPerHour = 160.0
 Goods = Array[ExtResource("quartz_market_good")]([SubResource("Quartz_silicon"), SubResource("Quartz_copper"), SubResource("Quartz_chips"), SubResource("Quartz_water"), SubResource("Quartz_food"), SubResource("Quartz_medicines"), SubResource("Quartz_energy"), SubResource("Quartz_coils"), SubResource("Quartz_optics"), SubResource("Quartz_hydrogen")])
-Factories = Array[ExtResource("quartz_factory_line")]([SubResource("Quartz_works_solar"), SubResource("Quartz_works_chips")])
+Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), ExtResource("m_chip_fab")])
+Worth = 1860000
+
 
 [node name="Projectiles" type="MultiMeshInstance3D" parent="." unique_id=1887929994]
 script = ExtResource("15_rounds")
@@ -599,11 +525,11 @@ OwnedBy = ExtResource("x_cucsicorp_tres")
 
 [node name="Market" parent="CucsiCorp"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_CucsiCorp_freighter"), SubResource("fleet_CucsiCorp_escort")])
-UpkeepPerHour = 1200.0
-Worth = 3000000
+UpkeepPerHour = 940.0
 Goods = Array[ExtResource("quartz_market_good")]([SubResource("CucsiCorp_water"), SubResource("CucsiCorp_food"), SubResource("CucsiCorp_medicines"), SubResource("CucsiCorp_hydrogen"), SubResource("CucsiCorp_energy"), SubResource("CucsiCorp_chips"), SubResource("CucsiCorp_copper"), SubResource("CucsiCorp_electronics"), SubResource("CucsiCorp_coils"), SubResource("CucsiCorp_optics")])
-Factories = Array[ExtResource("quartz_factory_line")]([SubResource("CucsiCorp_works_solar"), SubResource("CucsiCorp_works_electronics"), SubResource("CucsiCorp_works_computer_sc5"), SubResource("CucsiCorp_works_computer_sc186")])
-Outfits = Array[ExtResource("x_OutfitLine_cs")]([SubResource("CucsiCorp_sells_computer_sc5"), SubResource("CucsiCorp_sells_computer_sc186")])
+Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works")])
+Worth = 2830000
+
 
 [node name="Tritone" parent="." instance=ExtResource("keel_station")]
 transform = Transform3D(0.500000, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.500000, 72000, -2000, -34000)
@@ -621,8 +547,8 @@ OwnedBy = ExtResource("x_tritone_tres")
 
 [node name="Market" parent="Tritone"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Tritone_freighter"), SubResource("fleet_Tritone_escort")])
-UpkeepPerHour = 800.0
-Worth = 2000000
+UpkeepPerHour = 540.0
 Goods = Array[ExtResource("quartz_market_good")]([SubResource("Tritone_water"), SubResource("Tritone_food"), SubResource("Tritone_medicines"), SubResource("Tritone_hydrogen"), SubResource("Tritone_energy"), SubResource("Tritone_silicon"), SubResource("Tritone_copper"), SubResource("Tritone_chips"), SubResource("Tritone_electronics"), SubResource("Tritone_optics"), SubResource("Tritone_coils")])
-Factories = Array[ExtResource("quartz_factory_line")]([SubResource("Tritone_works_solar"), SubResource("Tritone_works_optics"), SubResource("Tritone_works_card_dc3"), SubResource("Tritone_works_card_dc16")])
-Outfits = Array[ExtResource("x_OutfitLine_cs")]([SubResource("Tritone_sells_card_dc3"), SubResource("Tritone_sells_card_dc16")])
+Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works")])
+Worth = 1830000
+

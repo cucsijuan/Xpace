@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="StationModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/recipes/msl_1.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="3"]
+[ext_resource type="Resource" path="res://assets/recipes/ir_1.tres" id="4"]
+[ext_resource type="Resource" path="res://assets/recipes/ir_2.tres" id="5"]
+[ext_resource type="Resource" path="res://assets/recipes/ir_3.tres" id="6"]
+[ext_resource type="Resource" path="res://assets/goods/iron.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="8"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="9"]
+[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="10"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="11"]
+[ext_resource type="Resource" path="res://assets/weapons/missiles/msl_1.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/World/OutfitLine.cs" id="13"]
+[ext_resource type="Resource" path="res://assets/weapons/missiles/ir_1.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/weapons/missiles/ir_2.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/weapons/missiles/ir_3.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/goods/sections.tres" id="17"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="18"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="19"]
+[ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="20"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/stations/pieces/factory_heavy.tscn" id="22"]
+
+[sub_resource type="Resource" id="line_msl_1"]
+script = ExtResource("3")
+Recipe = ExtResource("2")
+PerHour = 12.0
+
+[sub_resource type="Resource" id="line_ir_1"]
+script = ExtResource("3")
+Recipe = ExtResource("4")
+PerHour = 12.0
+
+[sub_resource type="Resource" id="line_ir_2"]
+script = ExtResource("3")
+Recipe = ExtResource("5")
+PerHour = 6.0
+
+[sub_resource type="Resource" id="line_ir_3"]
+script = ExtResource("3")
+Recipe = ExtResource("6")
+PerHour = 4.0
+
+[sub_resource type="Resource" id="good_iron"]
+script = ExtResource("8")
+Good = ExtResource("7")
+Stock = 30
+
+[sub_resource type="Resource" id="good_electronics"]
+script = ExtResource("8")
+Good = ExtResource("9")
+Stock = 20
+
+[sub_resource type="Resource" id="good_chips"]
+script = ExtResource("8")
+Good = ExtResource("10")
+Stock = 10
+
+[sub_resource type="Resource" id="good_optics"]
+script = ExtResource("8")
+Good = ExtResource("11")
+Stock = 10
+
+[sub_resource type="Resource" id="sells_msl_1"]
+script = ExtResource("13")
+Item = ExtResource("12")
+Stock = 24
+
+[sub_resource type="Resource" id="sells_ir_1"]
+script = ExtResource("13")
+Item = ExtResource("14")
+Stock = 24
+
+[sub_resource type="Resource" id="sells_ir_2"]
+script = ExtResource("13")
+Item = ExtResource("15")
+Stock = 12
+
+[sub_resource type="Resource" id="sells_ir_3"]
+script = ExtResource("13")
+Item = ExtResource("16")
+Stock = 8
+
+[sub_resource type="Resource" id="part_sections"]
+script = ExtResource("18")
+Item = ExtResource("17")
+Amount = 80.0
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("18")
+Item = ExtResource("19")
+Amount = 100.0
+
+[sub_resource type="Resource" id="part_machinery"]
+script = ExtResource("18")
+Item = ExtResource("20")
+Amount = 60.0
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("18")
+Item = ExtResource("9")
+Amount = 40.0
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("18")
+Item = ExtResource("21")
+Amount = 30.0
+
+[resource]
+script = ExtResource("1")
+Name = "Missile works"
+About = "Missiles, radar and heat seeking."
+Lines = Array[ExtResource("3")]([SubResource("line_msl_1"), SubResource("line_ir_1"), SubResource("line_ir_2"), SubResource("line_ir_3")])
+Goods = Array[ExtResource("8")]([SubResource("good_iron"), SubResource("good_electronics"), SubResource("good_chips"), SubResource("good_optics")])
+Outfits = Array[ExtResource("13")]([SubResource("sells_msl_1"), SubResource("sells_ir_1"), SubResource("sells_ir_2"), SubResource("sells_ir_3")])
+Workers = 20
+Energy = 3.0
+UpkeepPerHour = 400.0
+Materials = Array[ExtResource("18")]([SubResource("part_sections"), SubResource("part_metals"), SubResource("part_machinery"), SubResource("part_electronics"), SubResource("part_copper")])
+BuildHours = 2.7
+Piece = ExtResource("22")

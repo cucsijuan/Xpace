@@ -50,6 +50,12 @@ Where a hangar stands out of the ring, `hangar_casing.tscn` (instanced in `hanga
 
 `hangar_pod.tscn` is `hangar_big.tscn` standing out in the open: the casing's panels carried forward to the mouth, jambs beside the door, and above it a housing the raised door goes into (`HousingSolid` is what ships meet there). Nothing has to be cut, so any station can have one: put the pod's back into the body, its door outwards. Its origin is the hangar's. It has its own `AvoidCapsule`.
 
+## Places for modules
+
+A station's places are `ModuleSlot` markers under its `Modules` node (`StationModules`), filled in order; -Z points out of the hull. Each module of the station shows its piece there (`StationModule.Piece`, scenes/stations/pieces). The pieces are our own geometry, made by `tools/station_modules/build_pieces.py` (Blender) on the station's atlas, so a station's `PaintTheme` paints them too; `tools/station_modules/preview.tscn` shows them side by side. A base with more room is a scene with more markers.
+
+While something is being built, `pieces/yard.tscn` stands at the next free place (`BuildYard`): a cage, and under `Loads` the materials, shown one by one as they come in.
+
 ## Colours
 
 A station keeps the modules as they are and adds a `PaintTheme` node named `Theme`: `Swaps` says which material takes the place of which, for every `ModelPaint` below the node's parent, in the editor too. `keel_station.tscn` swaps `synty_station.tres` for `synty_station_works.tres`, the same material on another atlas. The hangar's inside and door are on the plain atlas, so they keep their colours unless that is swapped too.

@@ -15,7 +15,7 @@ Title = "A first haul"
 Briefing = "Miltec logistics. Our electronics line here runs on chips from Quartz, and our usual hauler is late. Collect 4 t of chips at Quartz, bought on our account, and bring them to us. Easy money for a new pilot."
 Lead = "Welcome, pilot. You start docked in a hangar of Miltec - Alpha. Work is offered at the contracts terminal on the hangar floor, the kiosk with the amber light.
 
-Press Y to leave the seat and walk with W A S D. At the terminal, press E. Miltec has a job meant for you: take it there."
+Press Backspace to leave the seat and walk with W A S D. At the terminal, press E. Miltec has a job meant for you: take it there."
 Guide = "Collect the chips at Quartz, a station in this sector.
 
 Back in the seat (E beside it), use the COMMS screen to your right: UP and DOWN choose a contact, SELECT opens its options and sends one, BACK goes back (click the keys, Alt frees the cursor). Choose ALPHA and REQUEST LAUNCH: the pad lets you go and the door opens.

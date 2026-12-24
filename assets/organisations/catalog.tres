@@ -13,7 +13,8 @@
 [ext_resource type="Resource" path="res://assets/organisations/tritone.tres" id="o_tritone"]
 [ext_resource type="Resource" path="res://assets/organisations/ostrander.tres" id="o_ostrander"]
 [ext_resource type="Resource" path="res://assets/organisations/stillwater_mining.tres" id="o_stillwater_mining"]
+[ext_resource type="Resource" path="res://assets/organisations/dunmore.tres" id="o_dunmore"]
 
 [resource]
 script = ExtResource("1_c")
-Organisations = Array[ExtResource("1_o")]([ExtResource("o_miltec"), ExtResource("o_hkp"), ExtResource("o_kestrel_mining"), ExtResource("o_quartz_works"), ExtResource("o_gate_authority"), ExtResource("o_drydock_yards"), ExtResource("o_red_maw"), ExtResource("o_cucsicorp"), ExtResource("o_tritone"), ExtResource("o_ostrander"), ExtResource("o_stillwater_mining")])
+Organisations = Array[ExtResource("1_o")]([ExtResource("o_miltec"), ExtResource("o_hkp"), ExtResource("o_kestrel_mining"), ExtResource("o_quartz_works"), ExtResource("o_gate_authority"), ExtResource("o_drydock_yards"), ExtResource("o_red_maw"), ExtResource("o_cucsicorp"), ExtResource("o_tritone"), ExtResource("o_ostrander"), ExtResource("o_stillwater_mining"), ExtResource("o_dunmore")])

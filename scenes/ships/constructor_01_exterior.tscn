@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShipPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://assets/synty/cut/SM_Ship_Constructor_01.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint"]
+[ext_resource type="Material" path="res://assets/materials/synty_atlas.tres" id="atlas"]
+[ext_resource type="Script" path="res://scripts/Space/HitArea.cs" id="area"]
+[ext_resource type="Script" path="res://scripts/Space/EnginePlume.cs" id="plume"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Flame_Mesh_New.fbx" id="flame"]
+[ext_resource type="Texture2D" path="res://assets/synty/Gradient_Boost.png" id="boost"]
+
+[sub_resource type="BoxShape3D" id="BoxNose"]
+size = Vector3(34, 28, 15)
+
+[sub_resource type="BoxShape3D" id="BoxFore"]
+size = Vector3(42, 67, 22)
+
+[sub_resource type="BoxShape3D" id="BoxNeck"]
+size = Vector3(54, 79, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShoulder"]
+size = Vector3(68, 87, 60)
+
+[sub_resource type="BoxShape3D" id="BoxFrame"]
+size = Vector3(58, 75, 112)
+
+[sub_resource type="BoxShape3D" id="BoxSpine"]
+size = Vector3(32, 23, 112)
+
+[sub_resource type="BoxShape3D" id="BoxAft"]
+size = Vector3(76, 89, 85)
+
+[sub_resource type="BoxShape3D" id="BoxCraneA"]
+size = Vector3(66, 43, 32)
+
+[sub_resource type="BoxShape3D" id="BoxCraneB"]
+size = Vector3(54, 43, 27)
+
+[sub_resource type="BoxShape3D" id="BoxCraneC"]
+size = Vector3(58, 43, 24)
+
+[sub_resource type="BoxShape3D" id="BoxCraneD"]
+size = Vector3(61, 43, 30)
+
+[node name="Constructor01" type="Node3D"]
+
+[node name="Hull" type="Node3D" parent="."]
+script = ExtResource("part")
+Mass = 4200000.0
+
+[node name="Model" parent="Hull" instance=ExtResource("model")]
+
+[node name="Paint" type="Node" parent="Hull/Model"]
+script = ExtResource("paint")
+Material = ExtResource("atlas")
+
+[node name="Hit" type="Area3D" parent="Hull"]
+script = ExtResource("area")
+
+[node name="Nose" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 17.0, -145.5)
+shape = SubResource("BoxNose")
+
+[node name="Fore" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.5, -129.0)
+shape = SubResource("BoxFore")
+
+[node name="Neck" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -0.5, -109.0)
+shape = SubResource("BoxNeck")
+
+[node name="Shoulder" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -2.5, -70.0)
+shape = SubResource("BoxShoulder")
+
+[node name="Frame" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -10.5, 14.0)
+shape = SubResource("BoxFrame")
+
+[node name="Spine" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 37.5, 14.0)
+shape = SubResource("BoxSpine")
+
+[node name="Aft" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -1.5, 110.5)
+shape = SubResource("BoxAft")
+
+[node name="CraneA" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.0, 21.5, -24.0)
+shape = SubResource("BoxCraneA")
+
+[node name="CraneB" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.0, 21.5, 46.5)
+shape = SubResource("BoxCraneB")
+
+[node name="CraneC" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.0, 21.5, -12.0)
+shape = SubResource("BoxCraneC")
+
+[node name="CraneD" type="CollisionShape3D" parent="Hull/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 21.5, 53.0)
+shape = SubResource("BoxCraneD")
+
+[node name="PlumeA" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -10, 153)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 60.0
+LightRange = 60.0
+
+[node name="PlumeB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -10, 153)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 60.0
+LightRange = 60.0
+
+[node name="PlumeC" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 14, 153)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 60.0
+LightRange = 60.0
+
+[node name="PlumeD" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 14, 153)
+script = ExtResource("plume")
+FlameModel = ExtResource("flame")
+FlameTexture = ExtResource("boost")
+FlameSize = 60.0
+LightRange = 60.0
+
