@@ -70,6 +70,7 @@ public static class UniverseStore
             ["Sightings"] = JsonSerializer.SerializeToNode(state.Sightings),
             ["NextArrival"] = JsonSerializer.SerializeToNode(state.NextArrival),
             ["Sales"] = JsonSerializer.SerializeToNode(state.Sales),
+            ["CrewDisks"] = JsonSerializer.SerializeToNode(state.CrewDisks),
             ["Contracts"] = JsonSerializer.SerializeToNode(state.Contracts), ["ContractsEver"] = state.ContractsEver,
         }.ToJsonString(Json));
         foreach (PersonRecord person in people)
@@ -105,6 +106,7 @@ public static class UniverseStore
         state.NextArrival = universe["NextArrival"]?.Deserialize<Dictionary<int, double>>() ?? new();
         state.Sales = universe["Sales"]?.Deserialize<Dictionary<string, SaleRecord>>() ?? new();
         state.Contracts = universe["Contracts"]?.Deserialize<Dictionary<string, ContractRecord>>() ?? new();
+        state.CrewDisks = universe["CrewDisks"]?.Deserialize<Dictionary<string, Dictionary<string, byte[]>>>() ?? new();
         state.ContractsEver = universe["ContractsEver"]?.GetValue<int>() ?? 0;
         foreach (PersonRecord person in Documents<PersonRecord>(Path.Combine(folder, "people"), "person"))
             if (!string.IsNullOrEmpty(person.Id))

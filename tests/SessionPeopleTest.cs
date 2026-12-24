@@ -109,6 +109,25 @@ public partial class SessionPeopleTest : Node
         var read = reading == null ? null : System.Text.Json.JsonSerializer.Deserialize<ScanReading>(reading);
         Check($"and answers what it asked ({reading})", read?.Asked == 7 && read.Tonnes == 4 && read.Cargo.GetValueOrDefault("iron") == 4);
 
+        // A guest hires through the host, once in a hangar of the station
+        Universe.Current.Population = GD.Load<PopulationSpec>("res://assets/people/population.tres");
+        Staff.Muster(Universe.Current.State, Universe.Current.Population, Universe.Current.Book);
+        StaffView staff = null;
+        _code.DocumentArrived += (topic, text) => staff = topic == StaffDesk.Topic ? System.Text.Json.JsonSerializer.Deserialize<StaffView>(text) : staff;
+        ace.Credits = 50_000;
+        _code.Ask(StaffDesk.Topic, System.Text.Json.JsonSerializer.Serialize(new StaffRequest { Station = "ALPHA" }));
+        Check("a guest sees who looks for work at a station", await Run(180, () => staff != null) && staff.Candidates.Count > 0 && !staff.Present);
+        string hand = staff.Candidates[0].Id;
+        SectorPoint away = _ship.Position;
+        Vector3 inside = main.Sector.GetNode<Node3D>("MiltecAlpha").FindChildren("*", "", true, false).OfType<LandingPad>().First().GlobalPosition + Vector3.Up * 5;
+        _ship.Position = main.Sector.Origin + inside;
+        await Run(90);
+        staff = null;
+        _code.Ask(StaffDesk.Topic, System.Text.Json.JsonSerializer.Serialize(new StaffRequest { Station = "ALPHA", Do = StaffRequest.Hire, Person = hand }));
+        Check("and in its hangar hires one, on the host's universe", await Run(180, () => staff != null) && staff.Mine.Any(p => p.Id == hand) && Universe.Current.State.People[hand].Employer == PilotRecord.OwnerPrefix + "ace-pilot");
+        _ship.Position = away;
+        await Run(90);
+
         _code.Ask(Universe.JettisonTopic, "");
         Check("the guest's jettison empties its pilot's hold on the host", await Run(120, () => ace.Ship.Tonnes == 0));
         Check($"the guest sees the pod ({pods})", await Run(120, () => pods == 1));

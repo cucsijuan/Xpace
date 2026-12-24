@@ -63,6 +63,20 @@ public static class FatDisk
         return -1;
     }
 
+    /// <summary>The names of the files in the root directory: "COOL.ASM".</summary>
+    public static System.Collections.Generic.List<string> Names(byte[] disk)
+    {
+        Layout l = Of(disk);
+        var names = new System.Collections.Generic.List<string>();
+        for (int e = l.Root; e < l.Data && disk[e] != 0; e += 32)
+            if (disk[e] != 0xE5 && (disk[e + 11] & 0x18) == 0)      // not a label, not a directory
+            {
+                string name = Encoding.ASCII.GetString(disk, e, 8).TrimEnd(), type = Encoding.ASCII.GetString(disk, e + 8, 3).TrimEnd();
+                names.Add(type == "" ? name : $"{name}.{type}");
+            }
+        return names;
+    }
+
     /// <summary>The file's bytes; null if it is not there, or not all written yet.</summary>
     public static byte[] Read(byte[] disk, string name)
     {

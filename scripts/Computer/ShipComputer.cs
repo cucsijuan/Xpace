@@ -36,6 +36,9 @@ public partial class ShipComputer : Node, IRearmable
     /// <summary>The backup copy the insurer holds (user://disks/insurer.img); empty, no insurer's copy.</summary>
     [Export] public string BackupDiskPath = "";
 
+    /// <summary>The diskette it starts with, for a ship whose owner gave its crew their own (null: the factory's).</summary>
+    public byte[] Software;
+
     /// <summary>The computer keeping the pilot's diskette, if any (the in-game menu sends its backup).</summary>
     public static ShipComputer Kept { get; private set; }
 
@@ -115,6 +118,8 @@ public partial class ShipComputer : Node, IRearmable
         SetAsideIfOld(KeptDiskPath);
         SetAsideIfOld(BackupDiskPath);
         byte[] image = Read(KeptDiskPath);
+        if (image.Length == 0)
+            image = Software ?? image;
         if (image.Length == 0 || !InsertDisk(image))
             InsertDisk(Factory());
         _kept = DiskImage();
@@ -335,7 +340,8 @@ public partial class ShipComputer : Node, IRearmable
         KeepDisk();
     }
 
-    private byte[] Factory()
+    /// <summary>The diskette its ship comes with from the factory.</summary>
+    public byte[] Factory()
     {
         byte[] image = Read(DiskPath);
         if (image.Length == 0)

@@ -140,6 +140,8 @@ public partial class Universe : Node
         Contracts.Story = map?.Story ?? Array.Empty<StoryChain>();
         Answer(Contracts.Topic, Xpace.Space.ContractBoard.Desk);
         Answer(Crews.Topic, Crews.Desk);
+        Answer(Xpace.Space.StaffDesk.Topic, Xpace.Space.StaffDesk.Desk);
+        Answer(CrewDisk.Topic, CrewDisk.Desk);
         CargoShips.Muster(State, Book, Account);
         Populate(map);
         Answer(FuelTopic, (pilot, text) =>
@@ -200,7 +202,10 @@ public partial class Universe : Node
     {
         StationRecord record = State.Station(station);
         foreach (CargoShipRecord ship in State.CargoShips.Values.Where(s => s.Home == station && s.Owner == record.Owner))
+        {
             ship.Owner = owner;
+            Crews.Serve(ship, owner, State);
+        }
         foreach (ShipOrderRecord order in State.ShipOrders.Values.Where(o => o.Home == station && o.Owner == record.Owner))
             order.Owner = owner;
         record.Owner = owner;

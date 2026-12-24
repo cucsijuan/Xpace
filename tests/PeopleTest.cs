@@ -68,7 +68,7 @@ public partial class PeopleTest : Node
         CargoShips.Muster(state, book, Account);
         People.Muster(state, population, book, Account);
         int wanted = population.Lines.Sum(l => l.Count);
-        Check($"{state.People.Count} people, as the population says", state.People.Values.Count(p => p.Employer == "") == wanted);
+        Check($"{state.People.Count} people, as the population says", state.People.Values.Count(p => p.Livelihood != nameof(Livelihood.Crew)) == wanted);
         Check("everyone has a first name and a surname", state.People.Values.All(p => p.First != "" && p.Last != ""));
         Check($"names differ ({string.Join(", ", state.People.Values.Select(p => p.Name))})", state.People.Values.Select(p => p.Name).Distinct().Count() == wanted);
         Check("everyone has a ship of their own", state.People.Keys.All(id => state.CargoShips.Values.Any(s => s.Owner == id)));
@@ -114,10 +114,10 @@ public partial class PeopleTest : Node
         CargoShips.Lose(state, state.CargoShips.Values.First(s => s.Owner == pirate.Id).Id);
         Check("a person who loses their ship is gone", !state.People.ContainsKey(pirate.Id));
         People.Muster(state, population, book, Account);
-        Check("nobody comes at once to take their place", state.People.Values.Count(p => p.Employer == "") == wanted - 1);
+        Check("nobody comes at once to take their place", state.People.Values.Count(p => p.Livelihood != nameof(Livelihood.Crew)) == wanted - 1);
         state.Clock += population.Lines[2].ReplaceHours * 3600 + 1;
         People.Muster(state, population, book, Account);
-        Check("in time a newcomer does, ordering a ship from a yard", state.People.Values.Count(p => p.Employer == "") == wanted && state.ShipOrders.Values.Any(o => o.Owner.StartsWith(PersonRecord.OwnerPrefix)));
+        Check("in time a newcomer does, ordering a ship from a yard", state.People.Values.Count(p => p.Livelihood != nameof(Livelihood.Crew)) == wanted && state.ShipOrders.Values.Any(o => o.Owner.StartsWith(PersonRecord.OwnerPrefix)));
 
         // Stolen goods go for less than a market pays, and only where the owner asks no questions
         PersonRecord fence = state.People.Values.First(p => p.Livelihood == "Hunter" && p != hunter);

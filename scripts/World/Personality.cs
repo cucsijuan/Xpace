@@ -74,6 +74,10 @@ public partial class Personality : Resource
     [Export(PropertyHint.Range, "0,1,0.05")] public double SaleFloor = 0.3;
     [Export] public double SaleFallHours = 72;
 
+    [ExportGroup("Working for others")]
+    /// <summary>How long they go on working unpaid before they walk out at the next station, hours.</summary>
+    [Export] public double PatienceHours = 24;
+
     [ExportGroup("Fencing")]
     /// <summary>
     /// What an owner who buys stolen goods (<see cref="Shadiness"/> far enough, <see cref="People.Fences"/>) pays for them,

@@ -111,7 +111,7 @@ public partial class CrewsTest : Node
         Check($"every ship has someone at the controls ({state.CargoShips.Count})", state.CargoShips.Values.All(s => state.People.ContainsKey(Crews.At(s, CrewPost.Pilot) ?? "")));
         Check($"the companies' {companies.Length} have people they employ", companies.Length > 0 && companies.All(s => state.People[Crews.At(s, CrewPost.Pilot)].Employer == s.Owner));
         Check("a free person flies their own", state.CargoShips.Values.Except(companies).All(s => Crews.At(s, CrewPost.Pilot) == s.Owner));
-        Check("the free people are as many as set up", state.People.Values.Count(p => p.Employer == "") == wanted);
+        Check("the free people are as many as set up", state.People.Values.Count(p => p.Livelihood != nameof(Livelihood.Crew)) == wanted);
         PersonRecord[] hired = companies.Select(s => state.People[Crews.At(s, CrewPost.Pilot)]).ToArray();
         double mean = hired.SelectMany(p => p.Skills.Values).Average();
         Check($"each their own name ({hired.Select(p => p.Name).Distinct().Count()} of {hired.Length}) and skills, ordinary on the whole ({mean:0.00})",
@@ -150,7 +150,10 @@ public partial class CrewsTest : Node
               again.People.All(kv => kv.Value.Employer == state.People[kv.Key].Employer && kv.Value.Skills.Count == state.People[kv.Key].Skills.Count));
         // A universe from before: nobody aboard anything
         foreach (CargoShipRecord ship in again.CargoShips.Values)
+        {
             ship.Aboard.Clear();
+            ship.Manned = false;
+        }
         foreach (string id in again.People.Values.Where(p => p.Employer != "").Select(p => p.Id).ToList())
             again.People.Remove(id);
         state = again;

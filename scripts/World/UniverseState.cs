@@ -40,6 +40,8 @@ public sealed class UniverseState
     public bool PeopleMustered { get; set; }
     /// <summary>How many people were ever hired to fly for others (it numbers them).</summary>
     public int CrewEver { get; set; }
+    /// <summary>What each pilot gave the crews of their ships of their own software: the files of the pilot's diskette that differ from the factory's (<see cref="CrewDisk"/>), by the pilot's id.</summary>
+    public Dictionary<string, Dictionary<string, byte[]>> CrewDisks { get; set; } = new();
     /// <summary>When someone new may come for each line of the population.</summary>
     public Dictionary<int, double> NextArrival { get; set; } = new();
     /// <summary>What is on sale now (<see cref="Solvency"/>).</summary>
@@ -172,6 +174,18 @@ public sealed class CargoShipRecord : ICrewed
     public int Planned { get; set; }
     /// <summary>A contract its owner took that this trip is for (empty: none): what it brings home goes to it first.</summary>
     public string Contract { get; set; } = "";
+    /// <summary>
+    /// What a pilot has the crew of a ship of their own do (empty: it works as its owner's fleets do): stay where it is
+    /// (<see cref="Hold"/>), trade wherever pays (<see cref="Trade"/>), bring a station what it lacks
+    /// (<see cref="Supply"/>) or go to one (<see cref="GoTo"/>); and which station.
+    /// </summary>
+    public string Orders { get; set; } = "";
+    public string OrderStation { get; set; } = "";
+    public const string Hold = "hold", Trade = "trade", Supply = "supply", GoTo = "goto";
+    /// <summary>What it has brought its owner since they had it, less what it spent (a pilot's own ship).</summary>
+    public long Earned { get; set; }
+    /// <summary>It has had a pilot: the first comes with the ship, the next has to be found.</summary>
+    public bool Manned { get; set; }
     /// <summary>Who flies it, for those who hear them, if someone in particular does.</summary>
     public string Pilot { get; set; } = "";
     /// <summary>How much of its hull is left, 0 to 1.</summary>
@@ -212,6 +226,8 @@ public sealed class ShipOrderRecord
     public string Yard { get; set; }
     /// <summary>What the buyer wants fitted: hardpoint name to the piece's resource path.</summary>
     public Dictionary<string, string> Fittings { get; set; } = new();
+    /// <summary>A pilot ordered it for themselves: it comes with nobody aboard, and waits for them at the yard.</summary>
+    public bool Private { get; set; }
     /// <summary>The universe time it will be ready (0: not started: waiting for materials or money).</summary>
     public double Ready { get; set; }
 }
@@ -266,6 +282,14 @@ public sealed class PersonRecord : IAccount, IRemembers
     public string Employer { get; set; } = "";
     /// <summary>How good they are at each skill, by its id, 0 to 1 (not there: <see cref="Skill.Ordinary"/>).</summary>
     public Dictionary<string, double> Skills { get; set; } = new();
+    /// <summary>What they are paid an hour, the universe time they were last reckoned up to (below 0: never), what they are owed and since when (below 0: nothing).</summary>
+    public long Wage { get; set; }
+    public double PaidTo { get; set; } = -1;
+    public double Owed { get; set; }
+    public double UnpaidSince { get; set; } = -1;
+    /// <summary>The station where they are, off any ship, and since when (empty: aboard one).</summary>
+    public string Ashore { get; set; } = "";
+    public double AshoreSince { get; set; }
     /// <summary>When their money ran out (below 0: they have some).</summary>
     public double BrokeSince { get; set; } = -1;
     /// <summary>The actor they are after (empty: nobody).</summary>
@@ -339,6 +363,13 @@ public sealed class PilotRecord : IAccount
 
     /// <summary>The pilot's contracts as their journal shows them, newest first; kept by the universe's owner (<see cref="Contracts.Journal"/>).</summary>
     public List<JournalEntry> Journal { get; set; } = new();
+
+    /// <summary>The credits the crews of the pilot's ships never touch, and how many ships the pilot has ordered in all.</summary>
+    public long KeepBack { get; set; } = 1000;
+    public int ShipsOrdered { get; set; }
+
+    /// <summary>What happened to the pilot's people and ships, newest last (<see cref="World.Notices"/>).</summary>
+    public List<NoticeRecord> Notices { get; set; } = new();
 
     /// <summary>Contracts whose guide the pilot has read.</summary>
     public HashSet<string> GuidesRead { get; set; } = new();
@@ -556,6 +587,9 @@ public sealed class StationRecord
     public int ExtraShips { get; set; }
     /// <summary>Nobody wanted it: it stands idle until someone buys it.</summary>
     public bool Abandoned { get; set; }
+
+    /// <summary>When someone else may come looking for work here (below 0: nobody has yet).</summary>
+    public double NextCandidate { get; set; } = -1;
 
     /// <summary>How many ships it has ordered in all.</summary>
     public int Ordered { get; set; }

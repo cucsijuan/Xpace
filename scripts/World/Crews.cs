@@ -105,22 +105,29 @@ public static class Crews
 
     /// <summary>
     /// Sees that a ship on a record has its pilot: its owner in their own ship, else someone hired for it (where the
-    /// universe has people for that: <see cref="PopulationSpec.Crew"/>). And how good its crew is now
+    /// universe has people for that: <see cref="PopulationSpec.Crew"/>): the first comes with the ship, the next is one of
+    /// those looking for work where it stands (<see cref="Staff"/>). A pilot mans their own ships. And how good its crew is now
     /// (<see cref="CargoShipRecord.Levels"/>).
     /// </summary>
-    public static void Man(CargoShipRecord ship, UniverseState state, PopulationSpec spec)
+    public static void Man(CargoShipRecord ship, UniverseState state, PopulationSpec spec, Func<string, IAccount> account)
     {
         ship.Aboard.RemoveAll(m => m.Actor.StartsWith(PersonRecord.OwnerPrefix) && !state.People.ContainsKey(m.Actor));
         string at = PlacesOf(((ICrewed)ship).Spec).FirstOrDefault(p => p.Post?.Id == CrewPost.Pilot)?.Id;
         if (at != null && At(ship, CrewPost.Pilot) == null)
         {
-            string pilot = state.People.TryGetValue(ship.Owner ?? "", out PersonRecord owner) && ship.Id == People.OwnShip(owner) ? owner.Id : Hire(state, spec, ship.Owner)?.Id;
+            string pilot = state.People.TryGetValue(ship.Owner ?? "", out PersonRecord owner) && ship.Id == People.OwnShip(owner) ? owner.Id
+                : ship.Orders != "" ? null
+                : !ship.Manned ? Hire(state, spec, ship.Owner)?.Id
+                : ship.Phase == CargoShipRecord.Parked ? Staff.SignOnFor(ship, state, spec?.Crew, account)?.Id : null;
             if (pilot != null)
             {
                 Board(ship, pilot, at);
                 Take(ship, at, pilot);
+                if (state.People.TryGetValue(pilot, out PersonRecord person))
+                    person.Ashore = "";
             }
         }
+        ship.Manned |= At(ship, CrewPost.Pilot) != null;
         ship.Levels = LevelsOf(ship, state);
     }
 
@@ -140,19 +147,35 @@ public static class Crews
         int n = 0;
         foreach (Skill skill in SkillCatalog.All.Skills)
             person.Skills[skill.Id] = Mathf.Lerp(crew.LeastSkill, crew.MostSkill, (serial * 0.6180339887 + ++n * 0.7548776662) % 1);
+        if (person.Employer != "")
+        {
+            person.Wage = Staff.Worth(person, crew);
+            person.PaidTo = state.Clock;
+        }
         state.People[person.Id] = person;
         return person;
     }
 
-    /// <summary>Whoever a ship's people work for from now on (it was sold).</summary>
+    /// <summary>A ship on a record has nobody to fly it, in a universe that has people for that: it stays where it is.</summary>
+    public static bool Idle(CargoShipRecord ship, PopulationSpec spec) => (spec?.Crew != null || ship.Orders != "") && At(ship, CrewPost.Pilot) == null;
+
+    /// <summary>Whoever a ship's people work for from now on (it was sold): paid by the buyer from now, what the seller owed them gone.</summary>
     public static void Serve(CargoShipRecord ship, string owner, UniverseState state)
     {
         foreach (CrewMember member in ship.Aboard)
             if (state.People.TryGetValue(member.Actor, out PersonRecord person) && person.Employer != "")
+            {
                 person.Employer = owner;
+                person.PaidTo = state.Clock;
+                person.Owed = 0;
+                person.UnpaidSince = -1;
+            }
     }
 
     // ---------- how good they are ----------
+
+    /// <summary>How good someone is all round, 0 to 1.</summary>
+    public static double Skilled(PersonRecord person) => SkillCatalog.All.Skills.Select(s => Level(person, s.Id)).DefaultIfEmpty(Skill.Ordinary).Average();
 
     /// <summary>How good someone is at a skill, 0 to 1.</summary>
     public static double Level(PersonRecord person, string skill) => person.Skills.TryGetValue(skill, out double level) ? level : Skill.Ordinary;

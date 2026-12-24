@@ -181,6 +181,17 @@ public partial class SessionPadTest : Node
         Check("the signatures carved on the guest go into the hold on the host's universe",
               await Until(() => documents.ContainsKey(StationRegistry.Topic), 2) && ace.Ship.Holds("registry_data") == 1);
 
+        // The crews' diskette of a guest is on the guest's machine: it goes to the host in parts
+        Universe.Current.Answer(CrewDisk.Topic, CrewDisk.Desk);
+        byte[] factory = Godot.FileAccess.GetFileAsBytes("res://disks/cos.img"), mine = (byte[])factory.Clone();
+        byte[] program = new byte[6000];
+        new Random(2).NextBytes(program);
+        Xpace.Computer.FatDisk.Write(mine, "MINE.COM", program);
+        foreach (string part in CrewDisk.Parts(mine, factory))
+            _other.Ask(CrewDisk.Topic, part);
+        Check("the guest's diskette for its crews arrives whole on the host",
+              await Until(() => Universe.Current.State.CrewDisks.TryGetValue("ace-pilot", out var files) && files["MINE.COM"].SequenceEqual(program), 5));
+
         _other.Request(GuestShipId, "HAVEN", (byte)RadioRequest.Launch);
         Check("asking to launch: the door opens, everywhere", await Until(() => dock.IsOpen && _doors[^1] == ("HAVEN", dock.Number, true), 2));
         Check($"the guest is told ({Last})", await Until(() => Last.Contains("launch"), 1));

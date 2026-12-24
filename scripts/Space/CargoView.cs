@@ -660,7 +660,7 @@ public partial class CargoView : Node
             hull.Insured = false;
         if (ship.FindChildren("*", "", true, false).OfType<CruiseDevice>().FirstOrDefault() is CruiseDevice cruise)
             cruise.Spec = model.Generator;
-        Crews.Man(record, Universe.Current.State, Universe.Current.Population);
+        Crews.Man(record, Universe.Current.State, Universe.Current.Population, Universe.Current.Account);
         _duties[record.Id] = new EscortDuty { Fights = model.Escort || model.Fights };
         if (Universe.Current.State.People.TryGetValue(record.Owner, out PersonRecord person))
         {
@@ -684,7 +684,11 @@ public partial class CargoView : Node
             if (ResourceLoader.Exists(piece))
                 ship.Loadout[place] = Xpace.World.ResourceCache.Load<Resource>(piece);
         if (ship.FindChild("ShipComputer", true, false) is Xpace.Computer.ShipComputer computer)
+        {
             computer.PowerOnAtStart = false;
+            if (Staff.IsPilot(record.Owner))
+                computer.Software = CrewDisk.Boot(record.Owner, Universe.Current.State, computer.Factory());
+        }
         ship.RecordId = record.Id;
         LiveryCatalog.Wear(ship, LiveryCatalog.Of(record.Owner));
         root.AddChild(ship);

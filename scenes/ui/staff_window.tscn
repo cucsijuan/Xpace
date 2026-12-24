@@ -1,0 +1,181 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/OnFoot/StaffWindow.cs" id="1_window"]
+[ext_resource type="Theme" path="res://assets/ui/menu_theme.tres" id="2_theme"]
+
+[node name="StaffWindow" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_window")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Shade" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.01, 0.02, 0.5)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Box" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+text = "PERSONNEL"
+
+[node name="Credits" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="Root/Center/Panel/Margin/Box"]
+custom_minimum_size = Vector2(0, 460)
+layout_mode = 2
+current_tab = 0
+
+[node name="For hire" type="ScrollContainer" parent="Root/Center/Panel/Margin/Box/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/For hire"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Candidates" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/For hire/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="My people and ships" type="ScrollContainer" parent="Root/Center/Panel/Margin/Box/Tabs"]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="NewsHeader" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+theme_type_variation = &"HeaderMedium"
+text = "News"
+
+[node name="Notices" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShipsHeader" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+theme_type_variation = &"HeaderMedium"
+text = "Ships"
+
+[node name="Ships" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PeopleHeader" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+theme_type_variation = &"HeaderMedium"
+text = "People"
+
+[node name="People" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MoneyHeader" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+theme_type_variation = &"HeaderMedium"
+text = "What they work with"
+
+[node name="Money" type="HBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists/Money"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Credits your ships must leave you"
+
+[node name="KeepBack" type="SpinBox" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists/Money"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+max_value = 1000000000.0
+step = 100.0
+suffix = "cr"
+
+[node name="SetKeepBack" type="Button" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists/Money"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Set"
+
+[node name="Disk" type="HBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists"]
+layout_mode = 2
+
+[node name="DiskState" type="Label" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists/Disk"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GiveDisk" type="Button" parent="Root/Center/Panel/Margin/Box/Tabs/My people and ships/Lists/Disk"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Copy my ship's diskette for them"
+
+[node name="Ships for sale" type="ScrollContainer" parent="Root/Center/Panel/Margin/Box/Tabs"]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/Ships for sale"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Yard" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Tabs/Ships for sale/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Root/Center/Panel/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+focus_mode = 0
+text = "Close"

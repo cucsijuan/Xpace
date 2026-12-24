@@ -85,7 +85,7 @@ public static class CargoShips
 
     /// <summary>The station lets the actor in: its owner has no price on their head (<see cref="Reactions.Shuts"/>).</summary>
     public static bool Welcomes(StationBook.Station station, string actor, UniverseState state, Func<string, IAccount> account) =>
-        !Reactions.Shuts(account(OwnerOf(state, station)), actor);
+        !Reactions.Shuts(account(OwnerOf(state, station)), Staff.ActorOf(actor));
 
     /// <summary>The station will let them dock: it has nothing against them, or they carry a false callsign that will pass.</summary>
     public static bool Admits(StationBook.Station station, string actor, UniverseState state, Func<string, IAccount> account) =>
@@ -124,6 +124,8 @@ public static class CargoShips
             People.Died(state, owner);
         if (!state.CargoShips.Remove(id, out CargoShipRecord ship))
             return;
+        if (Staff.IsPilot(ship.Owner))
+            Notices.Tell(state, ship.Owner, $"Your {ModelOf(ship)?.Name} {CallsignOf(ship.Id)} was lost{(state.People.TryGetValue(Crews.At(ship, CrewPost.Pilot) ?? "", out PersonRecord pilot) ? $", and {pilot.Name} with it" : "")}.");
         Crews.Lost(state, ship, ship.Owner);
         if (ship.Dock == 0)
             return;
@@ -155,7 +157,7 @@ public static class CargoShips
                 string model = line.Model.ResourcePath;
                 int fleet = line.Model.Scout ? Scouts(station, owner, line, state, book, account)
                     : line.Count + (line.WhenThreatened ? 0 : Grown(station, owner, line, state, account));
-                int have = state.CargoShips.Values.Count(s => s.Home == station.Id && s.Owner == owner && s.Model == model) + state.ShipOrders.Values.Count(o => o.Home == station.Id && o.Owner == owner && o.Model == model);
+                int have = state.CargoShips.Values.Count(s => s.Home == station.Id && s.Owner == owner && s.Model == model && s.Orders == "") + state.ShipOrders.Values.Count(o => o.Home == station.Id && o.Owner == owner && o.Model == model && !o.Private);
                 StationBook.Station yard = book.Stations.Where(s => s.Shipyard?.Contains(line.Model) == true && book.Way(station.Sector, s.Sector) != null)
                     .OrderBy(s => book.Way(station.Sector, s.Sector).Count).ThenBy(s => s.At.DistanceTo(station.At)).FirstOrDefault();
                 for (; yard != null && have < fleet; have++)
@@ -295,6 +297,12 @@ public static class CargoShips
                     State = order.Home == yard.Id ? CargoShipRecord.Waiting : CargoShipRecord.Returning, Fittings = order.Fittings,
                     Pilot = state.People.GetValueOrDefault(order.Owner)?.Name ?? "",
                 };
+                if (order.Private)
+                {
+                    ship.Orders = CargoShipRecord.Hold;
+                    ship.State = CargoShipRecord.Waiting;
+                    Notices.Tell(state, ship.Owner, $"Your {model.Name} {CallsignOf(ship.Id)} is ready at {{0}}. It needs a pilot.", yard.Id);
+                }
                 state.CargoShips[ship.Id] = ship;
                 Take(ship, yard, pad, state);
                 state.ShipOrders.Remove(order.Id);
@@ -308,6 +316,15 @@ public static class CargoShips
         Personality nature = OrganisationCatalog.Find(OwnerOf(state, yard))?.Personality ?? new Personality();
         double waited = Math.Max(0, state.Clock - state.Station(yard.Id).LastSold) / 3600;
         return (long)Math.Min(model.BuildFee * nature.YardMostFee, model.BuildFee + yard.Upkeep * waited * nature.YardRecovers);
+    }
+
+    /// <summary>About what a yard would ask for a ship as it comes from the factory, at today's prices (what it can't get now at its base price).</summary>
+    public static long PriceOf(ShipModel model, StationBook.Station yard, UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        StationRecord record = state.Station(yard.Id);
+        double cost = model.Recipe.Inputs.Sum(p => p.Amount * (yard.Goods.FirstOrDefault(g => g.Good.Id == Recipe.IdOf(p.Item)) is MarketGood line ? Market.Price(line, record.Stock.GetValueOrDefault(line.Good.Id)) : 0));
+        long pieces = model.Hull.Fitting.Values.OfType<Xpace.Space.Outfit>().Sum(o => o.Price);
+        return (long)Math.Ceiling(cost * (1 + (account(OwnerOf(state, yard))?.Margin ?? 0))) + YardFee(model, yard, state) + pieces;
     }
 
     // The yard buys what the buyer wants fitted from whoever makes it: no pieces, no start. So what the buyers choose is what the arms makers sell
@@ -354,6 +371,7 @@ public static class CargoShips
         foreach (RecipePart part in model.Recipe.Inputs)
             record.Stock[Recipe.IdOf(part.Item)] -= part.Amount;
         order.Ready = state.Clock + model.BuildHours * 3600;
+        Notices.Changed(order.Owner);
     }
 
     // How it calls itself on the radio
@@ -393,6 +411,9 @@ public static class CargoShips
             Bring(state, station, account);
             yield return true;
         }
+        Staff.Muster(state, Population, book);
+        Staff.Pay(state, Population?.Crew, account);
+        yield return true;
         foreach (string id in state.CargoShips.Keys.OrderBy(s => s, StringComparer.Ordinal).ToList())
             if (state.CargoShips.TryGetValue(id, out CargoShipRecord ship))
             {
@@ -406,6 +427,26 @@ public static class CargoShips
         Solvency.Work(state, book, account);
     }
 
+    // What its owner, a pilot, told its crew to do (CargoShipRecord.Orders); false: nothing for now
+    private static bool Ordered(CargoShipRecord ship, ShipModel model, UniverseState state, StationBook book, Func<string, IAccount> account)
+    {
+        StationBook.Station to = book.Find(ship.OrderStation);
+        switch (ship.Orders)
+        {
+            case CargoShipRecord.GoTo when to != null && ship.At != to.Id:
+                return book.Find(ship.At) is StationBook.Station from && account(ship.Owner)?.Credits >= Tolls(book, from, to) && Hop(ship, model, to, state, book, account);
+            case CargoShipRecord.Supply when to != null && OwnerOf(state, to) == ship.Owner:
+                ship.Home = to.Id;                      // the owner's own station: as its fleet does
+                return Plan(ship, model, state, book, account);
+            case CargoShipRecord.Supply when to != null:
+                return People.Wander(ship, model, account(ship.Owner), state, book, account, to.Id);
+            case CargoShipRecord.Trade:
+                return People.Wander(ship, model, account(ship.Owner), state, book, account);
+            default:
+                return false;
+        }
+    }
+
     public static StationRecord Bring(UniverseState state, StationBook.Station station, Func<string, IAccount> account)
     {
         StationRecord record = state.Station(station.Id);
@@ -417,11 +458,12 @@ public static class CargoShips
     {
         if (!ResourceLoader.Exists(ship.Model) || Xpace.World.ResourceCache.Load<ShipModel>(ship.Model) is not ShipModel model || model.Hull == null || model.Generator == null)
             return;
-        Crews.Man(ship, state, Population);
+        Crews.Man(ship, state, Population, account);
+        account = ShipPurse.For(ship, account);
         switch (ship.Phase)
         {
             case CargoShipRecord.Parked:
-                if (state.Clock < ship.NextLook)
+                if (state.Clock < ship.NextLook || Crews.Idle(ship, Population))
                     return;
                 // On a pad it slipped onto, it goes only while the door is open for someone else
                 if (ship.Stowed && book.Find(ship.At) is StationBook.Station hidden && !DoorOpen(state, hidden, ship.Dock))
@@ -444,6 +486,11 @@ public static class CargoShips
                 }
                 if (ship.State == CargoShipRecord.Returning)
                     Depart(ship, model, book.Find(ship.Home), state, book, account);
+                else if (ship.Orders != "")
+                {
+                    if (!Ordered(ship, model, state, book, account))
+                        ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
+                }
                 else if (state.People.TryGetValue(ship.Owner, out PersonRecord person) && People.Lives(person, ship, state))
                 {
                     if (!People.Plan(ship, model, person, Population, state, book, account))
@@ -699,6 +746,7 @@ public static class CargoShips
     {
         Passed(ship, model, state, book, account);
         ship.At = ship.Going;
+        Notices.Changed(ship.Owner);
         ship.PaceModel = "";
         ship.Phase = CargoShipRecord.Parked;
         ship.SlipOut = false;
@@ -784,8 +832,8 @@ public static class CargoShips
     // Landed at one of its owner's stations, the crew tells the owner all it saw on the way
     private static void Deliver(CargoShipRecord ship, StationBook.Station here, UniverseState state, Func<string, IAccount> account)
     {
-        if (ship.News.Count == 0 || OwnerOf(state, here) != ship.Owner || account(ship.Owner) is not IAccount owner)
-            return;
+        if (ship.News.Count == 0 || OwnerOf(state, here) != ship.Owner || account(ship.Owner) is not IAccount owner || owner is ShipPurse)
+            return;                                     // the crew of a pilot's own ship goes by what it knows itself
         foreach ((string station, StationNews news) in ship.News)
             MarketNews.Learn(owner, station, news);
         ship.News.Clear();
@@ -927,7 +975,7 @@ public static class CargoShips
 
     // An escort of the ship's owner standing by where it is, its own first
     private static CargoShipRecord EscortFor(CargoShipRecord ship, UniverseState state, string at = null) =>
-        state.CargoShips.Values.Where(s => s.Owner == ship.Owner && s.At == (at ?? ship.At) && s.Phase == CargoShipRecord.Parked && (s.Ward == ship.Id || s.Ward == "") && ModelOf(s)?.Escort == true)
+        state.CargoShips.Values.Where(s => s.Owner == ship.Owner && s.At == (at ?? ship.At) && s.Phase == CargoShipRecord.Parked && (s.Ward == ship.Id || s.Ward == "") && ModelOf(s)?.Escort == true && !Crews.Idle(s, Population))
             .OrderBy(s => s.Ward == ship.Id ? 0 : 1).ThenBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault();
 
     // The tolls are paid to the gates' owners as it sets out
@@ -936,8 +984,8 @@ public static class CargoShips
     {
         IAccount money = account(payer);
         foreach (StationBook.Gate gate in book.Way(from.Sector, to.Sector) ?? new List<StationBook.Gate>())
-            if (Reactions.Shuts(account(gate.Owner), payer))
-                Reactions.Unpaid(account(gate.Owner), payer, gate.Unpaid);
+            if (Reactions.Shuts(account(gate.Owner), Staff.ActorOf(payer)))
+                Reactions.Unpaid(account(gate.Owner), Staff.ActorOf(payer), gate.Unpaid);
             else if (money != null && money.Credits >= gate.Toll)
             {
                 money.Credits -= gate.Toll;

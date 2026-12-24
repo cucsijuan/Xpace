@@ -174,15 +174,21 @@ public static class People
         return CargoShips.Hop(ship, model, haunt, state, book, account);
     }
 
-    /// <summary>A ship of an owner with no station left to work for lives as a free trader does, for its owner.</summary>
-    public static bool Wander(CargoShipRecord ship, ShipModel model, IAccount owner, UniverseState state, StationBook book, Func<string, IAccount> account)
+    /// <summary>A ship of an owner with no station left to work for lives as a free trader does, for its owner; with <paramref name="only"/>, selling at that station alone.</summary>
+    public static bool Wander(CargoShipRecord ship, ShipModel model, IAccount owner, UniverseState state, StationBook book, Func<string, IAccount> account, string only = "")
     {
         if (book.Find(ship.At) is not StationBook.Station here || owner == null)
             return false;
         MarketNews.See(owner, here, state, account);
         foreach (StationBook.Beacon beacon in book.Beacons.Where(b => b.Sector == here.Sector))
             MarketNews.Hear(owner, beacon, state, book, account);
-        return Trade(ship, model, here, owner, state, book, account) || Roam(ship, model, here, owner, state, book, account);
+        if (Trade(ship, model, here, owner, state, book, account, only))
+            return true;
+        // Nothing pays now: it looks around only while there is a market it could reach and knows too little of. Going to and
+        // fro between ones it has just heard from would only cost the owner tolls
+        double fresh = state.Clock - model.NewsHours * 3600 / 2;
+        return book.Stations.Any(s => s != here && s.Pads.Any(p => book.Fits(p, model)) && book.Way(here.Sector, s.Sector) != null && CargoShips.Admits(s, ship.Owner, state, account) && (owner.Known.GetValueOrDefault(s.Id)?.AsOf ?? 0) < fresh)
+            && Roam(ship, model, here, owner, state, book, account);
     }
 
     // Nobody goes on for ever with nothing: broke for long enough they sell their ship and leave, and someone new comes in time
@@ -302,7 +308,7 @@ public static class People
     }
 
     // The best difference it knows of between two markets, for what its hold and its money can carry
-    private static bool Trade(CargoShipRecord ship, ShipModel model, StationBook.Station here, IAccount person, UniverseState state, StationBook book, Func<string, IAccount> account)
+    private static bool Trade(CargoShipRecord ship, ShipModel model, StationBook.Station here, IAccount person, UniverseState state, StationBook book, Func<string, IAccount> account, string only = "")
     {
         int hold = (int)model.Hull.CargoCapacity;
         if (hold <= 0)
@@ -310,7 +316,7 @@ public static class People
         double since = state.Clock - model.NewsHours * 3600;
         (StationBook.Station From, StationBook.Station To, string Good, long Gain, int Tonnes) best = default;
         foreach ((string fromId, StationNews fromNews) in person.Known.Where(k => k.Value.AsOf >= since).OrderBy(k => k.Key, StringComparer.Ordinal))
-            foreach ((string toId, StationNews toNews) in person.Known.Where(k => k.Key != fromId && k.Value.AsOf >= since).OrderBy(k => k.Key, StringComparer.Ordinal))
+            foreach ((string toId, StationNews toNews) in person.Known.Where(k => k.Key != fromId && (only == "" || k.Key == only) && k.Value.AsOf >= since).OrderBy(k => k.Key, StringComparer.Ordinal))
             {
                 if (book.Find(fromId) is not StationBook.Station from || book.Find(toId) is not StationBook.Station to || !from.Pads.Any(p => book.Fits(p, model)) || !to.Pads.Any(p => book.Fits(p, model))
                     || !CargoShips.Welcomes(from, ship.Owner, state, account) || !CargoShips.Welcomes(to, ship.Owner, state, account))

@@ -130,13 +130,32 @@ Every ship of the universe has people aboard (`ICrewed.Aboard`, on a cargo ship'
 - **Posts.** A hull lists its places (`ShipSpec.Posts`, a `CrewPlace` each: an id and a `CrewPost` from assets/crew/posts); one that lists none has the pilot's. Several places may be of one post. Someone aboard may have a place of theirs (`Assigned`) and be at one now (`At`): `Crews.At(ship, place or post)` says who is there, `Take` and `Leave` sit them down and get them up, one to a place.
 - **Skills.** A `Skill` (assets/crew/skills, in catalog.tres) goes from 0 to 1 and rolls no dice: its `Effects` multiply the numbers someone works with, from a novice's to an expert's, and at 0.5 leave them as the ship's model and `FighterAi` say. A ship's skill is that of the best of those at a post that uses it. To add one: a .tres in the catalog and in the posts that use it; a new number for it to act on is one more `Factor` where that number is used.
 - **Learning.** What the ship does teaches those at its posts (`SkillLesson`: hours flown, landings, loads traded, ships killed, minutes against a beam), a share of what they have left to learn.
-- **Who flies.** A free person flies their own ship. Every other ship on a record has someone hired for it (`Crews.Hire`, as `PopulationSpec.Crew` says): a `PersonRecord` with an `Employer`, on no line of the population. Sold with the ship, they work for the buyer. Under fire it is their character that counts, not their employer's.
+- **Who flies.** A free person flies their own ship. Every other ship on a record comes with someone hired for it (`Crews.Hire`, as `PopulationSpec.Crew` says): a `PersonRecord` with an `Employer`, on no line of the population. If they leave, one of those looking for work where the ship stands takes their place, and with nobody at the controls it stays on its pad. Sold with the ship, they work for the buyer. Under fire it is their character that counts, not their employer's.
 - **Death.** A ship lost takes its crew with it for good; players are the insurer's matter. Whoever owns the ship lives on while they have another.
 - **In a session** the host says who is where. A player asks (`Crews.AskAboard`, `AskTake`, `AskLeave`), only those aboard may sit down, and every machine hears of each change (`Universe.CrewChanged`, `CrewSeen`; the host calls `TellCrew` after changing anything itself).
 
 `tests/pilot_skill_test` flies the same fighter with a novice, an ordinary pilot and an expert: they land about 10, 17 and 36 % of what they fire.
 
-Not built yet: wages, hiring by pilots, orders, and escape pods.
+### Working for others
+
+`Staff` has the rules, the same for every employer, a company or a pilot; the numbers are `CrewSpec`'s (in assets/people/population.tres).
+
+- **Looking for work.** Each station has a few people looking for it (`Candidates`, `ReplaceHours`, `StayHours`), ashore there (`PersonRecord.Ashore`), and whoever quits or is let go joins them.
+- **What they ask** an hour is what their skills are worth (`WagePerHour` for ordinary ones, `ExpertPay` times that for an expert), less from someone they like and more from someone they don't; with a grudge of `RefuseBelow` they won't work for them at all, nor for anyone without `SignOnHours` of it in hand. They get a raise once worth `RaiseAbove` times their pay.
+- **Pay day** is every `PayEveryHours`, from the owner's money to theirs. Unpaid for longer than their character's patience (`Personality.PatienceHours`) they walk out at the next station, and remember; let go and paid, they remember that too. An owner's payroll is part of its upkeep (`Solvency.Upkeep`).
+
+### A pilot's own ships
+
+The personnel terminal in every hangar (`scenes/stations/props/staff_kiosk.tscn`, `StaffWindow`, answered by `StaffDesk` on the host) is where a pilot hires, orders a ship from a yard or buys a used one, and puts an employee aboard a ship standing there. A ship of a pilot's own has `CargoShipRecord.Orders`, and works by the rules everyone's do:
+
+- stay put, trade anywhere (`People.Wander`), trade for one station (selling only there; the pilot's own station it supplies as its fleet does), or go to one. With nothing that pays, and the markets it can reach known, it waits.
+- Its crew deals with the pilot's money through a `ShipPurse`: never what the pilot keeps back (`PilotRecord.KeepBack`; pay comes out of all of it), counting what the ship brings in (`Earned`). It knows the markets it has seen itself, not what the pilot has.
+- `Notices` tell the pilot who walked out, and which ship is ready or lost.
+- **The pilot's software.** From the terminal a pilot gives the crews a copy of their own ship's diskette: `CrewDisk` keeps the files that differ from the factory's, and a ship of theirs shown near a player boots the factory's with those on it. A guest's goes to the host in parts. It counts where a ship really flies: out of sight only the crew's skills do.
+
+`tests/staff_test` (records), `tests/staff_kiosk_test` (the game's own scene), `tests/session_people_test` and `tests/session_pad_test` (guests).
+
+Not built yet: a share of the profits for those who trade, orders from the ship, fighters that escort their employer, and escape pods.
 
 ## Stores
 
