@@ -56,11 +56,14 @@ public static class CargoShips
             Take(ship, at, pad, state);
     }
 
+    /// <summary>The nearest yard to a station that builds the model, or null.</summary>
+    public static StationBook.Station YardFor(ShipModel model, StationBook.Station home, StationBook book) =>
+        book.Stations.Where(s => s.Shipyard?.Contains(model) == true && book.Way(home.Sector, s.Sector) != null).OrderBy(s => book.Way(home.Sector, s.Sector).Count).FirstOrDefault();
+
     /// <summary>Someone orders a ship of their own, to stand at a station, from the nearest yard that builds it.</summary>
     public static void OrderFor(string owner, ShipModel model, StationBook.Station home, UniverseState state, StationBook book)
     {
-        StationBook.Station yard = book.Stations.Where(s => s.Shipyard?.Contains(model) == true && book.Way(home.Sector, s.Sector) != null).OrderBy(s => book.Way(home.Sector, s.Sector).Count).FirstOrDefault();
-        if (yard == null)
+        if (YardFor(model, home, book) is not StationBook.Station yard)
             return;
         string id = $"{owner}-ship";
         state.ShipOrders[id] = new ShipOrderRecord { Id = id, Model = model.ResourcePath, Owner = owner, Home = home.Id, Yard = yard.Id };
@@ -115,12 +118,24 @@ public static class CargoShips
     /// <summary>What the gates between two stations ask.</summary>
     public static long TollsBetween(StationBook book, StationBook.Station from, StationBook.Station to) => Tolls(book, from, to);
 
+    /// <summary>
+    /// A ship on a record was destroyed there: those of its crew with a pod to get to and the time get away
+    /// (<see cref="Escapes"/>), and the ship is gone (<see cref="Lose"/>).
+    /// </summary>
+    public static void Destroyed(UniverseState state, CargoShipRecord ship, Escapes.Wreck wreck, StationBook book, Func<string, IAccount> account)
+    {
+        List<CargoShipRecord> pods = Escapes.Abandon(state, ship, ship.Owner, ship.Model, wreck, book, account);
+        Lose(state, ship.Id);
+        if (pods.Count > 0)
+            Notices.Tell(state, ship.Owner, $"{Escapes.Names(pods.SelectMany(p => p.Aboard).Select(m => m.Actor), state)} got away in an escape pod, for {{0}}.", pods[0].Going, wreck.Sector);
+    }
+
     /// <summary>A ship is gone, and what it carried with it: its owner has one less, and its pad is free. A person's only ship takes them with it.</summary>
     public static void Lose(UniverseState state, string id)
     {
         Release(state, id);
         if (state.CargoShips.GetValueOrDefault(id)?.Owner is string owner && state.People.ContainsKey(owner) &&
-            !state.CargoShips.Values.Any(s => s.Id != id && s.Owner == owner))
+            !state.CargoShips.Values.Any(s => s.Id != id && s.Owner == owner && (ModelOf(s)?.Pod != true || Crews.Member(s, owner) != null)))
             People.Died(state, owner);
         if (!state.CargoShips.Remove(id, out CargoShipRecord ship))
             return;
@@ -506,6 +521,9 @@ public static class CargoShips
                 else if (!Plan(ship, model, state, book, account))
                     ship.NextLook = state.Clock + model.WaitSeconds * ship.Hands("wait_seconds");
                 return;
+            case CargoShipRecord.Boarding:
+                Escapes.Launch(ship, state, book, account);
+                return;
             case CargoShipRecord.Flying:
                 Interdiction.Work(ship, model, state, book);
                 if (state.Clock >= ship.Arrives)
@@ -749,6 +767,12 @@ public static class CargoShips
         Passed(ship, model, state, book, account);
         ship.At = ship.Going;
         Notices.Changed(ship.Owner);
+        if (model.Pod && book.Find(ship.At) is StationBook.Station safe)
+        {
+            Registries.Log(state.Station(ship.At), CallsignOf(ship.Id), state.Clock, ship.Dock, ship.Pad);
+            Escapes.Land(ship, model, safe, state, book, account);
+            return;
+        }
         ship.PaceModel = "";
         ship.Phase = CargoShipRecord.Parked;
         ship.SlipOut = false;

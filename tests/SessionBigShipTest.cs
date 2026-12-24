@@ -183,8 +183,33 @@ public partial class SessionBigShipTest : Node
         PersonRecord operatorHired = big.People.Enlist(CrewPost.DockingOperator);
         Check("an operator hired: the guest is told", operatorHired != null && await Until(() => crew.Aboard.Any(m => m.Actor == operatorHired.Id && m.At == CrewPost.DockingOperator), 2));
 
-        // Lost
-        big.Find<ShipHull>().Destroy();
+        // Lost: while it breaks up there is time to get to the pods
+        string answer = null;
+        _other.DocumentArrived += (topic, text) => answer = topic == Escapes.Topic ? text : answer;
+        void Board(string bay) => _other.Ask(Escapes.Topic, System.Text.Json.JsonSerializer.Serialize(new { Ship = id, Bay = bay }));
+        Board("pod_2");
+        await Frames(30);
+        Check("no pod leaves a ship that is whole", answer == null && Universe.Current.State.Pilot("ace-pilot").Ship.Escaped == "");
+        big.Find<ShipHull>().Destroy(0.5f);
+        Check($"its hull gives way: {big.BreakUpSeconds:0} s until it breaks up, and the guest's machine is told how long it has",
+              Mathf.Abs((float)big.BreakUpSeconds - 20) < 0.1f && await Until(() => _other.Entity(id) is { } e && e.Track.Sample() is { Destroyed: true } p && Mathf.Abs(p.Heat - 0.5f) < 0.06f, 2));
+        Check("the host's player still aboard, told to leave", ShipInterior.Shown == interior && interior.Alarm.Contains("ABANDON SHIP"));
+        Board("pod_2");
+        Check("the guest gets a pod", await Until(() => answer != null, 2) && Universe.Current.State.Pilot("ace-pilot").Ship is { Escaped.Length: > 0 } inPod && inPod.Hull.Contains("hull_pod"));
+        _other.SetFitting(GuestShip, "res://assets/ship/hulls/hull_pod.tres>|");
+        Check("their ship shows as one", await Until(() => puppet.Bounds.Size.Z < 4 && puppet.GetNodeOrNull<Node3D>("Shell") is { Visible: true }, 2) && !puppet.GetNode<Node3D>("Exterior").Visible);
+        answer = null;
+        Board("pod_2");
+        await Frames(30);
+        Check("that one is gone", answer == null);
+        Escapes.Ask(big, "pod_1");
+        await Frames(5);
+        Check("the host's player leaves in another: their own ship, from the sector it waited in, is the pod",
+              _main.Vessel == _main.Ship && _main.Sector.IsAncestorOf(_main.Ship) && _main.Here.Id == "b" && _main.Ship.Spec.ResourcePath.Contains("hull_pod") && _node.Session.PlaceOf(NetIds.PlayerShip(0)) == 1 &&
+              await Until(() => _main.Ship.FindChildren("*", "", true, false).OfType<ShipSeat>().First().Taken, 1));
+        big.BreakUp(0.5);
+        await Frames(60);
+        Check("the ship breaks up without them", big.BrokenUp && !_main.Ship.Wrecked);
         Check("its crew is dead for good, and the guest is told", await Until(() => !Universe.Current.State.People.ContainsKey(operatorHired.Id) && crew.Aboard.Count == 0, 2));
         Check("the ship lost: the host's player is out of it, in their own seat", await Until(() => ShipInterior.Shown == null && _main.Vessel == _main.Ship, 2));
         Check("the guest sees it blown up", await Until(() => _other.Entity(id) is { } e && e.Track.Sample().Destroyed, 2));

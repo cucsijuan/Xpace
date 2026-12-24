@@ -87,7 +87,7 @@ for j in range(11):
     c.put("ceiling_01", 0, cz(j))
     if j % 3 == 2:
         c.put("corridor_single_arch_01", 0, cz(j) - CELL / 2)
-c.put("wall_doorframe_02", 0, cz(0), AFT)
+c.put("wall_01", 0, cz(0), AFT)          # (nothing behind it: no door)
 for s in (-1, 1):
     c.put("floor_011", 5 * s, cz(10))
     c.put("ceiling_01", 5 * s, cz(10))
@@ -133,6 +133,14 @@ for node_name, ident, title, kind, s, a, b, door, wall, floor in ROOMS:
             f'script = {res("Script", "res://scripts/Interiors/Passage.cs")}\nOffering = "take the lift down to the hangar"\n'
     else:
         r.places([(10 * s, cz(j), STARBOARD if s > 0 else PORT) for j in range(a, b + 1)])
+    if ident == "pods":
+        # A hatch at each of the wall's openings, three to a cell, for the hull's bays pod_1 to pod_9
+        n = 0
+        for j in range(a, b + 1):
+            for off in (0, 1.6, -1.6):
+                n += 1
+                node(r.path, f"Hatch{n}", "Node3D", lines=[pose(2.4, 0, cz(j) - r.at[1] + off),
+                     f'script = {res("Script", "res://scripts/Interiors/PodHatch.cs")}\nBay = "pod_{n}"'])
 
 # ---------- the bridge ----------
 b = Room("Bridge", "bridge", "Bridge", "bridge", -9, 9, BRIDGE - 15.5, BRIDGE, 4.6)

@@ -137,12 +137,14 @@ public partial class Universe : Node
     {
         Book ??= StationBook.Read(map);
         Contracts.Rules = map?.Contracts ?? new ContractRules();
+        InsuranceRules.Current = map?.Insurance ?? new InsuranceRules();
         Contracts.Story = map?.Story ?? Array.Empty<StoryChain>();
         Answer(Contracts.Topic, Xpace.Space.ContractBoard.Desk);
         Answer(Crews.Topic, Crews.Desk);
         Answer(Xpace.Space.StaffDesk.Topic, Xpace.Space.StaffDesk.Desk);
         Answer(CrewDisk.Topic, CrewDisk.Desk);
         Answer(Xpace.Space.FleetDesk.Topic, Xpace.Space.FleetDesk.Desk);
+        Answer(Escapes.Topic, Escapes.Desk);
         CargoShips.Muster(State, Book, Account);
         Populate(map);
         Answer(FuelTopic, (pilot, text) =>
@@ -431,6 +433,8 @@ public partial class Universe : Node
         return null;
     }
 
+    private readonly Dictionary<string, ulong> _billed = new();
+
     /// <summary>A player's ship blew up (here or on its owner's machine): its cargo went with it, and the insurer's new ship comes loaded.</summary>
     public void Lose(Node3D ship)
     {
@@ -442,6 +446,14 @@ public partial class Universe : Node
                 TellCrew(lost);
             pilot.Ship.Magazine.Clear();
             pilot.Ship.Fuel = -1;
+            Escapes.Insure(pilot);
+            // (told by the hull and by whoever saw it blow up: one loss, one bill)
+            ulong step = Engine.GetPhysicsFrames();
+            if (!IsGuest && (!_billed.TryGetValue(pilot.Id, out ulong last) || step - last > (ulong)Engine.PhysicsTicksPerSecond))
+            {
+                _billed[pilot.Id] = step;
+                InsuranceRules.Current.Charge(pilot, pilot.Ship.Hull, pod: false);
+            }
             Touch(pilot);
         }
     }
@@ -782,6 +794,8 @@ public partial class Universe : Node
             _crews[view.Ship] = view;
             CrewChanged?.Invoke(view.Ship);
         }
+        if (topic == Escapes.Topic)
+            Escapes.Answered(text);
         Changed?.Invoke(topic);
     }
 

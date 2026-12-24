@@ -196,6 +196,34 @@ public partial class SectorHost : Node
     // Where the player's own ship waits while they are in another sector with somebody else's
     private Running _behind;
 
+    /// <summary>The player is in their own ship again (the big one they were aboard is lost): the sector it waits in is the one shown.</summary>
+    public void Rejoin()
+    {
+        if (_here == null || Ship == null || _here.Origin.IsAncestorOf(Ship) || _loaded.Values.FirstOrDefault(l => l.Origin.IsAncestorOf(Ship)) is not Running there)
+            return;
+        Running from = _here;
+        there.Origin.Ship = Ship;
+        _here = there;
+        _behind = null;
+        Show(_here);
+        Jumped?.Invoke(from.Info, there.Info);
+        if (Keep?.Invoke(from.Info.Id) != true)
+            LetGo(from);
+    }
+
+    /// <summary>The player's own ship, waiting in another sector, is brought to the one they are in, at a place of its scene.</summary>
+    public void Bring(Transform3D at)
+    {
+        if (_here == null || Ship == null || _here.Origin.IsAncestorOf(Ship) || _loaded.Values.FirstOrDefault(l => l.Origin.IsAncestorOf(Ship)) is not Running from)
+            return;
+        Sectors.Move(Ship, _here.Origin, at);
+        _here.Origin.Ship = Ship;
+        _behind = null;
+        Jumped?.Invoke(from.Info, _here.Info);
+        if (Keep?.Invoke(from.Info.Id) != true)
+            LetGo(from);
+    }
+
     /// <summary>A sector's number in the map (its place in a session).</summary>
     public byte PlaceOf(string sectorId)
     {

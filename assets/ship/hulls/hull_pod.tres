@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ShipSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShipSpec.cs" id="1_spec"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_p1.tres" id="2_thrusters"]
+[ext_resource type="PackedScene" path="res://scenes/ships/escape_pod_exterior.tscn" id="3_exterior"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_p6.tres" id="4_engine"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="5_generator"]
+
+[resource]
+script = ExtResource("1_spec")
+Mass = 6000.0
+MainThrust = 120000.0
+Thrusters = ExtResource("2_thrusters")
+VeilDrag = 0.00032
+VeilCross = Vector2(0.004, 0.004)
+RatedAcceleration = 40.0
+Integrity = 100.0
+Echo = 2.0
+Shielded = false
+PlantMegawatts = 4.0
+ThrustMegawatts = 0.3
+Engine = ExtResource("4_engine")
+Generator = ExtResource("5_generator")
+Compartments = PackedInt32Array()
+CargoRacks = PackedInt32Array()
+MissileRack = 0
+RepairMetals = 1
+RepairElectronics = 1
+Exterior = ExtResource("3_exterior")
+Inertia = Vector3(12500, 12500, 9000)

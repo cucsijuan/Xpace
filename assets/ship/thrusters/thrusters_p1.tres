@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThrusterSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ThrusterSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Model = "P-1"
+ReverseThrust = 90000.0
+LateralThrust = 60000.0
+VerticalThrust = 90000.0
+Torque = Vector3(16000, 16000, 12000)

@@ -56,6 +56,8 @@ public partial class InteriorTest : Node
         Check($"the camera behind them in the corridor ({arm:0.0} m)", arm > 1.5f);
         Check("no window in view: the sector isn't drawn", !_inside.WindowInView && ship.GetViewport().Disable3D);
 
+        Enclosed();
+
         foreach (Compartment c in _inside.Compartments)
         {
             if (c.Kind is "corridor" or "bridge")
@@ -135,6 +137,41 @@ public partial class InteriorTest : Node
     }
 
     private static Transform3D At(float x, float z, float yaw) => new(new Basis(Vector3.Up, Mathf.DegToRad(yaw)), new Vector3(x, 3.25f, z));
+
+    // Nobody can walk out of it into nothing: deck on both sides of every door that opens, and a wall whichever way one looks
+    private void Enclosed()
+    {
+        PhysicsDirectSpaceState3D space = _walker.GetWorld3D().DirectSpaceState;
+        bool Hits(Vector3 from, Vector3 to) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, WalkSurface.Layer)).Count > 0;
+        var nowhere = new System.Collections.Generic.List<string>();
+        int doors = 0;
+        foreach (AutoDoor door in _inside.Root.FindChildren("*", "", true, false).OfType<AutoDoor>().Where(d => !d.Locked))
+        {
+            Node3D model = door.GetParent<Node3D>();
+            MeshInstance3D[] leaves = door.Meshes.Select(m => model.FindChild(m, true, false) as MeshInstance3D).Where(m => m != null).ToArray();
+            Vector3 middle = leaves.Aggregate(Vector3.Zero, (sum, m) => sum + m.GlobalTransform * m.GetAabb().GetCenter()) / leaves.Length;
+            Vector3 through = model.GetParent<Node3D>().GlobalBasis.Z.Normalized();
+            doors++;
+            foreach (int side in new[] { -1, 1 })
+                if (!Hits(middle + through * side * 1.2f, middle + through * side * 1.2f + Vector3.Down * 3))
+                    nowhere.Add($"{model.GetParent().Name} at {middle}");
+        }
+        Check($"{doors} doors, deck on both sides of each{(nowhere.Count > 0 ? ", but not " + string.Join("; ", nowhere) : "")}", doors > 8 && nowhere.Count == 0);
+
+        var gaps = new System.Collections.Generic.List<string>();
+        foreach (Compartment c in _inside.Compartments)
+            for (float z = c.Box.Position.Z + 2.5f; z < c.Box.End.Z; z += 2.5f)
+            {
+                Vector3 eye = c.GlobalTransform * new Vector3(0, 1, z);
+                for (int i = 0; i < 72; i++)
+                {
+                    Vector3 way = Vector3.Forward.Rotated(Vector3.Up, Mathf.Tau * i / 72);
+                    if (!Hits(eye, eye + way * 80))
+                        gaps.Add($"{c.Id} from {eye} to {i * 5} deg");
+                }
+            }
+        Check($"walls all round every room{(gaps.Count > 0 ? $", but {gaps.Count} gaps: " + string.Join("; ", gaps.Take(6)) : "")}", gaps.Count == 0);
+    }
 
     private async Task Walk(double seconds)
     {

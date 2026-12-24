@@ -82,7 +82,7 @@ public partial class BigShipJumpTest : Node
         await Until(() => _main.Here.Id == "sector_02", 4);
         await Until(() => _big.Holder == null, 6);
         var hull = _fighter.Find<ShipHull>();
-        _big.Find<ShipHull>().Destroy();
+        _big.Find<ShipHull>().Destroy(1);       // (no time to get away)
         await Seconds(0.3);
         Check("blown up: the fighter in its hangar goes with it", hull.Wrecked && _fighter.Holder == null);
         Check("and the player, back at the seat of their own ship", Walker.Local == null && ShipInterior.Shown == null &&

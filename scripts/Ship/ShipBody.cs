@@ -137,6 +137,7 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     public override void _Ready()
     {
         Spec ??= new ShipSpec();
+        _ownExterior = Spec.Exterior?.ResourcePath;
         SyncToPhysics = false;
 
         Computer = GetNodeOrNull<ShipComputer>(ComputerPath) ?? FindChildren("*", "", true, false).OfType<ShipComputer>().First();
@@ -322,20 +323,122 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         return null;
     }
 
-    private double _downFor;
+    // ---------- its end ----------
 
-    public override void _Process(double delta)
+    /// <summary>Its hull gave way (here, or on its owner's machine), and how long ago (s).</summary>
+    public bool Down => Wrecked || _shownDestroyed;
+    public double DownFor { get; private set; }
+
+    /// <summary>How long it holds together from then on (<see cref="ShipSpec.BreakUpSeconds"/>, less what the last blow took of it).</summary>
+    public double BreakUpSeconds { get; private set; }
+
+    /// <summary>The bays whose pods have left it (the universe's owner's word: <see cref="Xpace.World.Escapes"/>).</summary>
+    public HashSet<string> PodsGone { get; } = new();
+
+    /// <summary>It blew up: nothing in it is left.</summary>
+    public bool BrokenUp => Down && DownFor >= BreakUpSeconds;
+
+    private double _nextBurst;
+    private bool _blown;
+
+    /// <summary>Its hull gave way: it blows up in that long (0: now).</summary>
+    public void BreakUp(double seconds)
     {
-        if (HideWhenDestroyed.Count == 0)
+        BreakUpSeconds = seconds;
+        DownFor = 0;
+        _blown = false;
+        _nextBurst = 0;
+        if (seconds <= 0)
+            Blow();
+    }
+
+    private void Blow()
+    {
+        _blown = true;
+        Space.Explosion.Spawn(GetParent(), GlobalPosition, 30f, 1.6, 16f);
+    }
+
+    // Fires along the hull while it breaks up, then the blast; what is shown of it goes into that
+    private void ComeApart(double delta)
+    {
+        if (!Down)
+        {
+            if (DownFor > 0)
+            {
+                ShowGone(0);
+                PodsGone.Clear();
+            }
+            DownFor = 0;
             return;
-        bool down = Wrecked || _shownDestroyed;
-        if (!down && _downFor == 0)
+        }
+        DownFor += delta;
+        if (DownFor < BreakUpSeconds)
+        {
+            if (DownFor >= _nextBurst)
+            {
+                _nextBurst = DownFor + 0.6 + GD.Randf();
+                Hitbox box = _hitboxes[GD.Randi() % _hitboxes.Length];
+                Vector3 at = box.HalfSize * new Vector3(GD.Randf() * 2 - 1, GD.Randf() * 2 - 1, GD.Randf() * 2 - 1);
+                Space.Explosion.Spawn(GetParent(), ToGlobal(box.Centre + (box.ToBox == default ? at : box.ToBox.Inverse() * at)), 8f, 0.8, 6f);
+            }
             return;
-        _downFor = down ? _downFor + delta : 0;
-        float gone = down ? Space.Explosion.Gone(_downFor) : 0;
+        }
+        if (!_blown)
+            Blow();
+        ShowGone(Space.Explosion.Gone(DownFor - BreakUpSeconds));
+    }
+
+    private void ShowGone(float gone)
+    {
+        if (Shell != null)
+        {
+            Space.Explosion.Fade(Shell, gone);
+            Shell.Visible &= _shellSeen;
+            return;
+        }
         foreach (NodePath path in HideWhenDestroyed)
             if (GetNodeOrNull<Node3D>(path) is Node3D part)
                 Space.Explosion.Fade(part, gone);
+    }
+
+    public override void _Process(double delta) => ComeApart(delta);
+
+    // ---------- its outside ----------
+
+    /// <summary>
+    /// The outside of the hull it has now, where that is not the one its scene was made with (a player's in an escape pod):
+    /// its scene's is hidden meanwhile, with its boxes and its hardpoints. Null: its scene's.
+    /// </summary>
+    public Node3D Shell { get; private set; }
+
+    /// <summary>Whoever flies it is out of the cockpit: its outside is to be seen from here (<see cref="OnFoot.ShipSeat"/>).</summary>
+    public bool ShellSeen
+    {
+        set
+        {
+            _shellSeen = value;
+            if (Shell != null)
+                Shell.Visible = value;
+        }
+    }
+    private bool _shellSeen;
+
+    private string _ownExterior;
+
+    /// <summary>Takes the outside of its hull (<see cref="ShipSpec.Exterior"/>). Whether it changed.</summary>
+    public bool WearHull()
+    {
+        PackedScene exterior = Spec?.Exterior;
+        bool own = exterior == null || _ownExterior == null || exterior.ResourcePath == _ownExterior;
+        if (own ? Shell == null : Shell?.SceneFilePath == exterior.ResourcePath)
+            return false;
+        Fit(new Dictionary<string, Resource>());        // what was mounted on the old one stays with it
+        Shell = Space.HullShell.Wear(this, Shell, own ? null : exterior, _shellSeen);
+        _hardpoints.Clear();
+        foreach (Hardpoint h in (Shell ?? (Node)this).FindChildren("*", "", true, false).OfType<Hardpoint>())
+            _hardpoints.Add(h);
+        Reshape();
+        return true;
     }
 
     /// <summary>
@@ -599,7 +702,8 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
     // In a session: the main motor's push is its heat and plume to the others
     float INetShip.Thrust => EngineThrust;
     float INetShip.Wake => WakeLevel;
-    float INetShip.Heat => Wrecked ? 0 : _signature?.HullLevel ?? 0;
+    // (a wreck has no heat: there the snapshots carry how long it holds together, as a share of what its hull can)
+    float INetShip.Heat => Wrecked ? Spec.BreakUpSeconds > 0 ? (float)(BreakUpSeconds / Spec.BreakUpSeconds) : 0 : _signature?.HullLevel ?? 0;
     bool INetShip.Exploded => false;
 
     /// <summary>A puppet (another machine flies it): its motor as its owner says, and its end shown when it blows up.</summary>
@@ -615,7 +719,7 @@ public partial class ShipBody : AnimatableBody3D, IControlHost, Xpace.Computer.I
         }
         _shownWake = pose.Wake;
         if (pose.Destroyed && !_shownDestroyed)
-            Space.Explosion.Spawn(GetParent(), GlobalPosition, 30f, 1.6, 16f);
+            BreakUp(Spec.BreakUpSeconds * pose.Heat);
         _shownDestroyed = pose.Destroyed;
     }
 

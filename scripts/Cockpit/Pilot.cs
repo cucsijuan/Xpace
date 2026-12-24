@@ -607,7 +607,7 @@ public partial class Pilot : Node3D
             state += $"   Throttle {_throttle * 100:+0;-0;0}%   {mode}   {_ship.LinearVelocity.Length():0} m/s";
             _hull ??= _ship.GetChildren().OfType<ShipHull>().FirstOrDefault();
             if (_hull?.Wrecked == true)
-                state = _hull.Insured ? $"SHIP DESTROYED. The insurer's new ship in {Math.Ceiling(_hull.RespawnIn):0} s." : "SHIP DESTROYED.";
+                state = _hull.Insured ? $"SHIP DESTROYED. The insurer's new ship in {Math.Ceiling(_hull.RespawnIn):0} s, for {Xpace.World.Universe.Current?.Me?.InsurerTook ?? 0:N0} cr." : "SHIP DESTROYED.";
             else if (_hull != null)
                 state += $"   Hull {_hull.Fraction * 100:0}%";
             if (cruise != null && _ship.Spec.FuelTank > 0 && cruise.Fuel(_ship) / _ship.Spec.FuelTank is double tank && tank < LowFuel)

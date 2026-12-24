@@ -44,9 +44,11 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     private GeometryInstance3D _bubble;
     private PowerDevice _power;
     private bool _building;
+    private ShipBody _ship;
 
     public override void _Ready()
     {
+        _ship = ShipBody.Of(this);
         _bubble = Bubble == null || Bubble.IsEmpty ? null : GetNodeOrNull<GeometryInstance3D>(Bubble);
         if (_bubble != null)
             _bubble.Visible = false;
@@ -63,7 +65,7 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     /// <summary>A hit of <paramref name="damage"/> on the ship: what the field doesn't stop, for the hull.</summary>
     public float Absorb(float damage)
     {
-        if (damage <= 0 || Collapsed || Points <= 0)
+        if (damage <= 0 || Collapsed || Points <= 0 || _ship?.Spec?.Shielded == false)
             return damage;
         float taken = Math.Min(Points, damage);
         Points -= taken;
@@ -90,6 +92,11 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     public void AfterStep(ShipBody ship, double delta)
     {
         _building = false;
+        if (ship.Spec?.Shielded == false)
+        {
+            Points = 0;
+            return;
+        }
         if (Collapsed)
         {
             _collapsedFor -= delta;

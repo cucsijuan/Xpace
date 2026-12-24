@@ -57,7 +57,16 @@ public partial class PowerDevice : Node, IShipDevice, IRearmable
     /// <summary>How full a capacitor is, 0 to 1.</summary>
     public float Fill(PowerStore store) => (float)(Charge[(int)store] / Math.Max(1e-6, Capacity(store)));
 
-    public override void _Ready() => Rearm();
+    public override void _Ready()
+    {
+        _ship = ShipBody.Of(this);
+        Rearm();
+    }
+
+    private ShipBody _ship;
+
+    /// <summary>What the plant gives, MW: the hull's own, if it brings one.</summary>
+    public float Plant => _ship?.Spec?.PlantMegawatts is > 0 and float own ? own : PlantMegawatts;
 
     public void Rearm()
     {
@@ -121,7 +130,7 @@ public partial class PowerDevice : Node, IShipDevice, IRearmable
         for (int i = 0; i < 3; i++)
         {
             double room = Capacity((PowerStore)i) - Charge[i];
-            double got = Math.Min(room, PlantMegawatts * Pips[i] / HalfPips * delta);
+            double got = Math.Min(room, Plant * Pips[i] / HalfPips * delta);
             Charge[i] += got;
             drawn += got;
         }

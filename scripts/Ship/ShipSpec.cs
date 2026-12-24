@@ -51,6 +51,19 @@ public partial class ShipSpec : Resource
     /// <summary>What thrust beyond the rating does to the hull: points a second at twice the rated acceleration (past the shields).</summary>
     [Export] public float StressDamagePerSecond = 40f;
 
+    /// <summary>The hits the hull takes, for a player's ship that changes hulls (0: as its scene's <see cref="ShipHull"/> says).</summary>
+    [Export] public float Integrity;
+    /// <summary>Its echo on a radar, for the same (m²; 0: as its scene's <see cref="ShipSignature"/> says).</summary>
+    [Export] public float Echo;
+    /// <summary>It can hold a shield round it, if there is a <see cref="ShieldDevice"/> aboard.</summary>
+    [Export] public bool Shielded = true;
+
+    [ExportGroup("Its own machinery: for a player's ship that changes hulls (none: as its scene has it)")]
+    [Export] public EngineSpec Engine;
+    [Export] public GeneratorSpec Generator;
+    /// <summary>What its plant gives, MW (0: as the scene's <see cref="PowerDevice"/> says).</summary>
+    [Export] public float PlantMegawatts;
+
     [ExportGroup("Power")]
     /// <summary>What the main motor draws at full thrust from the engines capacitor, if the ship has a power plant (MW).</summary>
     [Export] public float ThrustMegawatts = 4f;
@@ -58,6 +71,13 @@ public partial class ShipSpec : Resource
     [ExportGroup("Crew")]
     /// <summary>The places its crew works from (none listed: the pilot's, <see cref="Xpace.World.Crews.PlacesOf"/>).</summary>
     [Export] public Xpace.World.CrewPlace[] Posts = System.Array.Empty<Xpace.World.CrewPlace>();
+
+    /// <summary>
+    /// Its escape pods (none: whoever is aboard goes down with it), and how long the hull holds together once it has
+    /// given way, if the last blow was no more than it took (0: it blows up at once). See <see cref="Xpace.World.Escapes"/>.
+    /// </summary>
+    [Export] public PodBay[] Pods = System.Array.Empty<PodBay>();
+    [Export] public double BreakUpSeconds;
 
     [ExportGroup("Interior")]
     /// <summary>The scene of its inside, for ships one can walk in (<see cref="Xpace.Interiors.ShipInterior"/>); empty: none. A path: it is read when someone goes in.</summary>

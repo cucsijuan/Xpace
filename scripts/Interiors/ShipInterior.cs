@@ -5,6 +5,7 @@ using Xpace.Menu;
 using Xpace.OnFoot;
 using Xpace.Ship;
 using Xpace.Space;
+using World3 = Xpace.World;
 
 namespace Xpace.Interiors;
 
@@ -289,12 +290,36 @@ public partial class ShipInterior : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        bool lost = Ship != null && (Ship.Wrecked || Ship.ShownDestroyed);
+        Redden(Ship?.Down == true);
+        bool lost = Ship?.BrokenUp == true;
         if (lost == _lost)
             return;
         _lost = lost;
         if (lost)
             Perish();
+    }
+
+    /// <summary>What whoever is aboard has to know while the ship breaks up ("" otherwise).</summary>
+    public string Alarm => AlarmOf(Ship);
+
+    public static string AlarmOf(ShipBody ship) => !World3.Escapes.Open(ship) ? ""
+        : $"ABANDON SHIP: it breaks up in {Mathf.CeilToInt(ship.BreakUpSeconds - ship.DownFor)} s{(ship.Spec.Pods.Length > 0 ? $". Escape pods: {string.Join(", ", ship.Spec.Pods.Select(p => ship.Find<ShipInterior>()?.Room(p.Room)?.Title ?? p.Room).Distinct())}" : "")}";
+
+    private readonly List<(Light3D Light, Color Was)> _lamps = new();
+    private bool _red;
+
+    // The lamps go red while the hull holds
+    private void Redden(bool red)
+    {
+        if (Root == null || red == _red)
+            return;
+        _red = red;
+        if (_lamps.Count == 0)
+            foreach (Light3D lamp in Root.FindChildren("*", "", true, false).OfType<Light3D>())
+                _lamps.Add((lamp, lamp.LightColor));
+        foreach ((Light3D lamp, Color was) in _lamps)
+            if (IsInstanceValid(lamp))
+                lamp.LightColor = red ? new Color(1, 0.12f, 0.06f) : was;
     }
 
     // The ship blown up: the ships in its hangar go with it, and whoever was aboard. Each machine works out its own
@@ -317,7 +342,8 @@ public partial class ShipInterior : Node3D
         PutOff();
     }
 
-    private void PutOff()
+    /// <summary>This machine's player, if they are in the ship, is out of it and in the seat of their own.</summary>
+    public void PutOff()
     {
         Walker walker = Walker.Local;
         bool inside = Shown == this;
@@ -331,6 +357,7 @@ public partial class ShipInterior : Node3D
             Leave();
         }
         walker?.QueueFree();                // (their ship's seat takes them back when they are gone)
+        SectorHost.Current?.CallDeferred(SectorHost.MethodName.Rejoin);
     }
 
     // ---------- people ----------

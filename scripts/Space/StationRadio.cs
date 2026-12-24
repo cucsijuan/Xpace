@@ -99,6 +99,8 @@ public partial class StationRadio : Node3D, IRadio
     [Export] public string DockedText = "Docked on pad {1}, hangar {0}. Welcome aboard.";
     /// <summary>{0} the dock's number, {1} the pad's.</summary>
     [Export] public string LaunchText = "Hangar {0} opening. Pad {1}, cleared for launch.";
+    /// <summary>To a pilot who docks in an escape pod ({0}: what the insurer charges).</summary>
+    [Export] public string InsuredText = "Glad you made it, commander. Your insurer's new ship is on your pad, for {0:N0} credits.";
     [Export] public string NotDockedText = "You are not docked here.";
     /// <summary>{0} the bounty.</summary>
     [Export] public string HeldText = "You are wanted here. Launch denied until your bounty of {0} credits is paid.";
@@ -742,6 +744,12 @@ public partial class StationRadio : Node3D, IRadio
                     if (Carrier == null && Universe.Current is Universe universe)
                         Registries.Log(universe.State.Station(Id), (c.Ship as IRadio)?.Callsign, universe.State.Clock, c.Dock.Number, c.Pad.Number);
                     Say(c.Ship, string.Format(DockedText, c.Dock.Number, c.Pad.Number), DockedSpeech, c.Dock.Number);
+                    if (Carrier == null && Universe.Current is { IsGuest: false } insurer && insurer.PilotOf(body) is PilotRecord pilot && Escapes.Insure(pilot))
+                    {
+                        long fee = InsuranceRules.Current.Charge(pilot, pilot.Ship.Hull, pod: true);
+                        insurer.Touch(pilot);
+                        Say(c.Ship, string.Format(InsuredText, fee));
+                    }
                 }
                 continue;
             }

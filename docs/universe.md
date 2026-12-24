@@ -131,7 +131,7 @@ Every ship of the universe has people aboard (`ICrewed.Aboard`, on a cargo ship'
 - **Skills.** A `Skill` (assets/crew/skills, in catalog.tres) goes from 0 to 1 and rolls no dice: its `Effects` multiply the numbers someone works with, from a novice's to an expert's, and at 0.5 leave them as the ship's model and `FighterAi` say. A ship's skill is that of the best of those at a post that uses it. To add one: a .tres in the catalog and in the posts that use it; a new number for it to act on is one more `Factor` where that number is used.
 - **Learning.** What the ship does teaches those at its posts (`SkillLesson`: hours flown, landings, loads traded, ships killed, minutes against a beam), a share of what they have left to learn.
 - **Who flies.** A free person flies their own ship. Every other ship on a record comes with someone hired for it (`Crews.Hire`, as `PopulationSpec.Crew` says): a `PersonRecord` with an `Employer`, on no line of the population. If they leave, one of those looking for work where the ship stands takes their place, and with nobody at the controls it stays on its pad. Sold with the ship, they work for the buyer. Under fire it is their character that counts, not their employer's.
-- **Death.** A ship lost takes its crew with it for good; players are the insurer's matter. Whoever owns the ship lives on while they have another.
+- **Death.** A ship lost takes its crew with it for good, those who get to an escape pod aside; players are the insurer's matter. Whoever owns the ship lives on while they have another.
 - **In a session** the host says who is where. A player asks (`Crews.AskAboard`, `AskTake`, `AskLeave`), only those aboard may sit down, and every machine hears of each change (`Universe.CrewChanged`, `CrewSeen`; the host calls `TellCrew` after changing anything itself).
 
 `tests/pilot_skill_test` flies the same fighter with a novice, an ordinary pilot and an expert: they land about 10, 17 and 36 % of what they fire.
@@ -157,7 +157,16 @@ The personnel terminal in every hangar (`scenes/stations/props/staff_kiosk.tscn`
 
 `tests/staff_test` and `tests/fleet_test` (records), `tests/staff_kiosk_test` and `tests/fleet_terminal_test` (the game's own scene), `tests/session_people_test` and `tests/session_pad_test` (guests).
 
-Not built yet: a share of the profits for those who trade, other orders (go to a point, patrol, attack, come back now), fighters that escort their employer, and escape pods.
+Not built yet: a share of the profits for those who trade, other orders (go to a point, patrol, attack, come back now), and fighters that escort their employer.
+
+### Escape pods
+
+`Escapes` has the rules, for a ship on a record and for one on none (a player's big ship, `ShipCrew`). When the hull gives way (docs/ships.md, "Escape pods"), those who can get to a bay with a free seat before the ship breaks up are off it; the rest die with it.
+
+- **The pod** is a cargo ship's record of its own, of the same owner (`ShipModel.Pod`, ids `pod-N`). It is `Boarding`, drifting with the wreck, until they are in, and then makes for the nearest station that lets them in, asks for a pad and lands as any ship does. It can be met and shot down, and then who is in it is dead. Nobody sells a pod, and it counts for nothing in a fleet.
+- **Ashore.** The pod is done with once down. A pilot's employees are still employed, and wait there for a ship; a company settles with its people, who look for work; a person who lost the ship they lived by orders another if they have the money, and else looks for work, and someone new comes to live as they did. A bounty on somebody is not collected by destroying a ship they got away from.
+- **A player** gets in at a hatch (`PodHatch`); the owner of the universe says whether the pod is still there. From then on their ship is the pod (`ShipRecord.Escaped` keeps the hull of the one they lost) until a station takes them in: the insurer has a ship like theirs on the pad, with its weapons, and with the diskette they had, not the last copy they sent. What was in the hold is lost. Lost in the pod too, they come back as anyone who loses their ship.
+- **What it costs** (`InsuranceRules`, assets/insurance/rules.tres, on the sector map). Rescued, the pilot pays `Rescue` credits for the new ship; in from a pod, `AfterPod`, far less. It never takes more than `MostShare` of what they have, and the free courtesy ship is replaced for nothing.
 
 ## Stores
 

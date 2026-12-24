@@ -353,7 +353,7 @@ public partial class SessionNode : Node
         if (Session.Beside(id) is not (BesideState, float) beside)
             return null;
         (state, age) = beside;
-        return NodeOf(state.Carrier) is Xpace.Ship.ShipBody big && IsInstanceValid(big) && big.IsInsideTree() && big.Visible && !big.ShownDestroyed && !big.Wrecked ? big : null;
+        return NodeOf(state.Carrier) is Xpace.Ship.ShipBody big && IsInstanceValid(big) && big.IsInsideTree() && big.Visible && !big.BrokenUp ? big : null;
     }
 
     // The ships of this machine near a big one, in its frame
@@ -479,9 +479,9 @@ public partial class SessionNode : Node
 
         // What the ships owned here have on their hardpoints and their rails, when it changes
         foreach (INetEntity e in Session.Entities)
-            if (e.IsLocal && e is NetBody { Joined: true, Ship: Xpace.Ship.ShipBody ship } && ship.Hardpoints.Count > 0)
+            if (e.IsLocal && e is NetBody { Joined: true, Ship: Xpace.Ship.ShipBody ship } && (ship.Hardpoints.Count > 0 || ship.Shell != null))
             {
-                string fitted = $"{ship.Fitted}|{ship.Device<Xpace.Ship.LauncherDevice>()?.Loads}";
+                string fitted = $"{(ship.Shell != null ? ship.Spec.ResourcePath + ">" : "")}{ship.Fitted}|{ship.Device<Xpace.Ship.LauncherDevice>()?.Loads}";
                 if (_fittings.TryGetValue(e.NetId, out string sent) && sent == fitted)
                     continue;
                 _fittings[e.NetId] = fitted;

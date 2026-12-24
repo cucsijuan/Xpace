@@ -241,7 +241,7 @@ public partial class FleetDevice : Node, IShipDevice, IStationCard
             Text(e, 8, 16, s.Model);
             Text(e, 24, 20, r.Pilot);
             e[44] = (byte)((s.Own ? 1 : 0) | (s.Here ? 2 : 0) | (s.Telling >= 0 ? 4 : 0));
-            e[45] = (byte)Math.Max(0, Array.IndexOf(Phases, r.Phase));
+            e[45] = (byte)Math.Max(0, Array.IndexOf(Phases, r.Phase == CargoShipRecord.Boarding ? CargoShipRecord.Flying : r.Phase));
             e[46] = SectorOf(r.Sector);
             e[47] = PlaceOf(r.Station);
             e[48] = (byte)Math.Max(0, Array.IndexOf(OrderCodes, r.Orders));

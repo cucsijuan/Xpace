@@ -14,6 +14,9 @@ public partial class SectorMap : Resource
     /// <summary>How owners post work on their stations' contract boards (none: the defaults).</summary>
     [Export] public Xpace.World.ContractRules Contracts;
 
+    /// <summary>What pilots pay their insurer for a ship lost (none: the defaults).</summary>
+    [Export] public Xpace.World.InsuranceRules Insurance;
+
     /// <summary>The story chains told by contracts, each to every pilot.</summary>
     [Export] public Xpace.World.StoryChain[] Story = System.Array.Empty<Xpace.World.StoryChain>();
 

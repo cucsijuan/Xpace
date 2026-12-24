@@ -5,6 +5,14 @@
 [ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="3_dispenser"]
 [ext_resource type="Resource" path="res://assets/weapons/lasers/lsr_1.tres" id="4_laser"]
 [ext_resource type="PackedScene" path="res://scenes/ships/freighter_01_exterior.tscn" id="5_exterior"]
+[ext_resource type="Script" path="res://scripts/Ship/PodBay.cs" id="pod_bay"]
+[ext_resource type="Resource" path="res://assets/ship/models/escape_pod.tres" id="pod_model"]
+
+[sub_resource type="Resource" id="pod"]
+script = ExtResource("pod_bay")
+Id = "pod"
+Pod = ExtResource("pod_model")
+Launch = Vector3(0, 10, -2)
 
 [resource]
 script = ExtResource("1_spec")
@@ -25,3 +33,5 @@ Fitting = Dictionary[String, Resource]({
 Exterior = ExtResource("5_exterior")
 Inertia = Vector3(2418233.5, 4388891, 2511889.3)
 FuelTank = 8
+Pods = Array[Object]([SubResource("pod")])
+BreakUpSeconds = 12.0

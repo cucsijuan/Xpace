@@ -89,9 +89,25 @@ public static class People
     {
         if (state.People.ContainsKey(actor))
             Solvency.Orphan(state, actor);
-        if (state.People.Remove(actor, out PersonRecord person) && CargoShips.Population is PopulationSpec spec && person.Line >= 0 && person.Line < spec.Lines.Length)
-            state.NextArrival[person.Line] = Math.Max(state.NextArrival.GetValueOrDefault(person.Line), state.Clock + spec.Lines[person.Line].ReplaceHours * 3600);
+        if (state.People.Remove(actor, out PersonRecord person))
+            Replace(state, person);
         state.Sightings.Remove(actor);
+    }
+
+    /// <summary>Someone who lost the ship they lived by and can't buy another looks for work from now on; somebody new comes to live as they did.</summary>
+    public static void WorkForOthers(PersonRecord person, UniverseState state)
+    {
+        Replace(state, person);
+        person.Line = -1;
+        person.Livelihood = nameof(Livelihood.Crew);
+        person.BrokeSince = -1;
+        person.Quarry = "";
+    }
+
+    private static void Replace(UniverseState state, PersonRecord person)
+    {
+        if (CargoShips.Population is PopulationSpec spec && person.Line >= 0 && person.Line < spec.Lines.Length)
+            state.NextArrival[person.Line] = Math.Max(state.NextArrival.GetValueOrDefault(person.Line), state.Clock + spec.Lines[person.Line].ReplaceHours * 3600);
     }
 
     /// <summary>Someone saw an actor there.</summary>

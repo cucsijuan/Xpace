@@ -9,12 +9,14 @@
 [ext_resource type="Resource" path="res://assets/contracts/rules.tres" id="7_contracts"]
 [ext_resource type="Script" path="res://scripts/World/StoryChain.cs" id="8_chain"]
 [ext_resource type="Resource" path="res://assets/story/borrowed_signature.tres" id="9_story"]
+[ext_resource type="Resource" path="res://assets/insurance/rules.tres" id="10_insurance"]
 
 [resource]
 script = ExtResource("1_map")
 Sectors = Array[ExtResource("2_sector")]([ExtResource("3_s01"), ExtResource("4_s02"), ExtResource("6_s03")])
 Population = ExtResource("5_people")
 Contracts = ExtResource("7_contracts")
+Insurance = ExtResource("10_insurance")
 Story = Array[ExtResource("8_chain")]([ExtResource("9_story")])
 Start = "sector_01"
 StartStation = "ALPHA"
