@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/stations/drum_station.tscn" id="drum_station"]
+[ext_resource type="PackedScene" path="res://scenes/stations/coil_station.tscn" id="coil_station"]
+[ext_resource type="PackedScene" path="res://scenes/stations/gantry_station.tscn" id="gantry_station"]
 [ext_resource type="PackedScene" path="res://scenes/stations/keel_station_three.tscn" id="keel_three"]
 [ext_resource type="Resource" path="res://assets/organisations/kestrel_mining.tres" id="owner_kestrel"]
 [ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="freighter_model"]
@@ -73,12 +76,8 @@
 [ext_resource type="Resource" path="res://assets/ship/models/scout_s3.tres" id="scout_s3_model"]
 [ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
 [ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
-[ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="x_keel_station_tscn"]
-[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_hkp.tres" id="x_synty_station_hkp_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/hkp.tres" id="x_hkp_tres"]
 [ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_ostrander.tres" id="x_synty_station_ostrander_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/ostrander.tres" id="x_ostrander_tres"]
 [ext_resource type="Resource" path="res://assets/stations/laws/laws_gate_far.tres" id="x_laws_gate_far_tres"]
 [ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="m_StationModule"]
@@ -102,7 +101,6 @@
 [ext_resource type="Resource" path="res://assets/goods/sections.tres" id="x_sections_tres"]
 [ext_resource type="Resource" path="res://assets/ship/models/constructor.tres" id="x_constructor_tres"]
 [ext_resource type="Resource" path="res://assets/stations/modules/section_mill.tres" id="x_section_mill_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_dunmore.tres" id="x_synty_station_dunmore_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/dunmore.tres" id="x_dunmore_tres"]
 
 [sub_resource type="Resource" id="Region_belt"]
@@ -585,13 +583,8 @@ FirstSeconds = 3.0
 IntervalSeconds = 60.0
 Radius = 300.0
 
-[node name="Hkp" parent="." instance=ExtResource("x_keel_station_tscn")]
+[node name="Hkp" parent="." instance=ExtResource("drum_station")]
 transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, -52000, 4000, 24000)
-
-[node name="Theme" parent="Hkp"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_hkp_tres")
-})
 
 [node name="Radio" parent="Hkp"]
 StationId = "HKP"
@@ -607,13 +600,8 @@ Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), E
 Worth = 3650000
 
 
-[node name="Ostrander" parent="." instance=ExtResource("x_keel_station_tscn")]
+[node name="Ostrander" parent="." instance=ExtResource("coil_station")]
 transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, 84000, 2000, -62000)
-
-[node name="Theme" parent="Ostrander"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_ostrander_tres")
-})
 
 [node name="Radio" parent="Ostrander"]
 StationId = "OFS"
@@ -638,13 +626,8 @@ ExitGate = "Gate6"
 StationId = "GATE5"
 Laws = ExtResource("x_laws_gate_far_tres")
 
-[node name="Dunmore" parent="." instance=ExtResource("x_keel_station_tscn")]
+[node name="Dunmore" parent="." instance=ExtResource("gantry_station")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -18000, -3000, -72000)
-
-[node name="Theme" parent="Dunmore"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_dunmore_tres")
-})
 
 [node name="Radio" parent="Dunmore"]
 StationId = "DUNMORE"

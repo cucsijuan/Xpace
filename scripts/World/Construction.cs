@@ -15,6 +15,9 @@ public sealed class SiteRecord
     public string Module { get; set; } = "";
     /// <summary>The <see cref="StationPlan"/> to build, by id (empty: a module).</summary>
     public string Plan { get; set; } = "";
+    /// <summary>The <see cref="StationShape"/> the base is built in, by id, and its hull's paint (a material's path).</summary>
+    public string Shape { get; set; } = "";
+    public string Paint { get; set; } = "";
     /// <summary>Who has it built, and pays.</summary>
     public string Owner { get; set; }
     public double Posted { get; set; }
@@ -120,8 +123,8 @@ public static class Construction
     /// <summary>A station has a place free for another module.</summary>
     public static bool Room(UniverseState state, StationBook.Station station) => (state.Station(station.Id).Modules?.Count ?? station.Modules.Length) < station.Slots;
 
-    /// <summary>Its owner has something built at a station: null if it is under way, else why it can't be.</summary>
-    public static string Order(UniverseState state, StationBook book, StationBook.Station station, string owner, StationModule module, StationPlan plan = null)
+    /// <summary>Its owner has something built at a station: null if it is under way, else why it can't be. A base goes up in its owner's style (<see cref="StationShape.StyleOf"/>), or in the shape and paint a pilot picked.</summary>
+    public static string Order(UniverseState state, StationBook book, StationBook.Station station, string owner, StationModule module, StationPlan plan = null, string shape = "", string paint = "")
     {
         if (CargoShips.OwnerOf(state, station) != owner)
             return "Only its owner can build here.";
@@ -134,6 +137,8 @@ public static class Construction
         if (module != null && !Room(state, station))
             return "There is no place free.";
         var site = new SiteRecord { Id = $"site-{++state.SitesEver}", Station = station.Id, Module = module?.Id ?? "", Plan = plan?.Id ?? "", Owner = owner, Posted = state.Clock, Moved = state.Clock };
+        if (plan != null)
+            (site.Shape, site.Paint) = StationShape.StyleOf(owner, station, shape, paint);
         state.Sites[site.Id] = site;
         Changed(state, station);
         return null;

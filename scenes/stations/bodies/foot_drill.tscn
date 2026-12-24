@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/stations/bodies/foot_drill.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/stations/bodies/foot_drill_collision.glb" id="collision"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="paint"]
+[ext_resource type="Script" path="res://scripts/Space/ModelPaint.cs" id="paint_script"]
+[ext_resource type="Script" path="res://scripts/Space/Solid.cs" id="solid"]
+[ext_resource type="Script" path="res://scripts/Space/AvoidCapsule.cs" id="capsule"]
+[ext_resource type="PackedScene" path="res://assets/synty/SM_Env_Astroid_Large_01.fbx" id="rock"]
+[ext_resource type="Material" path="res://assets/materials/synty_rock.tres" id="rock_paint"]
+
+[node name="FootDrill" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Paint" type="Node" parent="Model"]
+script = ExtResource("paint_script")
+Material = ExtResource("paint")
+
+[node name="Solid" type="Node3D" parent="."]
+script = ExtResource("solid")
+Shape = ExtResource("collision")
+
+[node name="AvoidCapsule" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -110, 0)
+script = ExtResource("capsule")
+Radius = 80.0
+Height = 100.0
+
+[node name="Rock" type="Node3D" parent="."]
+transform = Transform3D(9, 0, 0, 0, 9, 0, 0, 0, 9, 0, -172, 0)
+
+[node name="Model" parent="Rock" instance=ExtResource("rock")]
+
+[node name="Paint" type="Node" parent="Rock/Model"]
+script = ExtResource("paint_script")
+Material = ExtResource("rock_paint")
+
+[node name="Solid" type="Node3D" parent="Rock"]
+script = ExtResource("solid")
+Shape = ExtResource("rock")

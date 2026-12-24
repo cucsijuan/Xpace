@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/stations/bases/large_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/stations/bodies/body_triad.tscn" id="body"]
+[ext_resource type="PackedScene" path="res://scenes/stations/bodies/crown_tube.tscn" id="crown"]
+[ext_resource type="PackedScene" path="res://scenes/stations/bodies/foot_lens.tscn" id="foot"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="hull"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_tritone.tres" id="paint"]
+
+[node name="TriadStationThree" instance=ExtResource("base")]
+
+[node name="Theme" parent="."]
+Swaps = Dictionary[Material, Material]({
+ExtResource("hull"): ExtResource("paint")
+})
+
+[node name="HangarPod" parent="."]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 69.6, -100, 120.550736)
+
+[node name="HangarPod2" parent="."]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 69.6, -100, -120.550736)
+
+[node name="HangarPod3" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -139.2, -100, 0)
+
+[node name="Body" parent="." instance=ExtResource("body")]
+
+[node name="Crown" parent="." instance=ExtResource("crown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+
+[node name="Foot" parent="." instance=ExtResource("foot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -256, 0)

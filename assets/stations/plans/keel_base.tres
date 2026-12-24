@@ -72,8 +72,8 @@ Uses = 1.0
 
 [resource]
 script = ExtResource("1_s")
-Name = "Keel base"
-About = "Three hangars on one keel, and places for twelve modules."
+Name = "Large base"
+About = "Three hangars, and places for twelve modules."
 Scene = ExtResource("scene")
 Slots = 12
 Hangars = 3

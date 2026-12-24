@@ -18,6 +18,9 @@ public partial class Organisation : Resource
     [Export] public Personality Personality;
     /// <summary>The paint its ships wear (a paint material, listed in <see cref="Xpace.Space.LiveryCatalog"/>); none: a free one.</summary>
     [Export] public Material Livery;
+    /// <summary>The shape of the bases it builds, and what their hulls are painted with (none: as the station it has).</summary>
+    [Export] public StationShape Shape;
+    [Export] public Material Hull;
     /// <summary>The faction or corporation it belongs to (none: its own).</summary>
     [Export] public Organisation Parent;
     /// <summary>The money it has when a universe starts.</summary>

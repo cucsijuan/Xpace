@@ -34,6 +34,19 @@ public partial class PaintTheme : Node
         return "";
     }
 
+    /// <summary>A station not in the tree yet gets its hull painted with that (null: as its scene has it).</summary>
+    public static void Repaint(Node station, Material hull)
+    {
+        if (hull == null)
+            return;
+        if (station.GetNodeOrNull(NodeName) is not PaintTheme theme)
+        {
+            station.AddChild(theme = new PaintTheme { Name = NodeName });
+            station.MoveChild(theme, 0);
+        }
+        theme.Swaps = new() { [ResourceLoader.Load<Material>(Hull)] = hull };
+    }
+
     private const string Atlas = "res://assets/materials/synty_atlas.tres";
     private const string PaintShader = "res://assets/materials/synty_paint.gdshader";
 

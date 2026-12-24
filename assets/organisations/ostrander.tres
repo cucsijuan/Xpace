@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
 [ext_resource type="Resource" path="res://assets/personalities/steady.tres" id="2_p"]
 [ext_resource type="Material" path="res://assets/materials/paint_ostrander.tres" id="livery"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/coil.tres" id="shape"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_ostrander.tres" id="hull"]
+[ext_resource type="Texture2D" path="res://assets/corporations/ostrander/logo.svg" id="logo"]
 
 [resource]
 script = ExtResource("1_o")
@@ -12,3 +15,6 @@ About = "Power plants, shields and cruise generators."
 Personality = ExtResource("2_p")
 StartingCredits = 8000000
 Livery = ExtResource("livery")
+Shape = ExtResource("shape")
+Hull = ExtResource("hull")
+Logo = ExtResource("logo")

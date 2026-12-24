@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/Space/Solid.cs" id="solid"]
 [ext_resource type="Script" path="res://scripts/Space/AvoidCapsule.cs" id="capsule"]
 
+[ext_resource type="PackedScene" path="res://scenes/stations/props/owner_sign.tscn" id="sign"]
+
 [sub_resource type="BoxShape3D" id="housing_box"]
 size = Vector3(70, 22, 8)
 
@@ -109,6 +111,9 @@ script = ExtResource("solid")
 
 [node name="Box" type="CollisionShape3D" parent="HousingSolid"]
 shape = SubResource("housing_box")
+
+[node name="Sign" parent="." instance=ExtResource("sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36.75, 23.2)
 
 [node name="AvoidCapsule" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 15, -35)

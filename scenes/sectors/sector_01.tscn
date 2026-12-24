@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/stations/cabinet_station.tscn" id="cabinet_station"]
+[ext_resource type="PackedScene" path="res://scenes/stations/triad_station.tscn" id="triad_station"]
 [ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="freighter_model"]
 [ext_resource type="Script" path="res://scripts/World/FleetLine.cs" id="fleet_line"]
 [ext_resource type="Resource" path="res://assets/organisations/quartz_works.tres" id="owner_quartz_works"]
@@ -87,10 +89,7 @@
 [ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="x_good_electronics_tres"]
 [ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
 [ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_cucsicorp.tres" id="x_synty_station_cucsicorp_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/cucsicorp.tres" id="x_cucsicorp_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_tritone.tres" id="x_synty_station_tritone_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/tritone.tres" id="x_tritone_tres"]
 [ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="m_StationModule"]
 [ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
@@ -509,13 +508,8 @@ Reach = 172000.0
 script = ExtResource("medium_mass")
 Reach = 23000.0
 
-[node name="CucsiCorp" parent="." instance=ExtResource("keel_station")]
+[node name="CucsiCorp" parent="." instance=ExtResource("cabinet_station")]
 transform = Transform3D(0.866025, 0, 0.500000, 0, 1, 0, -0.500000, 0, 0.866025, -62000, 3000, 44000)
-
-[node name="Theme" parent="CucsiCorp"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_cucsicorp_tres")
-})
 
 [node name="Radio" parent="CucsiCorp"]
 StationId = "CUCSI"
@@ -531,13 +525,8 @@ Modules = Array[ExtResource("m_StationModule")]([ExtResource("m_solar_array"), E
 Worth = 2830000
 
 
-[node name="Tritone" parent="." instance=ExtResource("keel_station")]
+[node name="Tritone" parent="." instance=ExtResource("triad_station")]
 transform = Transform3D(0.500000, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.500000, 72000, -2000, -34000)
-
-[node name="Theme" parent="Tritone"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_tritone_tres")
-})
 
 [node name="Radio" parent="Tritone"]
 StationId = "TRITONE"

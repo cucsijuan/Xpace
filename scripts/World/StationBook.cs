@@ -20,6 +20,8 @@ public sealed class StationBook
         public float Radius;
         /// <summary>The material its hull is painted with, when it isn't the usual one (a path).</summary>
         public string Paint = "";
+        /// <summary>The <see cref="StationShape"/> it is, by id (empty: none of them).</summary>
+        public string Shape = "";
         public List<Pad> Pads = new();
         /// <summary>What it is with the modules it has now (<see cref="Fit"/>).</summary>
         public StationPlant Plant { get; private set; }
@@ -171,7 +173,7 @@ public sealed class StationBook
             {
                 Stations.Add(new Station
                 {
-                    Pads = PadsOf(parent), Radius = RadiusOf(parent, at), Paint = PaintTheme.HullPaint(parent),
+                    Pads = PadsOf(parent), Radius = RadiusOf(parent, at), Paint = PaintTheme.HullPaint(parent), Shape = StationShape.Of(parent),
                     Id = radio.Id, Title = radio.ShownName, Sector = sector, At = at, Owner = radio.OwnedBy?.Id ?? "",
                     Fleet = market.Fleet, Modules = market.Modules.Where(m => m != null).ToArray(), Bare = StationPlant.Bare(market), Slots = parent.FindChildren("*", "", true, false).OfType<ModuleSlot>().Count(),
                     RegistryMin = parent.GetNodeOrNull<Xpace.Space.StationRegistry>("Registry")?.MinTonnes ?? 0,

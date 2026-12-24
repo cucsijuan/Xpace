@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StationShape" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationShape.cs" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+Name = "Rig"
+About = "A six-sided rig with its tanks outside, a derrick on top and a drill down into a rock of its own."
+Small = "res://scenes/stations/rig_station.tscn"
+Plans = Dictionary[String, String]({
+"keel_base": "res://scenes/stations/rig_station_three.tscn"
+})

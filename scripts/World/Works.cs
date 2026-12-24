@@ -5,10 +5,13 @@ using System.Text.Json;
 
 namespace Xpace.World;
 
-/// <summary>What anyone can see of a station's works: its modules, and what is being built.</summary>
+/// <summary>What anyone can see of a station's works: whose it is, its modules, and what is being built.</summary>
 public sealed class WorksView
 {
     public List<string> Modules { get; set; }
+    /// <summary>Its owner's id and name (null: not known yet).</summary>
+    public string Owner { get; set; }
+    public string OwnerName { get; set; }
     /// <summary>The module or the plan going up (empty: nothing), whether a ship is at it, how much of its materials is in, and whether the work has started.</summary>
     public string Module { get; set; } = "";
     public string Plan { get; set; } = "";
@@ -36,8 +39,10 @@ public sealed class Works
     public static WorksView Of(UniverseState state, string station)
     {
         SiteRecord site = Construction.At(state, station);
+        string owner = state.Stations.GetValueOrDefault(station)?.Owner;
         return new WorksView
         {
+            Owner = owner, OwnerName = Universe.Current?.OwnerName(owner),
             Modules = state.Stations.GetValueOrDefault(station)?.Modules, Module = site?.Module ?? "", Plan = site?.Plan ?? "", Share = site == null ? 0 : Math.Round(site.Share, 1),
             Building = site?.Ready > 0, Yard = site != null && state.CargoShips.GetValueOrDefault(site.Ship) is { Phase: CargoShipRecord.Moored } ship && ship.At == station,
         };
@@ -45,7 +50,7 @@ public sealed class Works
 
     public static string Write(UniverseState state) => JsonSerializer.Serialize(new Document
     {
-        Stations = state.Stations.Where(s => s.Value.Modules != null).ToDictionary(s => s.Key, s => Of(state, s.Key)),
+        Stations = state.Stations.Where(s => s.Value.Modules != null || !string.IsNullOrEmpty(s.Value.Owner)).ToDictionary(s => s.Key, s => Of(state, s.Key)),
         Bases = state.Bases.Values.OrderBy(b => b.Number).ToList(),
     });
 

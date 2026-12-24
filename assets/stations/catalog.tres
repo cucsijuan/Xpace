@@ -34,8 +34,37 @@
 [ext_resource type="Resource" path="res://assets/stations/modules/slipway.tres" id="m_slipway"]
 [ext_resource type="Resource" path="res://assets/stations/plans/keel_base.tres" id="keel_base"]
 [ext_resource type="Resource" path="res://assets/stations/plans/ring_base.tres" id="ring_base"]
+[ext_resource type="Script" path="res://scripts/World/StationShape.cs" id="shape"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/keel.tres" id="s_keel"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/drum.tres" id="s_drum"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/cabinet.tres" id="s_cabinet"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/triad.tres" id="s_triad"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/coil.tres" id="s_coil"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/gantry.tres" id="s_gantry"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/rig.tres" id="s_rig"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="h_synty_station"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_works.tres" id="h_synty_station_works"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_foundry.tres" id="h_synty_station_foundry"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_hkp.tres" id="h_synty_station_hkp"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_cucsicorp.tres" id="h_synty_station_cucsicorp"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_tritone.tres" id="h_synty_station_tritone"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_ostrander.tres" id="h_synty_station_ostrander"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_dunmore.tres" id="h_synty_station_dunmore"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_stillwater.tres" id="h_synty_station_stillwater"]
 
 [resource]
 script = ExtResource("1_s")
 Modules = Array[ExtResource("module")]([ExtResource("m_solar_array"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_greenhouse"), ExtResource("m_medical_lab"), ExtResource("m_ore_mine"), ExtResource("m_silicon_mine"), ExtResource("m_copper_mine"), ExtResource("m_veilite_mine"), ExtResource("m_iron_smelter"), ExtResource("m_metal_works"), ExtResource("m_section_mill"), ExtResource("m_machine_shop"), ExtResource("m_chip_fab"), ExtResource("m_electronics_line"), ExtResource("m_optics_bench"), ExtResource("m_coil_winding"), ExtResource("m_engine_works"), ExtResource("m_heavy_engine_works"), ExtResource("m_generator_works"), ExtResource("m_power_works"), ExtResource("m_computer_works"), ExtResource("m_card_works"), ExtResource("m_missile_works"), ExtResource("m_munitions_works"), ExtResource("m_gun_works"), ExtResource("m_sensor_works"), ExtResource("m_jammer_works"), ExtResource("m_slipway")])
 Plans = Array[ExtResource("plan")]([ExtResource("keel_base"), ExtResource("ring_base")])
+Shapes = Array[ExtResource("shape")]([ExtResource("s_keel"), ExtResource("s_drum"), ExtResource("s_cabinet"), ExtResource("s_triad"), ExtResource("s_coil"), ExtResource("s_gantry"), ExtResource("s_rig")])
+Hulls = Dictionary[String, Material]({
+"Blue and white": ExtResource("h_synty_station"),
+"Black and white": ExtResource("h_synty_station_works"),
+"Red and turquoise": ExtResource("h_synty_station_foundry"),
+"Orange and charcoal": ExtResource("h_synty_station_hkp"),
+"Blue and grey": ExtResource("h_synty_station_cucsicorp"),
+"Violet and cyan": ExtResource("h_synty_station_tritone"),
+"Rust and brown": ExtResource("h_synty_station_ostrander"),
+"Green and orange": ExtResource("h_synty_station_dunmore"),
+"Sand and indigo": ExtResource("h_synty_station_stillwater")
+})

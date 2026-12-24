@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/stations/rig_station.tscn" id="rig_station"]
 [ext_resource type="Script" path="res://scripts/Space/FloatingOrigin.cs" id="origin"]
 [ext_resource type="Script" path="res://scripts/Space/Projectiles.cs" id="rounds"]
 [ext_resource type="Script" path="res://scripts/Space/RoundLook.cs" id="look"]
@@ -29,9 +30,6 @@
 [ext_resource type="Resource" path="res://assets/stations/laws/laws_gate_far.tres" id="x_laws_gate_far_tres"]
 [ext_resource type="Script" path="res://scripts/Space/RockBox.cs" id="x_RockBox_cs"]
 [ext_resource type="Resource" path="res://assets/ship/models/escort.tres" id="x_escort_tres"]
-[ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="x_keel_station_tscn"]
-[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
-[ext_resource type="Material" path="res://assets/materials/synty_station_stillwater.tres" id="x_synty_station_stillwater_tres"]
 [ext_resource type="Resource" path="res://assets/organisations/stillwater_mining.tres" id="x_stillwater_mining_tres"]
 [ext_resource type="Resource" path="res://assets/space/rocks/rock_01.tres" id="x_rock_01_tres"]
 [ext_resource type="Resource" path="res://assets/space/rocks/rock_03.tres" id="x_rock_03_tres"]
@@ -179,13 +177,8 @@ OnFoot = ExtResource("shadows_on_foot")
 script = ExtResource("rounds")
 Looks = Array[ExtResource("look")]([ExtResource("cannon_look"), ExtResource("laser_look")])
 
-[node name="Lode" parent="." instance=ExtResource("x_keel_station_tscn")]
+[node name="Lode" parent="." instance=ExtResource("rig_station")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 30000, 1000, -45000)
-
-[node name="Theme" parent="Lode"]
-Swaps = Dictionary[Material, Material]({
-ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_stillwater_tres")
-})
 
 [node name="Radio" parent="Lode"]
 StationId = "LODE"

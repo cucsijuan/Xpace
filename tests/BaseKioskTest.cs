@@ -101,6 +101,13 @@ public partial class BaseKioskTest : Node
         window.Choose(shop, true);
         Check($"a machine shop: {shop?.Makes}; {shop?.Materials:N0} in materials and {shop?.Hire:N0} for the ship", shop?.Why == "" && shop.Materials > 50_000 && shop.Hire > 0);
         await Shot("base_2");
+        window.Choose(window.View?.Choices.First(c => c.Base), true);
+        Check($"a bigger base starts as this one is ({window.Shape})", window.Shape == "keel" && window.Paint.Contains("synty_station_works"));
+        window.Look("cabinet", "res://assets/materials/synty_station_cucsicorp.tres");
+        Check("and comes in other shapes and colours", window.Shape == "cabinet" && window.Paint.Contains("cucsicorp"));
+        await Seconds(1);
+        await Shot("base_look");
+        window.Choose(shop, true);
         window.Build();
         await Seconds(0.3);
         Check($"ordered ({window.View?.Site?.Stage})", window.View?.Site?.Name == "Machine shop" && window.View.Site.Missing.Count == 5);
@@ -165,7 +172,7 @@ public partial class BaseKioskTest : Node
     // A bigger base, the same way: it stands in the sector as soon as it is done
     private async Task BiggerBase(Universe universe, SectorHost main, Node3D station, StationModules modules, string me)
     {
-        Check("a bigger one is ordered", Construction.Order(universe.State, universe.Book, universe.Book.Find("QUARTZ"), me, null, StationPlan.Find("keel_base")) == null);
+        Check("a bigger one is ordered", Construction.Order(universe.State, universe.Book, universe.Book.Find("QUARTZ"), me, null, StationPlan.Find("keel_base"), "gantry", "res://assets/materials/synty_station_dunmore.tres") == null);
         SiteRecord site = Construction.At(universe.State, "QUARTZ");
         Check("a ship is hired for it", await Until(() => site.Ship != "", 40));
         CargoShipRecord second = universe.State.CargoShips[site.Ship];
@@ -180,7 +187,8 @@ public partial class BaseKioskTest : Node
         {
             await Seconds(1);
             Check($"with the modules in it, the old one bare ({fresh.GetNode<StationModules>("Modules").Shown} and {modules.Shown})", fresh.GetNode<StationModules>("Modules").Shown == 2 && modules.Shown == 0);
-            Check($"painted as the old one ({PaintTheme.HullPaint(fresh)})", PaintTheme.HullPaint(fresh) != "" && PaintTheme.HullPaint(fresh) == PaintTheme.HullPaint(station));
+            Check($"in the shape and colours picked ({StationShape.Of(fresh)}, {PaintTheme.HullPaint(fresh)})", StationShape.Of(fresh) == "gantry" && PaintTheme.HullPaint(fresh).Contains("dunmore"));
+            Check($"the sign has its owner's name ({fresh.FindChildren("*", "", true, false).OfType<OwnerSign>().First().Shown})", fresh.FindChildren("*", "", true, false).OfType<OwnerSign>().All(o => o.Shown == me));
             Check($"it answers by its name ({fresh.GetNode<StationRadio>("Radio").ShownName})", fresh.GetNode<StationRadio>("Radio").ShownName == "Quartz II" || fresh.GetNode<StationRadio>("Radio").ShownName.EndsWith(" II"));
             if (Directory != "")
             {

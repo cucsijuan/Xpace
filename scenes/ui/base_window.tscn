@@ -3,6 +3,16 @@
 [ext_resource type="Script" path="res://scripts/OnFoot/BaseWindow.cs" id="1_window"]
 [ext_resource type="Theme" path="res://assets/ui/menu_theme.tres" id="2_theme"]
 
+[ext_resource type="Script" path="res://scripts/OnFoot/StationPreview.cs" id="preview"]
+
+[sub_resource type="Environment" id="PreviewEnvironment"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.43, 0.5, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
 [node name="BaseWindow" type="CanvasLayer"]
 layer = 5
 script = ExtResource("1_window")
@@ -34,7 +44,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Root/Center"]
-custom_minimum_size = Vector2(940, 0)
+custom_minimum_size = Vector2(1240, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
@@ -153,6 +163,63 @@ theme_type_variation = &"HeaderLarge"
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="Look" type="HBoxContainer" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Preview" type="SubViewportContainer" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(300, 270)
+stretch = true
+script = ExtResource("preview")
+
+[node name="View" type="SubViewport" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Preview"]
+own_world_3d = true
+msaa_3d = 2
+handle_input_locally = false
+
+[node name="Camera" type="Camera3D" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Preview/View"]
+environment = SubResource("PreviewEnvironment")
+fov = 35.0
+near = 5.0
+far = 6000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Preview/View"]
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 0, 0, 0)
+light_energy = 1.5
+
+[node name="Picks" type="VBoxContainer" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ShapeTitle" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Picks"]
+layout_mode = 2
+text = "Shape"
+
+[node name="Shape" type="OptionButton" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Picks"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="ShapeAbout" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Picks"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="PaintTitle" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Picks"]
+layout_mode = 2
+text = "Colours"
+
+[node name="Paint" type="OptionButton" parent="Root/Center/Panel/Margin/Box/Choose/Detail/Look/Picks"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
 
 [node name="PickNeeds" type="Label" parent="Root/Center/Panel/Margin/Box/Choose/Detail"]
 unique_name_in_owner = true

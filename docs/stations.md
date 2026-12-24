@@ -56,6 +56,45 @@ A station's places are `ModuleSlot` markers under its `Modules` node (`StationMo
 
 While something is being built, `pieces/yard.tscn` stands at the next free place (`BuildYard`): a cage, and under `Loads` the materials, shown one by one as they come in.
 
+## Shapes
+
+Small and large stations come in several shapes, so that a company's station can be told from another's a long way off. What a station does is the same in all of them: `scenes/stations/bases/small_base.tscn` (two hangar pods, six places for modules, radio, market, security...) and `large_base.tscn` (three pods, twelve places). A shape is a scene that inherits one of them and adds a hull:
+
+| Shape | Small, large | Hull | Who builds so |
+|---|---|---|---|
+| Keel | `keel_station`, `keel_station_three` | Synty's keel and tower | Quartz Works, Kestrel Mining |
+| Drum | `drum_station`, `drum_station_three` | A cowling with stripes and swept fins, a nose cone, an engine bell on a test stand | HKP |
+| Cabinet | `cabinet_station`, ... | Computer cabinets in a stack, a terminal, racks | CucsiCorp |
+| Triad | `triad_station`, ... | Three towers, a tone each, a picture tube, a lens | Tritone |
+| Coil | `coil_station`, ... | A powerhouse and its insulators inside the lines of a field, a lantern | Ostrander |
+| Gantry | `gantry_station`, ... | A truss with cabins on its decks, tower cranes, a load on the hook | Dunmore |
+| Rig | `rig_station`, ... | A six-sided rig with its tanks outside, a derrick, a drill down into a rock | Stillwater |
+
+Any owner can have any shape in any colours. The hulls are made of parts in `scenes/stations/bodies/`, and any part goes with any other:
+
+- a **body** at the station's origin: 25 m below it is where the crown stands, 196 m below where the foot hangs, and from 150 m down it is a neck 17 m in radius, where the modules' places are;
+- a **crown**, its foot at its origin (put it at y -25);
+- a **foot**, its top at its origin (at y -196; -256 on a large base, below its spine).
+
+They are our own geometry on the station's atlas, so the `Theme` paints them: `tools/station_modules/build_bodies.py` (Blender) writes each part's looks and its collision mesh to `assets/stations/bodies/`. `tools/station_modules/shapes_preview.tscn` takes pictures of all the shapes.
+
+### Making a shape
+
+1. New inherited scene from `small_base.tscn`, and another from `large_base.tscn`.
+2. Instance a body, a crown and a foot, ours or others, at the heights above.
+3. Move the pods to the body's faces: a pod's back is 83.2 m behind its origin, and its origin is 100 m below the station's. `FACES` in the script says how far out each body's faces are and which way they look.
+4. Choose the hull's colours in `Theme`.
+5. Make its `StationShape` (`assets/stations/shapes`: name, a line about it, the small scene, and the scene of each `StationPlan`), and add it to `Shapes` in `assets/stations/catalog.tres`.
+6. Run `tests/station_shapes_test.tscn`: it checks every shape in the catalog, its hangars' rooms and ways in, and the modules in all its places.
+
+### Whose style
+
+An organisation has its own `Shape` and `Hull` (the paint), and every base it builds in play is in them. A company born in play has one of each, always the same (`StationShape.StyleOf`). A pilot picks them at the works terminal when ordering a bigger base, with the station turning in a picture beside the lists (`StationPreview`); the lists start at what the station has. The paints on offer are `Hulls` in the catalog. The ring base comes in one shape, in any colours. A station that is sold keeps its shape and colours.
+
+### The owner's sign
+
+Over the door of every hangar pod there is an `OwnerSign` (`scenes/stations/props/owner_sign.tscn`): the logo of whoever owns the station now (`Organisation.Logo`), or their name if they have none. It changes when the station changes hands, on every machine.
+
 ## Colours
 
 A station keeps the modules as they are and adds a `PaintTheme` node named `Theme`: `Swaps` says which material takes the place of which, for every `ModelPaint` below the node's parent, in the editor too. `keel_station.tscn` swaps `synty_station.tres` for `synty_station_works.tres`, the same material on another atlas. The hangar's inside and door are on the plain atlas, so they keep their colours unless that is swapped too.

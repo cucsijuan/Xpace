@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StationShape" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/StationShape.cs" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+Name = "Cabinet"
+About = "Square cabinets in a stack, a control room like a terminal on top. Its front is flat, with no hangar on it."
+Small = "res://scenes/stations/cabinet_station.tscn"
+Plans = Dictionary[String, String]({
+"keel_base": "res://scenes/stations/cabinet_station_three.tscn"
+})

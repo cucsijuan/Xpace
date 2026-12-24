@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
 [ext_resource type="Resource" path="res://assets/personalities/steady.tres" id="2_p"]
 [ext_resource type="Material" path="res://assets/materials/paint_stillwater.tres" id="livery"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/rig.tres" id="shape"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_stillwater.tres" id="hull"]
 
 [resource]
 script = ExtResource("1_o")
@@ -12,3 +14,5 @@ About = "Digs veilite, where the veil lies thickest."
 Personality = ExtResource("2_p")
 StartingCredits = 2000000
 Livery = ExtResource("livery")
+Shape = ExtResource("shape")
+Hull = ExtResource("hull")

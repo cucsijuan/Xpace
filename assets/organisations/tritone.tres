@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
 [ext_resource type="Resource" path="res://assets/personalities/mediator.tres" id="2_p"]
 [ext_resource type="Material" path="res://assets/materials/paint_tritone.tres" id="livery"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/triad.tres" id="shape"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_tritone.tres" id="hull"]
+[ext_resource type="Texture2D" path="res://assets/corporations/tritone/logo.svg" id="logo"]
 
 [resource]
 script = ExtResource("1_o")
@@ -12,3 +15,6 @@ About = "Display cards, picture tubes and optics."
 Personality = ExtResource("2_p")
 StartingCredits = 4000000
 Livery = ExtResource("livery")
+Shape = ExtResource("shape")
+Hull = ExtResource("hull")
+Logo = ExtResource("logo")

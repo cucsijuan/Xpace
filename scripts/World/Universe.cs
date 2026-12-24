@@ -208,6 +208,7 @@ public partial class Universe : Node
     private bool _worksChanged;
     private double _sinceWorksTold;
     private readonly Dictionary<string, (string Site, double Share, bool Yard)> _worksSeen = new();
+    private readonly Dictionary<string, string> _ownersSeen = new();
 
     /// <summary>A station's modules and what is being built there, as this machine knows it (null: nothing known).</summary>
     public WorksView WorksOf(string station) =>
@@ -240,6 +241,13 @@ public partial class Universe : Node
                 TellWorks(site.Station);
             }
         }
+        // Bought, sold, taken over or left: a station's sign follows
+        foreach ((string id, StationRecord station) in State.Stations.ToList())
+            if (!_ownersSeen.TryGetValue(id, out string seen) || seen != station.Owner)
+            {
+                _ownersSeen[id] = station.Owner;
+                TellWorks(id);
+            }
         if (!_worksChanged)
             return;
         _worksChanged = false;
@@ -296,6 +304,10 @@ public partial class Universe : Node
     /// <summary>A station's name on screens, loaded or not.</summary>
     public string NameOf(string station) =>
         TitleOf(station) is { Length: > 0 } given ? given : Book?.Find(station)?.Title ?? station;
+
+    /// <summary>An owner's name on screens (empty: nobody's).</summary>
+    public string OwnerName(string owner) =>
+        string.IsNullOrEmpty(owner) || owner == Solvency.Abandoned ? "" : Account(owner)?.Name is { Length: > 0 } name ? name : owner;
 
     /// <summary>The account of an owner (<see cref="StationRecord.Owner"/>): a pilot's, or an organisation's as it was set up; none for no owner.</summary>
     public IAccount Account(string owner)

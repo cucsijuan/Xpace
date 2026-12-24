@@ -14,6 +14,9 @@ public sealed class BaseRequest
     public string Do { get; set; } = Look;
     /// <summary>The module or the base to build, by id.</summary>
     public string What { get; set; } = "";
+    /// <summary>For a base: the shape (<see cref="StationShape"/>, by id) and the hull's paint (a path) picked; empty: as the station has.</summary>
+    public string Shape { get; set; } = "";
+    public string Paint { get; set; } = "";
 }
 
 /// <summary>A station's works as a pilot sees them.</summary>
@@ -77,6 +80,9 @@ public sealed class BuildLine
     public long Materials { get; set; }
     public long Hire { get; set; }
     public List<MaterialLine> Needs { get; set; } = new();
+    /// <summary>A base's shape and paint if nothing else is picked.</summary>
+    public string Shape { get; set; } = "";
+    public string Paint { get; set; } = "";
     /// <summary>Why it can't be built now (empty: it can).</summary>
     public string Why { get; set; } = "";
 }
@@ -103,11 +109,11 @@ public static class BaseDesk
         if (request == null || Universe.Current is not Universe { Book: not null } universe || universe.Book.Find(request.Station) == null)
             return null;
         PilotRecord pilot = universe.State.Pilot(pilotId);
-        return JsonSerializer.Serialize(Serve(universe.State, universe.Book, universe.Account, pilot, request, StaffDesk.Present(universe, pilotId, request.Station), universe.NameOf, () => universe.Touch(pilot)));
+        return JsonSerializer.Serialize(Serve(universe.State, universe.Book, universe.Account, pilot, request, StaffDesk.Present(universe, pilotId, request.Station), universe.OwnerName, () => universe.Touch(pilot)));
     }
 
     /// <summary>The same on the records alone.</summary>
-    public static BaseView Serve(UniverseState state, StationBook book, Func<string, IAccount> account, PilotRecord pilot, BaseRequest request, bool present, Func<string, string> nameOf, Action touch)
+    public static BaseView Serve(UniverseState state, StationBook book, Func<string, IAccount> account, PilotRecord pilot, BaseRequest request, bool present, Func<string, string> ownerName, Action touch)
     {
         string owner = PilotRecord.OwnerPrefix + pilot.Id;
         StationBook.Station here = book.Find(request.Station);
@@ -123,7 +129,7 @@ public static class BaseDesk
                 StationModule module = BuildCatalog.Current.Modules.FirstOrDefault(m => m?.Id == request.What);
                 StationPlan plan = BuildCatalog.Current.Plans.FirstOrDefault(p => p?.Id == request.What);
                 message = module != null && !book.Suits(module, here.Sector) ? NoOre
-                    : Construction.Order(state, book, here, owner, module, plan) ?? $"{module?.Name ?? plan.Name} ordered. A construction ship will be hired, and the station is buying the materials.";
+                    : Construction.Order(state, book, here, owner, module, plan, request.Shape, request.Paint) ?? $"{module?.Name ?? plan.Name} ordered. A construction ship will be hired, and the station is buying the materials.";
             }
             else if (request.Do == BaseRequest.Cancel && site != null && site.Owner == owner)
             {
@@ -132,18 +138,18 @@ public static class BaseDesk
             }
             touch();
         }
-        return View(state, book, account, pilot, owner, here, present, message, nameOf);
+        return View(state, book, account, pilot, owner, here, present, message, ownerName);
     }
 
     private const string NoOre = "The rocks here hold none of it.";
 
-    private static BaseView View(UniverseState state, StationBook book, Func<string, IAccount> account, PilotRecord pilot, string owner, StationBook.Station here, bool present, string message, Func<string, string> nameOf)
+    private static BaseView View(UniverseState state, StationBook book, Func<string, IAccount> account, PilotRecord pilot, string owner, StationBook.Station here, bool present, string message, Func<string, string> ownerName)
     {
         StationRecord record = state.Station(here.Id);
         string runs = CargoShips.OwnerOf(state, here);
         var view = new BaseView
         {
-            Station = here.Id, Title = string.IsNullOrEmpty(record.Title) ? here.Title : record.Title, Message = message, Owner = nameOf(runs), Mine = runs == owner, Present = present, Credits = pilot.Credits,
+            Station = here.Id, Title = string.IsNullOrEmpty(record.Title) ? here.Title : record.Title, Message = message, Owner = ownerName(runs), Mine = runs == owner, Present = present, Credits = pilot.Credits,
             Slots = here.Slots, Upkeep = (long)here.Upkeep, Power = Math.Round(Growth.Power(here), 1),
             Modules = (record.Modules ?? here.Modules.Select(m => m.Id).ToList()).Select(StationModule.Find).Where(m => m != null).Select(m => new ModuleLine { Name = m.Name, Makes = Makes(m) }).ToList(),
         };
@@ -162,8 +168,8 @@ public static class BaseDesk
         if (BuildCatalog.Current.Bigger(here.Slots) is StationPlan plan)
             view.Choices.Add(new BuildLine
             {
-                Id = plan.Id, Base = true, Name = plan.Name, Hours = plan.BuildHours, Upkeep = (long)plan.UpkeepPerHour,
-                About = $"{plan.About} It goes up beside this one; the modules, the ships and the people move over, and this one is put on sale.", Makes = $"{plan.Slots} places for modules, {plan.Hangars} hangars",
+                Id = plan.Id, Base = true, Shape = here.Shape, Paint = here.Paint, Name = plan.Name, Hours = plan.BuildHours, Upkeep = (long)plan.UpkeepPerHour,
+                About = $"{plan.About} It goes up beside this one; the modules, the ships and the people move over, and this one is put on sale.",
                 Hire = Construction.About(state, book, here, owner, plan.BuildHours, account), Why = why,
             }.With(plan.Materials, here, record));
         foreach (BuildLine line in view.Choices.Where(l => l.Hire < 0 && l.Why == ""))

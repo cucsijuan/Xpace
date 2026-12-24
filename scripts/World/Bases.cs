@@ -24,7 +24,9 @@ public sealed class BaseRecord
     public string Callsign { get; set; } = "";
     /// <summary>The station whose works, ships and people moved into it.</summary>
     public string Replaces { get; set; } = "";
-    /// <summary>The colours of the station it took the place of: its hull's material (empty: as the plan's scene has it).</summary>
+    /// <summary>The <see cref="StationShape"/> it was built in, by id (empty: the plan's own).</summary>
+    public string Shape { get; set; } = "";
+    /// <summary>Its colours: its hull's material (empty: as its scene has it).</summary>
     public string Paint { get; set; } = "";
     [System.Text.Json.Serialization.JsonIgnore] public Vector3 At => new((float)X, (float)Y, (float)Z);
 }
@@ -62,19 +64,12 @@ public static class Bases
     /// <summary>The station itself, to go into its sector's scene (null: its plan is gone).</summary>
     public static Node3D Make(BaseRecord record)
     {
-        if (StationPlan.Find(record.Plan) is not StationPlan plan || plan.Scene?.Instantiate() is not Node3D station)
+        if (StationPlan.Find(record.Plan) is not StationPlan plan || StationShape.SceneOf(plan, record.Shape)?.Instantiate() is not Node3D station)
             return null;
         station.Name = record.Id;
         station.Position = record.At;
         if (!string.IsNullOrEmpty(record.Paint) && ResourceLoader.Exists(record.Paint))
-        {
-            if (station.GetNodeOrNull(PaintTheme.NodeName) is not PaintTheme theme)
-            {
-                station.AddChild(theme = new PaintTheme { Name = PaintTheme.NodeName });
-                station.MoveChild(theme, 0);
-            }
-            theme.Swaps = new() { [ResourceCache.Load<Material>(PaintTheme.Hull)] = ResourceCache.Load<Material>(record.Paint) };
-        }
+            PaintTheme.Repaint(station, ResourceCache.Load<Material>(record.Paint));
         if (station.GetNodeOrNull<StationRadio>("Radio") is StationRadio radio)
         {
             radio.StationId = record.Id;
@@ -94,7 +89,7 @@ public static class Bases
     }
 
     /// <summary>Where a bigger base would stand beside a station: on the side with the most room.</summary>
-    public static Vector3 PlaceFor(StationBook.Station old, StationPlan plan, StationBook book)
+    public static Vector3 PlaceFor(StationBook.Station old, PackedScene plan, StationBook book)
     {
         List<Vector3> others = book.Stations.Where(s => s != old && s.Sector == old.Sector).Select(s => s.At)
             .Concat(book.Gates.Where(g => g.Sector == old.Sector).Select(g => g.At))
@@ -104,13 +99,13 @@ public static class Bases
             .MaxBy(p => others.Count == 0 ? 0 : others.Min(o => o.DistanceTo(p)));
     }
 
-    private static readonly Dictionary<StationPlan, float> Radii = new();
+    private static readonly Dictionary<PackedScene, float> Radii = new();
 
-    private static float RadiusOf(StationPlan plan)
+    private static float RadiusOf(PackedScene plan)
     {
         if (Radii.TryGetValue(plan, out float radius))
             return radius;
-        if (plan.Scene?.Instantiate() is Node3D station)
+        if (plan.Instantiate() is Node3D station)
         {
             radius = StationBook.RadiusOf(station, station.Position);
             station.Free();
@@ -122,12 +117,12 @@ public static class Bases
     public static void Open(SiteRecord site, StationBook.Station old, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
         int number = ++state.BasesEver;
-        Vector3 at = PlaceFor(old, site.Base, book);
+        Vector3 at = PlaceFor(old, StationShape.SceneOf(site.Base, site.Shape), book);
         StationRecord was = state.Station(old.Id);
         string title = string.IsNullOrEmpty(was.Title) ? old.Title : was.Title;
         var made = new BaseRecord
         {
-            Id = $"BASE{number}", Number = number, Plan = site.Plan, Sector = old.Sector, X = at.X, Y = at.Y, Z = at.Z, Replaces = old.Id, Paint = old.Paint,
+            Id = $"BASE{number}", Number = number, Plan = site.Plan, Sector = old.Sector, X = at.X, Y = at.Y, Z = at.Z, Replaces = old.Id, Shape = site.Shape, Paint = site.Paint != "" ? site.Paint : old.Paint,
             Title = NextTitle(title), Callsign = $"BASE-{number}",
         };
         state.Bases[made.Id] = made;

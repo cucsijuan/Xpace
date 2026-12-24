@@ -29,6 +29,13 @@ public partial class BaseWindow : CanvasLayer, IKioskWindow
     public BuildLine Picked { get; private set; }
 
     private Label _title, _info, _message, _siteName, _siteStage, _missing, _pickName, _pickAbout, _pickNeeds, _pickCost, _pickWhy;
+    private Control _look;
+    private StationPreview _preview;
+    private OptionButton _shape, _paint;
+    private Label _shapeAbout;
+    // What the lists offer, in their order
+    private StationShape[] _shapes = Array.Empty<StationShape>();
+    private string[] _paints = Array.Empty<string>();
     private ProgressBar _bar;
     private GridContainer _cards;
     private VBoxContainer _list;
@@ -62,6 +69,13 @@ public partial class BaseWindow : CanvasLayer, IKioskWindow
         _pickCost = GetNode<Label>("%PickCost");
         _pickWhy = GetNode<Label>("%PickWhy");
         _build = GetNode<Button>("%Build");
+        _look = GetNode<Control>("%Look");
+        _preview = GetNode<StationPreview>("%Preview");
+        _shape = GetNode<OptionButton>("%Shape");
+        _paint = GetNode<OptionButton>("%Paint");
+        _shapeAbout = GetNode<Label>("%ShapeAbout");
+        _shape.ItemSelected += _ => ShowLook();
+        _paint.ItemSelected += _ => ShowLook();
         _back = GetNode<Button>("%Back");
         GetNode<Button>("%Close").Pressed += Close;
         _back.Pressed += () => Choose(null, false);
@@ -133,7 +147,50 @@ public partial class BaseWindow : CanvasLayer, IKioskWindow
                 button.ButtonPressed = choice.Id == line?.Id;
                 _list.AddChild(button);
             }
+        OfferLooks();
         ShowPicked();
+    }
+
+    /// <summary>The shape and the paint picked for a base (empty: as the station has).</summary>
+    public string Shape => Picked?.Base == true ? _shapes.ElementAtOrDefault(_shape.Selected)?.Id ?? "" : "";
+    public string Paint => Picked?.Base == true ? _paints.ElementAtOrDefault(_paint.Selected) ?? "" : "";
+
+    /// <summary>Picks a base's shape and paint, as the lists do.</summary>
+    public void Look(string shape, string paint)
+    {
+        if (Array.FindIndex(_shapes, s => s.Id == shape) is >= 0 and int s)
+            _shape.Select(s);
+        if (Array.IndexOf(_paints, paint) is >= 0 and int p)
+            _paint.Select(p);
+        ShowLook();
+    }
+
+    // A base comes in several shapes and colours: the lists start at what the station has
+    private void OfferLooks()
+    {
+        _look.Visible = Picked?.Base == true;
+        if (!_look.Visible)
+            return;
+        BuildCatalog catalog = BuildCatalog.Current;
+        StationPlan plan = catalog.Plans.FirstOrDefault(p => p?.Id == Picked.Id);
+        _shapes = catalog.Shapes.Where(s => s != null && s.Has(plan)).ToArray();
+        _paints = catalog.Hulls.Values.Select(h => h.ResourcePath).ToArray();
+        _shape.Clear();
+        _paint.Clear();
+        foreach (StationShape shape in _shapes)
+            _shape.AddItem(shape.Name);
+        foreach (string name in catalog.Hulls.Keys)
+            _paint.AddItem(name);
+        _shape.Visible = _shapeAbout.Visible = _shapes.Length > 0;
+        Look(Picked.Shape, Picked.Paint);
+    }
+
+    private void ShowLook()
+    {
+        if (Picked?.Base != true)
+            return;
+        _shapeAbout.Text = _shapes.ElementAtOrDefault(_shape.Selected)?.About ?? "";
+        _preview.Show(StationShape.SceneOf(BuildCatalog.Current.Plans.FirstOrDefault(p => p?.Id == Picked.Id), Shape), Paint == "" ? null : ResourceLoader.Load<Material>(Paint));
     }
 
     /// <summary>Orders what is picked.</summary>
@@ -141,7 +198,7 @@ public partial class BaseWindow : CanvasLayer, IKioskWindow
     {
         if (Picked is not BuildLine line)
             return;
-        Ask(new BaseRequest { Do = BaseRequest.Build, What = line.Id });
+        Ask(new BaseRequest { Do = BaseRequest.Build, What = line.Id, Shape = Shape, Paint = Paint });
         Choose(null, false);
     }
 
@@ -150,7 +207,7 @@ public partial class BaseWindow : CanvasLayer, IKioskWindow
         BuildLine p = Picked;
         _build.Visible = p != null;
         _pickName.Text = p?.Name ?? "";
-        _pickAbout.Text = p == null ? "" : $"{p.About}\n\n{(p.Base ? "Has" : "Makes")}: {p.Makes}";
+        _pickAbout.Text = p == null ? "" : p.Base ? p.About : $"{p.About}\n\nMakes: {p.Makes}";
         _pickNeeds.Text = p == null ? "" : "Materials: " + string.Join(", ", p.Needs.Select(n => $"{n.Tonnes} t {n.Name.ToLowerInvariant()}{(n.Here > 0 ? $" ({n.Here} here)" : "")}"));
         _pickCost.Text = p == null ? "" : $"About {p.Materials + Math.Max(0, p.Hire):N0} cr: {p.Materials:N0} in materials, paid as they come in, and {Math.Max(0, p.Hire):N0} for the construction ship.\n"
                                           + $"{p.Hours:0.#} h of work once everything is here. Upkeep {p.Upkeep:N0} cr an hour.";

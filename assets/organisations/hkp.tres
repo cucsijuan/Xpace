@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/corporations/hkp/logo.svg" id="3_l"]
 
 [ext_resource type="Material" path="res://assets/materials/paint_hkp.tres" id="livery"]
+[ext_resource type="Resource" path="res://assets/stations/shapes/drum.tres" id="shape"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_hkp.tres" id="hull"]
 
 [resource]
 script = ExtResource("1_o")
@@ -16,3 +18,5 @@ Personality = ExtResource("2_p")
 StartingCredits = 20000000
 Permanent = true
 Livery = ExtResource("livery")
+Shape = ExtResource("shape")
+Hull = ExtResource("hull")

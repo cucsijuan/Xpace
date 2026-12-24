@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Tools/ViewShots.cs" id="shots"]
+[ext_resource type="Material" path="res://assets/materials/synty_skybox_04.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/World/StationModule.cs" id="mod"]
+[ext_resource type="Resource" path="res://assets/stations/modules/card_works.tres" id="m_card_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/coil_winding.tres" id="m_coil_winding"]
+[ext_resource type="Resource" path="res://assets/stations/modules/computer_works.tres" id="m_computer_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/copper_mine.tres" id="m_copper_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/electronics_line.tres" id="m_electronics_line"]
+[ext_resource type="Resource" path="res://assets/stations/modules/engine_works.tres" id="m_engine_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/generator_works.tres" id="m_generator_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/heavy_engine_works.tres" id="m_heavy_engine_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/hydrogen_plant.tres" id="m_hydrogen_plant"]
+[ext_resource type="Resource" path="res://assets/stations/modules/machine_shop.tres" id="m_machine_shop"]
+[ext_resource type="Resource" path="res://assets/stations/modules/optics_bench.tres" id="m_optics_bench"]
+[ext_resource type="Resource" path="res://assets/stations/modules/power_works.tres" id="m_power_works"]
+[ext_resource type="Resource" path="res://assets/stations/modules/section_mill.tres" id="m_section_mill"]
+[ext_resource type="Resource" path="res://assets/stations/modules/silicon_mine.tres" id="m_silicon_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/solar_array.tres" id="m_solar_array"]
+[ext_resource type="Resource" path="res://assets/stations/modules/veilite_mine.tres" id="m_veilite_mine"]
+[ext_resource type="Resource" path="res://assets/stations/modules/water_plant.tres" id="m_water_plant"]
+[ext_resource type="PackedScene" path="res://scenes/stations/drum_station.tscn" id="drum"]
+[ext_resource type="PackedScene" path="res://scenes/stations/drum_station_three.tscn" id="drum3"]
+[ext_resource type="PackedScene" path="res://scenes/stations/cabinet_station.tscn" id="cabinet"]
+[ext_resource type="PackedScene" path="res://scenes/stations/cabinet_station_three.tscn" id="cabinet3"]
+[ext_resource type="PackedScene" path="res://scenes/stations/triad_station.tscn" id="triad"]
+[ext_resource type="PackedScene" path="res://scenes/stations/triad_station_three.tscn" id="triad3"]
+[ext_resource type="PackedScene" path="res://scenes/stations/coil_station.tscn" id="coil"]
+[ext_resource type="PackedScene" path="res://scenes/stations/coil_station_three.tscn" id="coil3"]
+[ext_resource type="PackedScene" path="res://scenes/stations/gantry_station.tscn" id="gantry"]
+[ext_resource type="PackedScene" path="res://scenes/stations/gantry_station_three.tscn" id="gantry3"]
+[ext_resource type="PackedScene" path="res://scenes/stations/rig_station.tscn" id="rig"]
+[ext_resource type="PackedScene" path="res://scenes/stations/rig_station_three.tscn" id="rig3"]
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = ExtResource("sky")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.27, 0.32, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="Preview" type="Node3D"]
+script = ExtResource("shots")
+Folder = "user://station_shapes"
+Names = PackedStringArray("drum", "drum_near", "drum_three", "cabinet", "cabinet_near", "cabinet_three", "triad", "triad_near", "triad_three", "coil", "coil_near", "coil_three", "gantry", "gantry_near", "gantry_three", "rig", "rig_near", "rig_three")
+Eyes = PackedVector3Array(398.689, 40, -161.081, 194.709, -10, -78.6674, 463.592, -20, 19812.7, 5161.08, 40, 398.689, 5078.67, -10, 194.709, 5187.3, -20, 20463.6, 10398.7, 40, -161.081, 10194.7, -10, -78.6674, 10463.6, -20, 19812.7, 15398.7, 40, -161.081, 15194.7, -10, -78.6674, 15463.6, -20, 19812.7, 20161.1, 40, 398.689, 20078.7, -10, 194.709, 20187.3, -20, 20463.6, 25398.7, 40, -161.081, 25194.7, -10, -78.6674, 25463.6, -20, 19812.7)
+Targets = PackedVector3Array(0, -115, 0, 0, -60, 0, 0, -140, 20000, 5000, -115, 0, 5000, -60, 0, 5000, -140, 20000, 10000, -115, 0, 10000, -60, 0, 10000, -140, 20000, 15000, -115, 0, 15000, -60, 0, 15000, -140, 20000, 20000, -115, 0, 20000, -60, 0, 20000, -140, 20000, 25000, -115, 0, 25000, -60, 0, 25000, -140, 20000)
+Fovs = PackedFloat32Array(52, 55, 52, 52, 55, 52, 52, 55, 52, 52, 55, 52, 52, 55, 52, 52, 55, 52)
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 0, 0, 0)
+light_energy = 1.4
+
+[node name="Drum" parent="." instance=ExtResource("drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Market" parent="Drum"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_machine_shop"), ExtResource("m_engine_works"), ExtResource("m_heavy_engine_works")])
+
+[node name="DrumThree" parent="." instance=ExtResource("drum3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20000)
+
+[node name="Market" parent="DrumThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_machine_shop"), ExtResource("m_engine_works"), ExtResource("m_heavy_engine_works"), ExtResource("m_solar_array"), ExtResource("m_machine_shop"), ExtResource("m_engine_works"), ExtResource("m_heavy_engine_works"), ExtResource("m_solar_array"), ExtResource("m_machine_shop"), ExtResource("m_engine_works"), ExtResource("m_heavy_engine_works")])
+
+[node name="Cabinet" parent="." instance=ExtResource("cabinet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5000, 0, 0)
+
+[node name="Market" parent="Cabinet"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works")])
+
+[node name="CabinetThree" parent="." instance=ExtResource("cabinet3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5000, 0, 20000)
+
+[node name="Market" parent="CabinetThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works"), ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works"), ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works"), ExtResource("m_solar_array"), ExtResource("m_electronics_line"), ExtResource("m_computer_works")])
+
+[node name="Triad" parent="." instance=ExtResource("triad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10000, 0, 0)
+
+[node name="Market" parent="Triad"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works")])
+
+[node name="TriadThree" parent="." instance=ExtResource("triad3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10000, 0, 20000)
+
+[node name="Market" parent="TriadThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works"), ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works"), ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works"), ExtResource("m_solar_array"), ExtResource("m_optics_bench"), ExtResource("m_card_works")])
+
+[node name="Coil" parent="." instance=ExtResource("coil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15000, 0, 0)
+
+[node name="Market" parent="Coil"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_coil_winding"), ExtResource("m_generator_works"), ExtResource("m_power_works")])
+
+[node name="CoilThree" parent="." instance=ExtResource("coil3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15000, 0, 20000)
+
+[node name="Market" parent="CoilThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_coil_winding"), ExtResource("m_generator_works"), ExtResource("m_power_works"), ExtResource("m_solar_array"), ExtResource("m_coil_winding"), ExtResource("m_generator_works"), ExtResource("m_power_works"), ExtResource("m_solar_array"), ExtResource("m_coil_winding"), ExtResource("m_generator_works"), ExtResource("m_power_works")])
+
+[node name="Gantry" parent="." instance=ExtResource("gantry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20000, 0, 0)
+
+[node name="Market" parent="Gantry"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_section_mill")])
+
+[node name="GantryThree" parent="." instance=ExtResource("gantry3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20000, 0, 20000)
+
+[node name="Market" parent="GantryThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_section_mill"), ExtResource("m_solar_array"), ExtResource("m_section_mill"), ExtResource("m_solar_array"), ExtResource("m_section_mill"), ExtResource("m_solar_array"), ExtResource("m_section_mill")])
+
+[node name="Rig" parent="." instance=ExtResource("rig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25000, 0, 0)
+
+[node name="Market" parent="Rig"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_veilite_mine"), ExtResource("m_copper_mine"), ExtResource("m_silicon_mine")])
+
+[node name="RigThree" parent="." instance=ExtResource("rig3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25000, 0, 20000)
+
+[node name="Market" parent="RigThree"]
+Modules = Array[ExtResource("mod")]([ExtResource("m_solar_array"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_veilite_mine"), ExtResource("m_copper_mine"), ExtResource("m_silicon_mine"), ExtResource("m_solar_array"), ExtResource("m_hydrogen_plant"), ExtResource("m_water_plant"), ExtResource("m_veilite_mine"), ExtResource("m_copper_mine"), ExtResource("m_silicon_mine")])
+
+[node name="Camera" type="Camera3D" parent="."]
+far = 20000.0

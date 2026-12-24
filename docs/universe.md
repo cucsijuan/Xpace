@@ -88,7 +88,7 @@ An owner orders a module for its station, or a bigger base (`StationPlan`, asset
 
 Called off before the work starts, what is in the yard goes back to the stores.
 
-A bigger base is a new station, with an id of its own, beside the old one. The modules, the stock, the ships and the people move over, and the old one is put on sale. `UniverseState.Bases` keeps the ones built in play (`Bases`): every machine adds them to the sector's scene.
+A bigger base is a new station, with an id of its own, beside the old one. The modules, the stock, the ships and the people move over, and the old one is put on sale. `UniverseState.Bases` keeps the ones built in play (`Bases`): every machine adds them to the sector's scene. It goes up in its owner's shape and colours, or in those a pilot picked (docs/stations.md, Shapes).
 
 `BaseDesk` is the terminal in a hangar (`works_kiosk.tscn`, `BaseWindow`): anyone sees the modules and what a site still lacks; the owner, at the station, builds.
 
