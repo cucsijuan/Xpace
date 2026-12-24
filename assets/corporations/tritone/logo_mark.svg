@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<title>Tritone</title>
+<g id="tones"><rect x="78" y="34" width="100" height="28" fill="#D8203C"/><rect x="78" y="68" width="100" height="28" fill="#F2A900"/><rect x="78" y="102" width="100" height="28" fill="#0091B3"/></g>
+<rect id="ink" x="118" y="136" width="20" height="86" fill="#20201E"/>
+</svg>

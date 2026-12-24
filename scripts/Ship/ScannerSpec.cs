@@ -7,9 +7,12 @@ namespace Xpace.Ship;
 /// what it draws. A better one reads sooner and from further away.
 /// </summary>
 [GlobalClass]
-public partial class ScannerSpec : Resource
+public partial class ScannerSpec : Xpace.Space.Outfit
 {
-    [Export] public string Name = "CS-1";
+    public ScannerSpec() => Model = "CS-1";
+
+    public override string About => "Cargo scanner";
+    public override string Details => $"{Seconds:0} s to read a hold, from {Range / 1000:0.#} km";
 
     /// <summary>Seconds on the same ship, with the radar's lock held all along.</summary>
     [Export] public float Seconds = 15f;

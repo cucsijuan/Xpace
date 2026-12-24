@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/Ship/CruiseDevice.cs" id="cruise"]
 [ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="generator"]
 [ext_resource type="Script" path="res://scripts/Space/PaintTheme.cs" id="paint_theme"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="spec_sr1"]
 
 [node name="EscapePod" type="AnimatableBody3D"]
 script = ExtResource("1_ship")
@@ -63,6 +64,7 @@ Screens = Array[ExtResource("10_screen")]([ExtResource("11_radar_screen"), ExtRe
 [node name="Radar" type="Node3D" parent="Sensors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.7)
 script = ExtResource("15_radar")
+Spec = ExtResource("spec_sr1")
 EmitterPath = NodePath("Emitter")
 
 [node name="Emitter" type="Node3D" parent="Sensors/Radar"]
@@ -76,10 +78,12 @@ Spec = ExtResource("47_d50")
 
 [node name="Rwr" type="Node3D" parent="Sensors"]
 script = ExtResource("21_rwr")
+Spec = ExtResource("spec_sr1")
 
 [node name="Radio" type="Node3D" parent="Sensors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 script = ExtResource("49_radio")
+Spec = ExtResource("spec_sr1")
 
 [node name="Power" type="Node" parent="Systems"]
 script = ExtResource("40_power")

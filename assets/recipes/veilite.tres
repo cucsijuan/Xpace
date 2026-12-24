@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Recipe.cs" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="2_part"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="output"]
+
+[resource]
+script = ExtResource("1_recipe")
+Output = ExtResource("output")

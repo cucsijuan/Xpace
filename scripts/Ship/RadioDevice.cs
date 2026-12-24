@@ -77,6 +77,21 @@ public partial class RadioDevice : Node3D, IShipDevice, IRadioReceiver
     /// <summary>The player's ship: with no callsign of its own, the radio sends the pilot's name.</summary>
     [Export] public bool PilotsName;
     /// <summary>How far a plain receiver hears this one, metres.</summary>
+    /// <summary>The sensor set fitted, of which this is the radio (none: the numbers as written here).</summary>
+    [Export]
+    public SensorSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (value == null)
+                return;
+            Range = value.RadioRange;
+        }
+    }
+    private SensorSpec _spec;
+
     [Export] public float Range = 20000f;
     /// <summary>It hears a radio as far as that radio's range times this.</summary>
     [Export] public float Sensitivity { get; set; } = 1f;

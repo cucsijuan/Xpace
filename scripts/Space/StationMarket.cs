@@ -176,6 +176,9 @@ public partial class StationMarket : Node
     /// <summary>What the station's arms dealer sells, from its own factory (none: no arms dealer here).</summary>
     [Export] public OutfitLine[] Outfits = System.Array.Empty<OutfitLine>();
 
+    // What a pilot can buy at the kiosk; the parts yards build in are ordered from their maker
+    private static bool Counter(OutfitLine line) => line?.Item != null && !Fittings.IsBuiltIn(line.Item);
+
     /// <summary>The station's factories and mines: what it makes, from what, and how fast.</summary>
     [Export] public FactoryLine[] Factories = System.Array.Empty<FactoryLine>();
 
@@ -509,11 +512,11 @@ public partial class StationMarket : Node
         Market.Advance(station, Goods, state.Clock, Outfits, Factories, Radio.Cash, UpkeepPerHour);
         Node3D ship = universe.ShipOf(pilotId);
         bool docked = Radio.DockedHere(ship);
-        string message = Outfits.Length == 0 ? NoArmsText : "";
+        string message = Outfits.Any(Counter) ? "" : NoArmsText;
         bool changed = false;
         if (request.Do is MarketRequest.Buy or MarketRequest.Sell)
         {
-            OutfitLine line = Outfits.FirstOrDefault(o => o?.Item != null && o.Id == request.Good);
+            OutfitLine line = Outfits.FirstOrDefault(o => Counter(o) && o.Id == request.Good);
             if (line == null)
                 message = NoArmsText;
             else if (!docked)
@@ -561,7 +564,7 @@ public partial class StationMarket : Node
 
         var fitted = Fittings.Of(ResourceLoader.Exists(pilot.Ship.Hull) ? Xpace.World.ResourceCache.Load<ShipSpec>(pilot.Ship.Hull) : null, pilot.Ship);
         var view = new ArmsView { Station = Radio.Id, Title = Radio.ShownName, Docked = docked, Credits = pilot.Credits, Message = message };
-        foreach (OutfitLine line in Outfits.Where(o => o?.Item != null))
+        foreach (OutfitLine line in Outfits.Where(Counter))
         {
             double stock = station.Stock.GetValueOrDefault(line.Id);
             RecipePart scarcest = Scarcest(line, station);

@@ -39,6 +39,9 @@
 [ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="good_electronics"]
 [ext_resource type="Resource" path="res://assets/goods/machinery.tres" id="good_machinery"]
 [ext_resource type="Resource" path="res://assets/goods/medicines.tres" id="good_medicines"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
 
 [sub_resource type="Sky" id="Sky_space"]
 sky_material = ExtResource("skybox")
@@ -180,6 +183,23 @@ script = ExtResource("fleet_line")
 Model = ExtResource("freighter_model")
 Count = 1
 
+[sub_resource type="Resource" id="Redhold_coils"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 8
+Uses = 0.1
+
+[sub_resource type="Resource" id="Redhold_optics"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 8
+Uses = 0.1
+
+[sub_resource type="Resource" id="Redhold_veilite"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_veilite_tres")
+Stock = 10
+
 [node name="Sector" type="Node3D"]
 script = ExtResource("origin")
 
@@ -215,7 +235,7 @@ OwnedBy = ExtResource("owner_red_maw")
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Redhold")])
 UpkeepPerHour = 900.0
 Worth = 1500000
-Goods = Array[ExtResource("market_good")]([SubResource("Redhold_energy"), SubResource("Redhold_food"), SubResource("Redhold_water"), SubResource("Redhold_hydrogen"), SubResource("Redhold_iron_ore"), SubResource("Redhold_iron"), SubResource("Redhold_metals"), SubResource("Redhold_silicon"), SubResource("Redhold_copper"), SubResource("Redhold_chips"), SubResource("Redhold_electronics"), SubResource("Redhold_machinery"), SubResource("Redhold_medicines"), SubResource("Redhold_registry")])
+Goods = Array[ExtResource("market_good")]([SubResource("Redhold_energy"), SubResource("Redhold_coils"), SubResource("Redhold_optics"), SubResource("Redhold_veilite"), SubResource("Redhold_food"), SubResource("Redhold_water"), SubResource("Redhold_hydrogen"), SubResource("Redhold_iron_ore"), SubResource("Redhold_iron"), SubResource("Redhold_metals"), SubResource("Redhold_silicon"), SubResource("Redhold_copper"), SubResource("Redhold_chips"), SubResource("Redhold_electronics"), SubResource("Redhold_machinery"), SubResource("Redhold_medicines"), SubResource("Redhold_registry")])
 Factories = Array[ExtResource("factory_line")]([SubResource("Redhold_works_solar"), SubResource("Redhold_works_food"), SubResource("Redhold_works_callsign"), SubResource("Redhold_works_spoof")])
 Outfits = Array[ExtResource("outfit_line")]([SubResource("Redhold_arms_callsign"), SubResource("Redhold_arms_spoof")])
 Factor = true
@@ -230,4 +250,13 @@ ExitGate = "Gate3"
 
 [node name="Radio" parent="Gate4"]
 StationId = "GATE4"
+OwnedBy = ExtResource("owner_red_maw")
+
+[node name="Gate7" parent="." instance=ExtResource("gate_scene")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -36000, 3000, -34000)
+Destination = "sector_04"
+ExitGate = "Gate8"
+
+[node name="Radio" parent="Gate7"]
+StationId = "GATE7"
 OwnedBy = ExtResource("owner_red_maw")

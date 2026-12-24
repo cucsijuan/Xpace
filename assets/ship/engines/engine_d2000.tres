@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_spec")
+Price = 380000
+Mass = 60000.0
 Model = "D-2000"
 RatedThrust = 20000000.0
 MaxThrust = 26000000.0

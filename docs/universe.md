@@ -107,7 +107,15 @@ To do this without the sectors loaded, `StationBook` reads every station, gate a
 
 **A yard's price.** Ships sell slowly, so each pays for the wait: on top of the materials and the model's fee (`ShipModel.BuildFee`) a yard asks `Personality.YardRecovers` of the upkeep it paid since it last sold one, up to `YardMostFee` times the fee. By itself, a yard with many orders is cheap and one with none dear.
 
-**Losses.** A ship destroyed is gone: its record, what it carried, and its pad is free again (`CargoShips.Lose`; its wreck stays `CargoView.WreckSeconds`). Fleets are given once (`StationRecord.Mustered`); after that an owner short of what `Fleet` says orders a ship (`ShipOrderRecord`) from the nearest yard that builds it (`StationMarket.Shipyard`). The yard starts when it has the materials (`ShipModel.Recipe`), the pieces and the buyer the money: the materials at its market's prices with its owner's margin and its fee (`ShipModel.BuildFee`), nothing of that to the same owner. The buyer chooses what is fitted (`FleetLine.Fitting`; none: what the hull comes with), and each piece is bought from whoever sells it, so what arms makers sell depends on what buyers choose. It takes `ShipModel.BuildHours`, comes off on a free pad, and flies to its home.
+**Losses.** A ship destroyed is gone: its record, what it carried, and its pad is free again (`CargoShips.Lose`; its wreck stays `CargoView.WreckSeconds`). Fleets are given once (`StationRecord.Mustered`); after that an owner short of what `Fleet` says orders a ship (`ShipOrderRecord`) from the nearest yard that builds it (`StationMarket.Shipyard`).
+
+**Building a ship.** A yard makes the hull and buys everything that goes into it. `ShipModel.Recipe` is the hull's materials alone (metals, machinery, electronics); `ShipModel.Equipment` lists the parts any ship of the model has, whoever orders it: main engine, thrusters, power plant, shield, cruise generator, sensors, computer, display card and what else it carries. Each part is an `Outfit` with a maker, a recipe, a price and a weight (`Outfit.Mass`). The yard works an order off as things come (`CargoShips.Start`): it lays down the materials it has (`ShipOrderRecord.Laid`), orders each part from the maker that has it cheapest (`Got`), waits the time a freighter takes from there (`PartsDue`), and starts when nothing is missing and the buyer can pay. What an order still lacks counts as demand, so freighters bring it. The buyer chooses the weapons (`FleetLine.Fitting`; none: what the hull comes with), bought the same way. The price is the parts, the materials at the market's prices with the owner's margin, and the fee (`ShipModel.BuildFee`), which is only the yard's work. It takes `ShipModel.BuildHours`, comes off on a free pad, and flies to its home. Parts a yard fits are not on the arms kiosk's counter (`Fittings.IsBuiltIn`). A ship's weight is never less than its recipe's (`tests/ship_chain_test` checks it for every model, and that every part has a maker in the map).
+
+**Who makes what.** Halvorsen-Kessler: engines and thrusters. Ostrander: field coils, power plants, shields, cruise generators, interdictors. Miltec: sensors, jammers, scanners, dispensers and the weapons. CucsiCorp: computers. Tritone: display cards and optics (lasers and sensors have them). Quartz: chips. Drydock: hulls. Coils need veilite, which only Stillwater has.
+
+**The transport** has a recipe and its parts have makers, but no yard has it in its `Shipyard` list: it fits no pad to be delivered on.
+
+**More ways than one.** Between two stations there may be several ways through the gates. `StationBook.Choices` lists them, quickest first by the model's real time, and an owner takes the one it can pay and dares (`CargoShips.Route`); the record keeps it (`CargoShipRecord.Via`: a sector's name goes through it, `!` before it goes round it), and so does its escort. Ways are worked out once and kept (`Voyage.Chart`).
 
 ## Free people
 
@@ -180,6 +188,13 @@ Mending a hull takes metals and electronics (`ShipSpec.RepairMetals`, `RepairEle
 
 Flying on the engine costs nothing. The cruise generator burns hydrogen (`GeneratorSpec.FuelPerHour`) from the ship's tank (`ShipSpec.FuelTank`, none: a ship that needs no fuel), the same for everyone. With the tank dry it drops out and won't start: a ship flies on on its engine, slowly. A pilot fills up at a market's kiosk, docked; a ship on a record takes on what its way needs and a little more (`ShipModel.FuelMargin`), spending no more than `FuelMoneyShare` of its owner's money, and burns it. Without enough it sets out all the same on its engine (`CargoShipRecord.Dry`): slowly, as any ship with a dry tank, but what it carries gets there, so a shortage can't stop the chain that makes the fuel. `economy_test` watches that with the free people in it. A player's fuel is in their ship's record; a guest's machine tells the host what it burnt. The hold's registers show the tank.
 
+## Stillwater
+
+`scenes/sectors/sector_04.tscn`. The veil lies thick there (`Still`, a `MediumMass` round the belt), so cruise is slow
+and long, which is where a freighter is easiest to catch. Two ways in: the Gate Authority's (Gate5 to Gate6), with a
+toll of its own (`laws_gate_far.tres`), and Red Maw's, through Redhold (Gate7 to Gate8). Everything with a field coil
+in it hangs on this one place: a blockade here ends up as ships no yard can finish.
+
 ## Markets
 
 A station's market (`StationMarket`, beside its radio in the station's scene) deals in the goods listed on it
@@ -198,9 +213,11 @@ A pilot is present at a station when their ship is docked there or inside one of
 foot there. The market and the lockers both check this. The host's universe knows where each pilot is on foot: the
 local player's walker, or a guest's as the guest's machine reports it in the walker states (`Universe.OnFootAt`).
 
-There are four stations. In the first sector Miltec - Alpha (machinery, hydrogen, electronics and arms) and Quartz (chips). A gate
-away, Kestrel (a small station with three hangars: mines and smelts ore into iron and metals, mines silicon and copper) and
-the Drydock (a big one: water, food, medicines, and the shipyard). Stations were at work before any pilot
+In the first sector are Miltec - Alpha (machinery, hydrogen, electronics and arms), Quartz (chips), the CucsiCorp Works
+(computers) and Tritone (display cards, optics). A gate away, Kestrel (a small station with three hangars: mines and
+smelts ore into iron and metals, mines silicon and copper), the Drydock (a big one: water, food, medicines, and the
+shipyard), the Halvorsen-Kessler Works and the Ostrander Field Works. Redhold is a gate further. Stillwater, the last
+sector, has the Lode, a small mining station on the only veilite there is. Stations were at work before any pilot
 came (`Market.HoursBeforeStart`) and go on working unvisited, so prices differ from a new universe's first minute.
 
 **The first chain: ore into iron into missiles.** Kestrel mines ore and smelts iron; the first station's market buys it,

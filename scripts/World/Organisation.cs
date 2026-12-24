@@ -25,5 +25,7 @@ public partial class Organisation : Resource
     /// <summary>One of the universe's main powers: however badly it does, it doesn't disappear.</summary>
     [Export] public bool Permanent;
 
-    public string Id => ResourcePath.GetFile().GetBaseName();
+    public string Id => _id ?? (string.IsNullOrEmpty(ResourcePath) ? "" : _id = ResourcePath.GetFile().GetBaseName());
+
+    private string _id;
 }

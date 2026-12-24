@@ -103,7 +103,7 @@ public partial class ArmsTest : Node
         kiosk.Use(walker);
         await Seconds(0.3);
         var window = kiosk.Window as ArmsWindow;
-        Check("the arms kiosk opens its own window", window?.View != null && window.View.Offers.Count == 14);
+        Check("the arms kiosk opens its own window", window?.View != null && window.View.Offers.Count == 10 && !window.View.Offers.Any(o => o.Id == "sensors_sr1"));
         if (window == null || window.View == null)
         {
             Finish();
@@ -281,9 +281,10 @@ public partial class ArmsTest : Node
         Check($"none left to sell ({window.View.Message})", window.View.Message == market.NoPieceText && me.Credits == credits + spare.SellPrice);
 
         // The computer and its display card, in their sockets inside
-        me.Credits = 40000;
-        window.Ask(MarketRequest.Buy, "computer_sc186", 1);
-        window.Ask(MarketRequest.Buy, "card_dc16", 1);
+        // (bought where they are made, CucsiCorp's and Tritone's stations, and kept in the locker here)
+        foreach (string piece in new[] { "res://assets/ship/computers/computer_sc186.tres", "res://assets/ship/displays/cards/card_dc16.tres" })
+            here.LockerOf(me.Id).Add(ItemRecord.PieceOf(GD.Load<Outfit>(piece)));
+        window.AskFitting(FittingRequest.Look, "", 0);
         await Seconds(0.3);
         window.AskFitting(FittingRequest.Remove, "Computer", 0);
         await Seconds(0.3);

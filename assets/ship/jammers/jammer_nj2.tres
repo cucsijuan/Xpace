@@ -5,6 +5,8 @@
 [resource]
 HeatGlow = 320.0
 script = ExtResource("1_spec")
+Price = 9000
+Mass = 150.0
 Model = "NJ-2"
 NoiseAt1Km = 150.0
 BeamGain = 6.0

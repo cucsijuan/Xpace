@@ -97,7 +97,7 @@ public partial class ReactionsTest : Node
         StationBook.Station yard = book.Find("DRYDOCK");
         foreach (MarketGood line in yard.Goods)
             state.Station(yard.Id).Stock[line.Good.Id] = line.Stock;
-        state.Station(yard.Id).Stock["electronics"] = 30;
+        state.Station(yard.Id).Stock["electronics"] = 32;
         foreach (CargoShipRecord other in state.CargoShips.Values)
             other.NextLook = 1e12;
         CargoShipRecord ship = state.CargoShips.Values.First(s => s.Home == yard.Id);
@@ -105,11 +105,13 @@ public partial class ReactionsTest : Node
         state.Clock += 5;
         CargoShips.Tick(state, book, Account);
         Check("with no order it has enough electronics", ship.Phase == CargoShipRecord.Parked);
+        // What the yard has goes to the order first
+        state.Station(yard.Id).Stock["electronics"] = 0;
         state.ShipOrders["TEST"] = new ShipOrderRecord { Id = "TEST", Model = model.ResourcePath, Owner = ship.Owner, Home = yard.Id, Yard = yard.Id };
         ship.NextLook = 0;
         state.Clock += 5;
         CargoShips.Tick(state, book, Account);
-        Check($"an order waiting for 40 sends a ship for them ({ship.Good} from {ship.Going})", ship.Phase == CargoShipRecord.Flying && ship.Good == "electronics");
+        Check($"an order waiting for them sends a ship for them ({ship.Good} from {ship.Going})", ship.Phase == CargoShipRecord.Flying && ship.Good == "electronics");
     }
 
     private async Task InGame()

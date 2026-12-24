@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1_spec")
-Model = "DC-16"
 Price = 9000
+Mass = 15.0
+Model = "DC-16"
 Lists = true
 Largest = Vector2i(640, 480)

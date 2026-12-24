@@ -6,6 +6,12 @@
 [ext_resource type="Resource" path="res://assets/ship/generators/generator_g1s.tres" id="4_generator"]
 [ext_resource type="PackedScene" path="res://scenes/ships/scout_s3.tscn" id="5_scene"]
 [ext_resource type="Resource" path="res://assets/recipes/scout_s3.tres" id="6_recipe"]
+[ext_resource type="Script" path="res://scripts/Space/Outfit.cs" id="outfit"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="pp20"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="sg150"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="sr1"]
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc5.tres" id="sc5"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="dc3"]
 
 [resource]
 script = ExtResource("1_model")
@@ -15,7 +21,8 @@ Engine = ExtResource("3_engine")
 Generator = ExtResource("4_generator")
 Scene = ExtResource("5_scene")
 Recipe = ExtResource("6_recipe")
-BuildFee = 80000
+BuildFee = 15000
+Equipment = Array[ExtResource("outfit")]([ExtResource("pp20"), ExtResource("sg150"), ExtResource("sr1"), ExtResource("sc5"), ExtResource("dc3")])
 BuildHours = 3.0
 Scout = true
 HandlingSeconds = 60.0

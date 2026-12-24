@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1_spec")
-Name = "CS-2"
+Price = 7000
+Mass = 80.0
+Model = "CS-2"
 Seconds = 8.0
 Range = 15000.0
 Megawatts = 0.5

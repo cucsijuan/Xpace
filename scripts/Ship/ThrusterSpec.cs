@@ -12,9 +12,12 @@ namespace Xpace.Ship;
 /// written in any program.
 /// </summary>
 [GlobalClass]
-public partial class ThrusterSpec : Resource
+public partial class ThrusterSpec : Xpace.Space.Outfit
 {
-    [Export] public string Model = "T-35";
+    public ThrusterSpec() => Model = "T-35";
+
+    public override string About => "Manoeuvring thrusters";
+    public override string Details => $"{LateralThrust / 1000:N0} kN sideways, {VerticalThrust / 1000:N0} up and down, {ReverseThrust / 1000:N0} astern";
 
     [ExportGroup("Push (newtons)")]
     [Export] public float ReverseThrust = 700_000f;

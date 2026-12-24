@@ -25,6 +25,24 @@ public partial class ShieldDevice : Node, IShipDevice, IRearmable
     public const int Slot = 12;
     public const byte Type = 13;
 
+    /// <summary>The shield generator fitted (none: the numbers as written here).</summary>
+    [Export]
+    public ShieldSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (value == null)
+                return;
+            Strength = value.Strength;
+            RechargePerSecond = value.RechargePerSecond;
+            MegajoulesPerPoint = value.MegajoulesPerPoint;
+            CollapseSeconds = value.CollapseSeconds;
+        }
+    }
+    private ShieldSpec _spec;
+
     [Export] public float Strength = 150f;
     [Export] public float RechargePerSecond = 8f;
     [Export] public float MegajoulesPerPoint = 0.5f;

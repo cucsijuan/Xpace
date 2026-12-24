@@ -205,7 +205,7 @@ public static class CargoShips
         }
         if (record.ShortSince < 0)
             record.ShortSince = state.Clock;
-        if (state.Clock - record.ShortSince >= nature.GrowAfterHours * 3600 && record.ExtraShips < nature.MostExtraShips && company.Credits * nature.Ambition >= line.Model.BuildFee * 2)
+        if (state.Clock - record.ShortSince >= nature.GrowAfterHours * 3600 && record.ExtraShips < nature.MostExtraShips && company.Credits * nature.Ambition >= line.Model.Worth * 2)
         {
             record.ExtraShips++;
             record.ShortSince = -1;
@@ -222,7 +222,7 @@ public static class CargoShips
                    + state.ShipOrders.Values.Count(o => o.Home == home.Id && o.Owner == owner && o.Model == line.Model.ResourcePath);
         double round = Round(home, owner, line.Model, state, book, account);
         int wanted = round <= 0 ? 0 : Math.Min(line.Count, (int)Math.Ceiling(round / (line.Model.NewsHours * 3600 / 2)));
-        bool spare = account(owner) is IAccount money && money.Credits * (OrganisationCatalog.Find(owner)?.Personality?.Ambition ?? 0.5f) >= line.Model.BuildFee * 2;
+        bool spare = account(owner) is IAccount money && money.Credits * (OrganisationCatalog.Find(owner)?.Personality?.Ambition ?? 0.5f) >= line.Model.Worth * 2;
         return wanted > have && !spare ? have : wanted;
     }
 
@@ -334,59 +334,123 @@ public static class CargoShips
     }
 
     /// <summary>About what a yard would ask for a ship as it comes from the factory, at today's prices (what it can't get now at its base price).</summary>
-    public static long PriceOf(ShipModel model, StationBook.Station yard, UniverseState state, StationBook book, Func<string, IAccount> account)
+    public static long PriceOf(ShipModel model, StationBook.Station yard, UniverseState state, StationBook book, Func<string, IAccount> account) =>
+        PriceOf(model, model.Hull.Fitting.Values.OfType<Xpace.Space.Outfit>(), null, yard, state, book, account);
+
+    // The same for an order, with what the yard has put aside for it already at what it cost
+    private static long PriceOf(ShipModel model, IEnumerable<Xpace.Space.Outfit> fitted, ShipOrderRecord order, StationBook.Station yard, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
         StationRecord record = state.Station(yard.Id);
-        double cost = model.Recipe.Inputs.Sum(p => p.Amount * (yard.Goods.FirstOrDefault(g => g.Good.Id == Recipe.IdOf(p.Item)) is MarketGood line ? Market.Price(line, record.Stock.GetValueOrDefault(line.Good.Id)) : 0));
-        long pieces = model.Hull.Fitting.Values.OfType<Xpace.Space.Outfit>().Sum(o => o.Price);
-        return (long)Math.Ceiling(cost * (1 + (account(OwnerOf(state, yard))?.Margin ?? 0))) + YardFee(model, yard, state) + pieces;
+        double cost = order?.Cost ?? 0;
+        foreach ((string good, double tonnes) in model.Materials)
+            cost += Math.Max(0, tonnes - (order?.Laid.GetValueOrDefault(good) ?? 0)) *
+                (yard.Goods.FirstOrDefault(g => g.Good.Id == good) is MarketGood line ? Market.Price(line, record.Stock.GetValueOrDefault(good)) : GoodsCatalog.Find(good)?.BasePrice ?? 0);
+        foreach (IGrouping<string, Xpace.Space.Outfit> part in model.Parts.Concat(fitted).GroupBy(p => p.Id))
+            cost += Math.Max(0, part.Count() - (order?.Got.GetValueOrDefault(part.Key) ?? 0)) *
+                (Makers(part.Key, yard, state, book, account).Select(m => (long?)m.Price).FirstOrDefault() ?? part.First().Price);
+        return (long)Math.Ceiling(cost * (1 + (account(OwnerOf(state, yard))?.Margin ?? 0))) + YardFee(model, yard, state);
     }
 
-    // The yard buys what the buyer wants fitted from whoever makes it: no pieces, no start. So what the buyers choose is what the arms makers sell
+    // Who has one of that part to sell now, the cheapest first
+    private static IEnumerable<(StationBook.Station Station, OutfitLine Line, long Price)> Makers(string part, StationBook.Station yard, UniverseState state, StationBook book, Func<string, IAccount> account) =>
+        book.Stations.Where(s => book.Way(s.Sector, yard.Sector) != null)
+            .SelectMany(s => (s.Outfits ?? Array.Empty<OutfitLine>()).Where(o => o?.Id == part).Select(o => (Station: s, Line: o, Price: Market.OutfitPrice(Bring(state, s, account), o))))
+            .Where(m => m.Price >= 0).OrderBy(m => m.Price).ThenBy(m => m.Station.Id, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The yard gets together what an order takes, as it comes: materials out of its own stock, and every part from
+    /// whoever sells it cheapest, brought over in the time a ship takes from there. It buys nothing for a buyer who
+    /// couldn't pay for the ship. With all of it in, the buyer pays (<see cref="YardFee"/> and the yard's margin on top
+    /// of what it cost) and the work starts.
+    /// </summary>
     private static void Start(ShipOrderRecord order, StationBook.Station yard, ShipModel model, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
-        StationRecord record = state.Station(yard.Id);
-        double cost = 0;
-        foreach (RecipePart part in model.Recipe.Inputs)
-        {
-            if (yard.Goods.FirstOrDefault(g => g.Good.Id == Recipe.IdOf(part.Item)) is not MarketGood line || record.Stock.GetValueOrDefault(line.Good.Id) < part.Amount)
-                return;
-            cost += part.Amount * Market.Price(line, record.Stock[line.Good.Id]);
-        }
-        var pieces = new List<(StationBook.Station Maker, OutfitLine Line, long Price)>();
-        foreach (string path in order.Fittings.Values)
-        {
-            var sold = book.Stations.SelectMany(s => (s.Outfits ?? Array.Empty<OutfitLine>()).Where(o => o?.Item?.ResourcePath == path).Select(o => (Maker: s, Line: o)))
-                .Select(o => (o.Maker, o.Line, Price: Market.OutfitPrice(Bring(state, o.Maker, account), o.Line) ))
-                .Where(o => o.Price >= 0 && state.Station(o.Maker.Id).Stock.GetValueOrDefault(o.Line.Id) >= 1 + pieces.Count(p => p.Line == o.Line))
-                .OrderBy(o => o.Price).ToList();
-            if (sold.Count == 0)
-                return;
-            pieces.Add(sold[0]);
-        }
         IAccount buyer = account(order.Owner), builder = account(OwnerOf(state, yard));
-        long price = (long)Math.Ceiling(cost * (1 + (builder?.Margin ?? 0))) + YardFee(model, yard, state);
-        long total = (ReferenceEquals(buyer, builder) ? 0 : price) + pieces.Sum(p => p.Price);
-        if (buyer == null || buyer.Credits < total)
+        bool own = ReferenceEquals(buyer, builder);
+        List<Xpace.Space.Outfit> fitted = order.Fittings.Values.Select(p => ResourceLoader.Exists(p) ? Xpace.World.ResourceCache.Load<Xpace.Space.Outfit>(p) : null).Where(p => p != null).ToList();
+        long price = PriceOf(model, fitted, order, yard, state, book, account);
+        if (buyer == null || !own && buyer.Credits < price)
+        {
+            order.Lacks = "";
             return;
-        if (!ReferenceEquals(buyer, builder))
+        }
+        StationRecord record = state.Station(yard.Id);
+        order.Lacks = "";
+        foreach ((string good, double tonnes) in model.Materials)
+        {
+            double missing = tonnes - order.Laid.GetValueOrDefault(good);
+            if (missing <= 1e-6 || yard.Goods.FirstOrDefault(g => g.Good.Id == good) is not MarketGood line)
+                continue;
+            double take = Math.Min(missing, record.Stock.GetValueOrDefault(good));
+            if (take > 0)
+            {
+                order.Cost += take * Market.Price(line, record.Stock[good]);
+                record.Stock[good] -= take;
+                order.Laid[good] = order.Laid.GetValueOrDefault(good) + take;
+            }
+            if (missing - take > 1e-6)
+                order.Lacks = line.Good.Name.ToLowerInvariant();
+        }
+        foreach (IGrouping<string, Xpace.Space.Outfit> part in model.Parts.Concat(fitted).GroupBy(p => p.Id))
+            while (order.Got.GetValueOrDefault(part.Key) < part.Count())
+            {
+                // One it has over from an order called off, or the cheapest there is
+                if (record.Stock.GetValueOrDefault(part.Key) >= 1 && !(yard.Outfits?.Any(o => o?.Id == part.Key) ?? false))
+                {
+                    record.Stock[part.Key] -= 1;
+                    order.Cost += part.First().Price;
+                }
+                else
+                {
+                    var found = Makers(part.Key, yard, state, book, account).FirstOrDefault();
+                    if (found.Station == null || builder != null && builder.Credits < found.Price)
+                    {
+                        order.Lacks = $"a {part.First().Model}";
+                        break;
+                    }
+                    if (builder != null)
+                        builder.Credits -= found.Price;
+                    if (account(OwnerOf(state, found.Station)) is IAccount maker)
+                        maker.Credits += found.Price;
+                    state.Station(found.Station.Id).Stock[found.Line.Id] -= 1;
+                    order.Cost += found.Price;
+                    if (found.Station != yard)
+                        order.PartsDue = Math.Max(order.PartsDue, state.Clock + book.Seconds(found.Station, yard, model, 0));
+                }
+                order.Got[part.Key] = order.Got.GetValueOrDefault(part.Key) + 1;
+            }
+        if (order.Lacks != "")
+            return;
+        if (state.Clock < order.PartsDue)
+        {
+            order.Lacks = "parts on their way";
+            return;
+        }
+        price = PriceOf(model, fitted, order, yard, state, book, account);
+        if (!own && buyer.Credits < price)
+            return;
+        if (!own)
         {
             buyer.Credits -= price;
             if (builder != null)
                 builder.Credits += price;
         }
         state.Station(yard.Id).LastSold = state.Clock;
-        foreach ((StationBook.Station maker, OutfitLine line, long paid) in pieces)
-        {
-            buyer.Credits -= paid;
-            if (account(OwnerOf(state, maker)) is IAccount seller)
-                seller.Credits += paid;
-            state.Station(maker.Id).Stock[line.Id] -= 1;
-        }
-        foreach (RecipePart part in model.Recipe.Inputs)
-            record.Stock[Recipe.IdOf(part.Item)] -= part.Amount;
         order.Ready = state.Clock + model.BuildHours * 3600;
         Notices.Changed(order.Owner);
+    }
+
+    /// <summary>An order is called off before the work starts: what the yard put aside for it stays with the yard, for the next.</summary>
+    public static void CallOff(UniverseState state, ShipOrderRecord order)
+    {
+        state.ShipOrders.Remove(order.Id);
+        if (order.Ready > 0)
+            return;
+        StationRecord yard = state.Station(order.Yard);
+        foreach ((string good, double tonnes) in order.Laid)
+            yard.Stock[good] = yard.Stock.GetValueOrDefault(good) + tonnes;
+        foreach ((string part, int pieces) in order.Got)
+            yard.Stock[part] = yard.Stock.GetValueOrDefault(part) + pieces;
     }
 
     // How it calls itself on the radio
@@ -871,8 +935,8 @@ public static class CargoShips
         string good = line.Good.Id;
         double wanted = Market.Net(good, home.Goods, home.Factories) < 0 ? line.Stock * model.RestockBelow : 0;
         foreach (ShipOrderRecord order in state.ShipOrders.Values.Where(o => o.Yard == home.Id && o.Ready == 0))
-            if (ResourceLoader.Exists(order.Model) && Xpace.World.ResourceCache.Load<ShipModel>(order.Model)?.Recipe is Recipe recipe)
-                wanted += recipe.Inputs.Where(p => Recipe.IdOf(p.Item) == good).Sum(p => p.Amount);
+            if (ResourceLoader.Exists(order.Model) && Xpace.World.ResourceCache.Load<ShipModel>(order.Model) is ShipModel building)
+                wanted += Math.Max(0, building.Materials.GetValueOrDefault(good) - order.Laid.GetValueOrDefault(good));
         return wanted;
     }
 
@@ -919,7 +983,23 @@ public static class CargoShips
     // The owner lost a ship on the way there and won't send another yet
     private static bool Feared(StationBook book, ShipModel model, StationBook.Station home, StationBook.Station to, double clock, IAccount owner, double need) =>
         owner is OrganisationRecord { Incidents.Count: > 0 } record &&
-        Reactions.Avoids(record, OrganisationCatalog.Find(record.Id)?.Personality, book.Departure(home, home.Pads.FirstOrDefault(), to, model, 0, out _), model.DangerMeters, clock, need);
+        Route(book, model, home, to, clock, record, need) == null;
+
+    /// <summary>
+    /// The way its owner sends a ship (<see cref="CargoShipRecord.Via"/>): the quickest, unless they lost a ship on it lately
+    /// and there is another (null: they fear them all).
+    /// </summary>
+    private static string Route(StationBook book, ShipModel model, StationBook.Station from, StationBook.Station to, double clock, IAccount owner, double need)
+    {
+        IReadOnlyList<string> ways = book.Choices(from, to, model);
+        if (owner is not OrganisationRecord { Incidents.Count: > 0 } record)
+            return ways[0];
+        Personality nature = OrganisationCatalog.Find(record.Id)?.Personality;
+        foreach (string via in ways)
+            if (!Reactions.Avoids(record, nature, book.Departure(from, from.Pads.FirstOrDefault(), to, model, 0, out _, via: via), model.DangerMeters, clock, need))
+                return via;
+        return null;
+    }
 
     private static void Fetch(CargoShipRecord ship, ShipModel model, string good, StationBook.Station from, UniverseState state, StationBook book, Func<string, IAccount> account)
     {
@@ -942,13 +1022,14 @@ public static class CargoShips
         book.Way(from.Sector, to.Sector)?.Sum(g => g.Toll) ?? 0;
 
     // Off from its pad, cleared to leave: the tolls are paid to the gates' owners as it sets out, and the pad is free for others
-    private static void Depart(CargoShipRecord ship, ShipModel model, StationBook.Station to, UniverseState state, StationBook book, Func<string, IAccount> account)
+    private static void Depart(CargoShipRecord ship, ShipModel model, StationBook.Station to, UniverseState state, StationBook book, Func<string, IAccount> account, string via = null)
     {
         if (to == null || book.Find(ship.At) is not StationBook.Station from)
             return;
         IAccount money = account(ship.Owner);
+        ship.Via = via ?? (Route(book, model, from, to, state.Clock, money, 0) ?? book.Choices(from, to, model)[0]);
         Fuel(ship, model, from, to, state, book, account);
-        PayTolls(from, to, ship.Owner, book, account);
+        PayTolls(from, to, ship.Via, ship.Owner, book, account);
         ship.SlipOut = ship.Stowed;
         ship.Stowed = false;
         if (!ship.SlipOut && Xpace.Space.StationRadio.Called(from.Id) is Xpace.Space.StationRadio radio)
@@ -978,7 +1059,7 @@ public static class CargoShips
             escort.PaceModel = ship.Model;
             escort.PaceTonnes = ship.Tonnes;
             escort.State = CargoShipRecord.Escorting;
-            Depart(escort, guard, to, state, book, account);
+            Depart(escort, guard, to, state, book, account, ship.Via);
         }
     }
 
@@ -991,7 +1072,7 @@ public static class CargoShips
         if (tank <= 0 || model.Generator == null || model.Generator.FuelPerHour <= 0)
             return;
         double fuel = ship.Fuel < 0 ? tank : ship.Fuel;
-        double need = (book.Seconds(from, to, model, ship.Tonnes) - model.HandlingSeconds) * model.Generator.FuelPerHour / 3600;
+        double need = (book.Seconds(from, to, model, ship.Tonnes, ship.Via) - model.HandlingSeconds) * model.Generator.FuelPerHour / 3600;
         double wanted = Math.Min(tank, need * (1 + model.FuelMargin * ship.Hands("fuel_margin")));
         if (fuel < wanted && account(ship.Owner) is IAccount money)
             Market.Refill(Bring(state, from, account), from.Goods, money, ref fuel, wanted, account(OwnerOf(state, from)), (long)(money.Credits * model.FuelMoneyShare), out _);
@@ -1006,10 +1087,10 @@ public static class CargoShips
 
     // The tolls are paid to the gates' owners as it sets out
     // A gate whose owner has a price on the payer's head gives no clearance: it goes through all the same, and the price goes up
-    private static void PayTolls(StationBook.Station from, StationBook.Station to, string payer, StationBook book, Func<string, IAccount> account)
+    private static void PayTolls(StationBook.Station from, StationBook.Station to, string via, string payer, StationBook book, Func<string, IAccount> account)
     {
         IAccount money = account(payer);
-        foreach (StationBook.Gate gate in book.Way(from.Sector, to.Sector) ?? new List<StationBook.Gate>())
+        foreach (StationBook.Gate gate in book.Way(from.Sector, to.Sector, via) ?? new List<StationBook.Gate>())
             if (Reactions.Shuts(account(gate.Owner), Staff.ActorOf(payer)))
                 Reactions.Unpaid(account(gate.Owner), Staff.ActorOf(payer), gate.Unpaid);
             else if (money != null && money.Credits >= gate.Toll)
@@ -1045,13 +1126,14 @@ public static class CargoShips
         ship.SlipOut = ship.Stowed = false;
         ship.PaceModel = "";
         ship.Going = to.Id;
+        ship.Via = "";
         ship.Phase = CargoShipRecord.Flying;
         ship.Left = ship.WorkedTo = state.Clock;
         ship.Legs = null;
         ship.Pace = -1;
         ship.Generator = new Xpace.Ship.GeneratorState { On = !ship.Dry };
         if (pays)
-            PayTolls(book.Origin(ship), to, ship.Owner, book, account);
+            PayTolls(book.Origin(ship), to, "", ship.Owner, book, account);
         ship.Arrives = state.Clock + book.Way(ship, model, out Vector3 contact).Sum(l => l.Seconds + l.Transit);
         ship.ContactPoint = contact;
     }

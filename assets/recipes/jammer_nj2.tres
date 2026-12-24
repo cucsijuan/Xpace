@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Recipe.cs" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="2_part"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_nj2.tres" id="output"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="electronics"]
+[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="chips"]
+
+[sub_resource type="Resource" id="part_electronics"]
+script = ExtResource("2_part")
+Item = ExtResource("electronics")
+Amount = 0.1
+
+[sub_resource type="Resource" id="part_chips"]
+script = ExtResource("2_part")
+Item = ExtResource("chips")
+Amount = 0.05
+
+[resource]
+script = ExtResource("1_recipe")
+Output = ExtResource("output")
+Inputs = Array[ExtResource("2_part")]([SubResource("part_electronics"), SubResource("part_chips")])

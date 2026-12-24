@@ -73,6 +73,26 @@ public partial class RadarDevice : Node3D, IShipDevice, INetRadar
     public const byte Type = 4;
     public const int MaxContacts = 16;
 
+    /// <summary>The sensor set fitted, of which this is the radar (none: the numbers as written here).</summary>
+    [Export]
+    public SensorSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (value == null)
+                return;
+            ConeDegrees = value.ConeDegrees;
+            SweepSeconds = value.SweepSeconds;
+            DetectionRange = value.DetectionRange;
+            BeamwidthDegrees = value.BeamwidthDegrees;
+            RangeResolution = value.RangeResolution;
+            VelocityResolution = value.VelocityResolution;
+        }
+    }
+    private SensorSpec _spec;
+
     [Export] public float ConeDegrees = 60f;
     [Export] public double SweepSeconds = 0.5;
     [Export] public double ReacquireSeconds = 3;

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://assets/weapons/missiles/ir_1.tres" id="3_output"]
 [ext_resource type="Resource" path="res://assets/goods/iron.tres" id="in_0"]
 [ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="in_1"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="optics"]
 
 [sub_resource type="Resource" id="Part_0"]
 script = ExtResource("2_part")
@@ -16,7 +17,12 @@ script = ExtResource("2_part")
 Item = ExtResource("in_1")
 Amount = 0.05
 
+[sub_resource type="Resource" id="Part_optics"]
+script = ExtResource("2_part")
+Item = ExtResource("optics")
+Amount = 0.02
+
 [resource]
 script = ExtResource("1_recipe")
 Output = ExtResource("3_output")
-Inputs = [SubResource("Part_0"), SubResource("Part_1")]
+Inputs = [SubResource("Part_0"), SubResource("Part_1"), SubResource("Part_optics")]

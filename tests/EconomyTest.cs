@@ -17,7 +17,9 @@ namespace Xpace.Tests;
 /// </summary>
 public partial class EconomyTest : Node
 {
-    private const double SettleHours = 30, Hours = 100, Step = 30;
+    // XPACE_ECONOMY_HOURS: a shorter or longer look than the test's own
+    private static readonly double Hours = double.TryParse(OS.GetEnvironment("XPACE_ECONOMY_HOURS"), out double hours) ? hours : 100;
+    private const double SettleHours = 30, Step = 30;
     private int _failures;
 
     public override void _Ready()
@@ -48,7 +50,9 @@ public partial class EconomyTest : Node
                 CargoShips.Tick(state, book, Account);
             }
         }
+        ulong began = Time.GetTicksMsec();
         Run(SettleHours);
+        GD.Print($"     {(Time.GetTicksMsec() - began) / SettleHours:0} ms an hour of the universe, {state.CargoShips.Count} ships, {book.Stations.Count} stations");
         var owners = state.Organisations.ToDictionary(o => o.Key, o => o.Value.Credits);
         var people = state.People.ToDictionary(p => p.Key, p => p.Value.Credits);
         var delivered = state.CargoShips.ToDictionary(s => s.Key, s => s.Value.Delivered);
@@ -70,6 +74,15 @@ public partial class EconomyTest : Node
         foreach (StationBook.Station station in book.Stations)
             if (station.Goods.FirstOrDefault(g => g.Good.Id == Market.Fuel) is MarketGood fuel)
                 GD.Print($"     {station.Id}: hydrogen {state.Station(station.Id).Stock[Market.Fuel]:0} of {fuel.Stock}, {Market.BuyPrice(state.Station(station.Id), fuel)} a tonne");
+        foreach (StationBook.Station station in book.Stations)
+        {
+            StationRecord record = state.Station(station.Id);
+            GD.Print($"     {station.Id}: {string.Join(", ", (station.Goods ?? []).Where(g => g.Good.Traded).Select(g => $"{g.Good.Id} {record.Stock.GetValueOrDefault(g.Good.Id):0}/{g.Stock}"))}");
+            if (station.Outfits?.Length > 0)
+                GD.Print($"        sells {string.Join(", ", station.Outfits.Select(o => $"{o.Id} {record.Stock.GetValueOrDefault(o.Id):0.#}/{o.Stock}"))}");
+        }
+        foreach (ShipOrderRecord order in state.ShipOrders.Values)
+            GD.Print($"     {order.Yard} for {order.Owner}: {order.Model.GetFile()}, {(order.Ready > 0 ? "building" : order.Lacks == "" ? "waits for the buyer's money" : $"lacks {order.Lacks}")}");
         Check($"no base spends most of its time stopped ({idleHours.Values.DefaultIfEmpty().Max()} of {Hours} h at worst)", idleHours.Values.DefaultIfEmpty().Max() < Hours / 2);
         Check("no base is stopped at the end", !state.Stations.Values.Any(s => s.Idle));
         Check($"goods keep arriving ({tonnes:0} t an hour)", tonnes > 150);

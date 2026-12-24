@@ -106,6 +106,87 @@ dd > pre.screen, pre.screen.in-dd { margin-left: 2px; }
 dd pre:not(.screen) { margin: 0; }
 h2.cmd { display: flex; justify-content: space-between; align-items: baseline; }
 
+/* ---------- who makes it: a line under the device's name, in its maker's colours ---------- */
+.by { display: flex; align-items: center; gap: 12px; margin: -3px 0 9px; padding: 3px 0 5px; border-bottom: 1.6pt solid var(--ink); font-size: 8.2pt; color: var(--muted); }
+.by .logo { height: 25px; display: flex; align-items: center; color: var(--ink); white-space: nowrap; }
+.by img, .maker-head img { display: block; height: 100%; }
+.maker-head { height: 68px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1.6pt solid var(--ink); display: flex; align-items: center; }
+.wordmark { font-family: var(--sans); font-weight: 700; font-size: 11pt; letter-spacing: -.02em; }
+.maker-head .wordmark { font-size: 26pt; }
+.cover .makers { position: absolute; left: 0.9in; right: 0.7in; bottom: 0.9in; height: 34px; display: flex; justify-content: space-between; align-items: center; }
+.cover .makers > * { height: 100%; display: flex; align-items: center; }
+.cover .makers img { height: 100%; }
+
+/* ---------- the makers' data sheets: a page each, in its maker's own style ---------- */
+.sheet { height: 7.24in; position: relative; }
+.sheet h2, .sheet h3 { border: 0; padding: 0; margin: 0; }
+.sheet table { margin: 0; }
+.sheet svg { display: block; width: 100%; }
+.sheet .mark { display: block; }
+.sheet .toc-name { display: none; }
+
+/* Halvorsen-Kessler: heavy slanted headings, orange speed lines, charcoal bars */
+.s-hkp { font-size: 8.6pt; color: #2E2B2C; }
+.s-hkp .top { display: flex; justify-content: space-between; align-items: center; height: 0.85in; }
+.s-hkp .top img { height: 0.8in; }
+.s-hkp h2 { font: italic 900 17pt/1 "Arial Black", "Archivo Black", "Liberation Sans", Arial, sans-serif; letter-spacing: -.04em; text-align: right; text-transform: uppercase; }
+.s-hkp h2 small { display: block; font: italic 700 8.6pt/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: #F56F11; margin-top: 5px; }
+.s-hkp .lines i { display: block; background: #F56F11; margin: 0 0 3px auto; transform: skewX(-20deg); }
+.s-hkp h3 { background: #2E2B2C; color: #fff; font: italic 700 10.5pt/1 var(--sans); padding: 4px 12px; margin: 10px 0 0; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); border-left: 9px solid #F56F11; }
+.s-hkp td, .s-hkp th { padding: 2px 8px; border-bottom: 0.5pt solid #c9c4c1; }
+.s-hkp th { font-style: italic; color: #C9550A; border-bottom: 1.4pt solid #F56F11; }
+.s-hkp td:first-child { font-weight: 700; font-style: italic; font-size: 9.6pt; }
+.s-hkp td.n, .s-hkp th.n { text-align: right; }
+
+/* Miltec: a military specification: numbered paragraphs, capitals, every cell ruled */
+.s-miltec { font: 8pt/1.34 var(--mono); color: #0D2261; border: 1.2pt solid #0D2261; height: 7.22in; }
+.s-miltec .block { display: grid; grid-template-columns: 1.15in 1fr 1.25in; border-bottom: 1.2pt solid #0D2261; }
+.s-miltec .block > div { padding: 6px 8px; border-right: 0.6pt solid #0D2261; }
+.s-miltec .block > div:last-child { border-right: 0; }
+.s-miltec .block img { height: 0.72in; }
+.s-miltec .block h2 { font: 700 11.5pt/1.2 var(--mono); text-transform: uppercase; }
+.s-miltec small { display: block; font-size: 6.2pt; letter-spacing: .06em; color: #DA0511; }
+.s-miltec .text { padding: 3px 10px 0; }
+.s-miltec h3 { font: 700 8.4pt/1.3 var(--mono); text-transform: uppercase; margin: 6px 0 2px; }
+.s-miltec p { margin: 0 0 4px 0.36in; text-indent: -0.36in; }
+.s-miltec table { font-size: 7.3pt; border: 0.8pt solid #0D2261; }
+.s-miltec td, .s-miltec th { border: 0.5pt solid #0D2261; padding: 1.4px 5px; }
+.s-miltec th { text-transform: uppercase; background: #e3e6ef; font-size: 6.8pt; }
+.s-miltec .duo { display: grid; grid-template-columns: 1fr 1.5in; gap: 10px; }
+
+/* Ostrander: an old electric company's bulletin: serif, centred, double rules, leaders */
+.s-ofs { font: 9.4pt/1.42 "Century Schoolbook", "C059", "Century", Georgia, serif; color: #12382C; border: 3pt double #12382C; padding: 0.16in 0.24in; height: 7.22in; }
+.s-ofs .mark { height: 0.62in; margin: 0 auto 6px; }
+.s-ofs h2 { font: 400 13pt/1.2 "Century Schoolbook", "C059", "Century", Georgia, serif; font-variant: small-caps; letter-spacing: .07em; text-align: center; border-top: 0.6pt solid #B4652F; border-bottom: 0.6pt solid #B4652F; padding: 3px 0 4px; }
+.s-ofs p { text-align: justify; margin: 7px 0; font-size: 8.6pt; }
+.s-ofs p::first-letter { color: #B4652F; }
+.s-ofs h3 { font: italic 400 10.6pt/1.2 "Century Schoolbook", "C059", "Century", Georgia, serif; text-align: center; margin: 9px 0 3px; color: #B4652F; }
+.s-ofs .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+.s-ofs .lead { display: flex; align-items: baseline; font-size: 8.4pt; line-height: 1.5; }
+.s-ofs .lead i { flex: 1; border-bottom: 0.8pt dotted #B4652F; margin: 0 4px; transform: translateY(-2px); }
+.s-ofs .lead.m { font-weight: 700; margin-top: 3px; }
+.s-ofs table { font-size: 8pt; border-top: 0.6pt solid #12382C; border-bottom: 0.6pt solid #12382C; }
+.s-ofs th { font-weight: 400; font-style: italic; border-bottom: 0.4pt solid #12382C; }
+.s-ofs th, .s-ofs td { text-align: center; padding: 2px 3px; }
+.s-ofs .plate { text-align: center; font-size: 7.4pt; font-style: italic; margin: 2px 0 0; }
+
+/* Tritone: a computer magazine's page: thin type, columns, blocks of the three tones */
+.s-tritone { font: 300 8.5pt/1.45 "Segoe UI Light", "Segoe UI", "Open Sans Light", "Open Sans", "Helvetica Neue", "Liberation Sans", Arial, sans-serif; color: #20201E; }
+.s-tritone .top { display: flex; justify-content: space-between; align-items: flex-end; }
+.s-tritone .top img { height: 0.72in; margin-left: -0.09in; }
+.s-tritone h2 { font: inherit; font-size: 8.6pt; text-align: right; }
+.s-tritone .bars { display: grid; grid-template-columns: 5fr 3fr 2fr; gap: 5px; margin: 9px 0 12px; }
+.s-tritone .bars i { height: 9px; }
+.s-tritone .models { display: grid; grid-template-columns: 1fr 1fr; gap: 0.22in; }
+.s-tritone .models b { display: block; font-size: 34pt; font-weight: 300; line-height: 1; letter-spacing: -.03em; margin-bottom: 5px; }
+.s-tritone h3 { font: inherit; font-size: 13pt; line-height: 1.1; margin: 13px 0 5px; }
+.s-tritone td, .s-tritone th { font-weight: 300; padding: 3px 6px; }
+.s-tritone tr:nth-child(even) td { background: #f0eeea; }
+.s-tritone th { font-size: 9.6pt; color: #fff; background: #20201E; }
+.s-tritone td:first-child { font-weight: 600; }
+.s-tritone .split { display: grid; grid-template-columns: 1fr 1.75in; gap: 0.2in; }
+.s-tritone pre { font-size: 7.4pt; line-height: 1.38; margin: 0; padding: 7px 9px; border-left: 7px solid #0091B3; background: #f0eeea; }
+
 /* ---------- cover and openers ---------- */
 .cover .body { inset: 0 !important; }
 .cover .titles { position: absolute; left: 0.9in; right: 0.7in; top: 3.3in; }
@@ -144,7 +225,7 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 <div class="notice">
 <p style="margin-top:3.6in"><b>First Edition</b></p>
 <p>Changes are made periodically to the information herein; any such changes will be reported in subsequent revisions.</p>
-<p>This manual describes the devices on the ship systems bus of the pc86 ship computer: the pilot's controls, the flight sensors, the thrusters and the main engine, the radar and the weapons, the defensive systems, the power plant and the heat, the radio, the cargo hold and the cruise generator, and the cockpit displays, as fitted to the ship it came with. Fittings vary between ships: a program must look on the bus for what it needs before it uses it (Chapter 1).</p>
+<p>This manual describes the devices on the ship systems bus of the pc86 ship computer: the pilot's controls, the flight sensors, the thrusters and the main engine, the radar and the weapons, the defensive systems, the power plant and the heat, the radio, the cargo hold and the cruise generator, and the cockpit displays, as fitted to the ship it came with. The maker and the models of each device are given under its name, and their specifications in Appendix C. Fittings vary between ships: a program must look on the bus for what it needs before it uses it (Chapter 1).</p>
 <p>The ship computer runs the COS disk operating system. How to use COS, its editor (EDIT) and its assembler (ASM) is described in the COS User's Guide.</p>
 </div>
 </section>
@@ -171,6 +252,7 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 <tr><td>Chapter 8</td><td>The Display Card: the cockpit's screens and their keys.</td></tr>
 <tr><td>Appendix A</td><td>The Ship's Programs: FLIGHT, FIRECTL, RWR and POWER.</td></tr>
 <tr><td>Appendix B</td><td>The Sample Program <code>COOL.ASM</code>.</td></tr>
+<tr><td>Appendix C</td><td>Models and Makers: the specifications of each model, by maker.</td></tr>
 </table>
 <h3>Notation</h3>
 <table class="ref">
@@ -195,6 +277,7 @@ pre.listing.full { font-size: 7.3pt; line-height: 1.16; }
 <section class="chapter" data-num="1" data-title="The Ship Systems Bus" data-part="Part One: Programming the Ship">
 
 <h2>The Ship Computer</h2>
+<div class="by" data-maker="cucsi">SC-5 and SC-186.</div>
 <p>The ship computer is a pc86 personal computer with three cards in its slots: the video card (the console screen in the cockpit), the diskette controller (one 3&frac12;-inch drive, drive A:), and the ship systems bus card, which connects the computer to the rest of the ship. It runs COS from the ship's diskette, and at start-up COS runs <code>AUTOEXEC.BAT</code>, which loads the ship's programs.</p>
 <p>The processor of the SC-5, the computer most ships come with, is an 8086 at 4.77 MHz, and runs about 400,000 instructions a second. The SC-186 has an 80186 at 10 MHz and runs about 1,600,000: it does all an 8086 does, so every program for the one runs on the other, and besides it has <code>PUSHA</code> and <code>POPA</code>, <code>PUSH</code> of a constant, <code>IMUL</code> by a constant, shifts by a constant, <code>INS</code> and <code>OUTS</code>, <code>ENTER</code>, <code>LEAVE</code> and <code>BOUND</code>. ASM does not write these; <code>DB</code> does. A program meant for every ship keeps to the 8086, and never counts turns of a loop to tell the time. Either computer goes in the socket of the other, at a station's fitters. What the processor runs is shared by everything the computer does: the resident programs that fly the ship and work its systems, and whatever you run at the COS prompt. Appendix A says what each of the ship's programs does, and how much of it the two heaviest take.</p>
 
@@ -378,6 +461,7 @@ COOL resident.
 <section class="chapter" data-num="3" data-title="Flight" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Pilot's Controls<span>100h &middot; type 1</span></h2>
+<div class="by" data-maker="drydock">Fitted by the yard that built the ship.</div>
 <p>Where the pilot holds the stick, the throttle and the other controls, and which buttons are down. The device only reports them: what they do is the programs'. Version 2.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -393,6 +477,7 @@ COOL resident.
 <p>The axes run from -32767 to 32767. A button's bit is set while it is held: a program that acts once on each press keeps the last value and looks for bits that have just come on.</p>
 
 <h2 class="cmd">Inertial Unit<span>110h &middot; type 2</span></h2>
+<div class="by" data-maker="drydock">Fitted by the yard that built the ship.</div>
 <p>The ship's gyroscopes and its velocity, sixty times a second. Its new sample raises IRQ 5.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -406,6 +491,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Thrusters<span>120h &middot; type 3</span></h2>
+<div class="by" data-maker="hkp">T-35 (fighters and scouts), H-20 (freighters), C-900 (heavy ships), P-1 (escape pods).</div>
 <p>The thruster controller: the manoeuvring thrusters for the three turns and the three directions, and the main engine forward. A program writes six commands, each a share of the most that group of thrusters gives, and then +14, to have them taken.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -422,6 +508,7 @@ COOL resident.
 <p>The main engine gives what its own controller decides of what is asked.</p>
 
 <h2 class="cmd">Rating Plate<span>1A0h &middot; type 12</span></h2>
+<div class="by" data-maker="drydock">Written by the yard, for the ship as it is fitted.</div>
 <p>What the thrusters and the main engine can do to this ship, as it is fitted: its mass, its thrusters and its engine together. A flight program reads it to fly within what the ship can do, and fits itself to a new engine or new thrusters without being changed. Version 2.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -448,6 +535,7 @@ COOL resident.
 <p>32767 means there is no top. The veil drags harder across the hull than along it: a ship slides less the faster it goes, and its top speeds sideways are far below its top speed forward.</p>
 
 <h2 class="cmd">Main Engine<span>1F0h &middot; type 17</span></h2>
+<div class="by" data-maker="hkp">D-50, D-2000 (heavy ships), P-6 (escape pods).</div>
 <p>The main engine, its controller and its cooling unit. The engine gives the forward thrust the thrusters' +12 command asks for, as its controller allows. The controller is built into the engine and works on its own: it reckons the core's temperature from the coolant's, as the cooling unit reports it, and from the thrust it gives, and when it reckons the core too hot it cuts the engine out until the core has cooled to its resume temperature. Held at full thrust, the engine pulses. The ship's programs cannot switch the controller off.</p>
 <p>The cooling unit carries the core's heat to the radiators. More power to the engines (Chapter 6) drives it harder; its boost harder still, drawing power and making the radiators glow brighter, which heat-seeking missiles see.</p>
 <table class="ref">
@@ -473,6 +561,7 @@ COOL resident.
 <section class="chapter" data-num="4" data-title="Sensors and Weapons" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Radar<span>130h &middot; type 4</span></h2>
+<div class="by" data-maker="miltec">SR-1 sensor suite: radar, warning receiver and radio in one set.</div>
 <p>A pulse-Doppler radar looking in a cone ahead of the ship. Searching, it sweeps the cone twice a second and writes what it sees into a table of contacts. Told to lock one of them, it tracks it sixty times a second and writes where it is. Version 2.</p>
 <p>What it measures is only as good as the echo against the noise. An echo falls with the fourth power of the range and grows with the size of the target, so its errors grow with the range; jamming adds noise, and rocks near a target echo with it. The track gives only the target's position: its velocity is for the program to work out, by following the positions.</p>
 <table class="ref">
@@ -512,6 +601,7 @@ COOL resident.
 <p>The tracker follows what is in its gate, a small cell of angle, range and Doppler round where the target was, moved on at the velocity it has been following. It measures the middle of all the echoes in it and keeps the lock on the strongest. Chaff that sits in the gate pulls the track toward itself and may take the lock; a repeater jammer can walk the gate away. A target lost at the edge of the cone or to a weak echo is taken back by itself if it is seen again within three seconds, near where the gate would be.</p>
 
 <h2 class="cmd">Gimballed Turret<span>140h &middot; type 5</span></h2>
+<div class="by" data-maker="miltec">GUN-1.</div>
 <p>A kinetic cannon on a gimbal under the ship. The program writes the angles it wants; servos turn the turret toward them, following how fast the asked-for angles move, within a top rate and an acceleration. Every round leaves a little off the bore, more when the barrel is hot, and kicks the mount. It fires only the rounds its magazine holds; rounds are sold by the box at a station's arms dealer, and loaded straight into the magazine. Version 2.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -534,6 +624,7 @@ COOL resident.
 <p>The gun fires while the program writes +12 at every step. A round flies at the muzzle speed on top of the ship's own velocity; at 2 km it takes nearly two seconds to arrive, and a target that turns meanwhile is missed. Where to point is the program's to work out.</p>
 
 <h2 class="cmd">Missile Launcher<span>160h &middot; type 7</span></h2>
+<div class="by" data-maker="miltec">PYL-1 pylon; MSL-1, IR-1, IR-2 and IR-3 missiles.</div>
 <p>The launcher carries radar-guided missiles and heat-seeking missiles. A radar missile is guided by the launcher's datalink: at every step the radar keeps its track, the datalink sends the missile where the radar puts the target. Without the track it flies on what it last knew, and is lost after two seconds of silence. A heat seeker needs neither: its own head follows the brightest heat in its view.</p>
 <p>Powered, the head of the heat seeker on the rail looks along the launcher's boresight, or where the radar's target is if there is a lock; heat in its view makes it growl in the pilot's headset, and held for a moment it locks on. A heat seeker can be fired at any time: it leaves looking where the head on the rail looked.</p>
 <p>Heads differ by model. A plain head steers for the centre of all the heat in its view, so a flare beside the target pulls it off. A two-colour head sees in two bands, learns the colour of what it follows and gives little weight to heat of another colour: a flare burns far bluer than a motor's plume, but a flare made to burn at a plume's colour fools it again. An imaging head tells apart sources further apart than its resolution and keeps to the one where its target should be; while a flare shares that spot, it flies on the target's last course. The launcher fits the head of whichever heat seeker is brought to the rail; the registers are the same for all.</p>
@@ -554,6 +645,7 @@ COOL resident.
 <p>The datalink sends the radar's track, whatever the tracker follows: if chaff has taken it, the missile goes for the chaff. The next heat seeker brought to the rail after a launch starts with its head off.</p>
 
 <h2 class="cmd">Pulse Laser<span>190h &middot; type 11</span></h2>
+<div class="by" data-maker="miltec">LSR-1.</div>
 <p>A pulse laser fixed along the nose: the pilot aims it by pointing the ship. While the program writes the fire register at every step it fires a pulse at a time, from its emitters in turn. A pulse is a bolt that flies at the bolt speed on top of the ship's velocity, so far out the pilot has to lead the target. Every pulse takes power from the weapons capacitor (Chapter 6) and heats the emitters; too hot, the laser stops until they cool.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -577,6 +669,7 @@ COOL resident.
 <section class="chapter" data-num="5" data-title="Defence" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Radar Warning Receiver<span>170h &middot; type 8</span></h2>
+<div class="by" data-maker="miltec">SR-1 sensor suite.</div>
 <p>Antennas round the hull hear the radars whose beams light the ship, from every side; the receiver only listens. For each radar it hears it works out a bearing, from the antennas; a range, guessed from the strength of the signal and the power its library lists for that kind of radar; a type, from the signature; and whether the radar has the ship locked. A searching radar is heard only as its beam passes, and stays in the table for a while after. Version 3.</p>
 <p>The same box has a missile approach warner: it sees the plume of a burning missile motor coming at the ship. A missile that has burnt out coasts unseen.</p>
 <table class="ref">
@@ -600,6 +693,7 @@ COOL resident.
 <p>A radar that guides a missile at the ship sends the datalink's words with its pulses: the receiver calls that a launch (bit 4). A heat seeker gives no such warning; only its plume, and the receiver cannot tell whose it is.</p>
 
 <h2 class="cmd">Countermeasures Dispenser<span>180h &middot; type 10</span></h2>
+<div class="by" data-maker="miltec">DSP-1.</div>
 <p>A load of chaff bundles and a load of flares, thrown out behind the ship. Chaff is a cloud of radar echo; a flare, a bright source of heat. Both keep the ship's velocity and a small kick from the dispenser: it is the ship's turn that parts them from it. The dispenser takes a quarter of a second to bring the next of a kind to the chute: asked sooner, it throws nothing.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -610,6 +704,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Shield Generator<span>1C0h &middot; type 13</span></h2>
+<div class="by" data-maker="ofs">SG-150, SG-1200 (heavy ships).</div>
 <p>A field round the ship that takes hits before the hull does. It builds back on power from the systems capacitor (Chapter 6): with that dry, only as fast as the power coming in. Knocked down to nothing it collapses, and starts again from nothing after a while.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -620,6 +715,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Radar Jammer<span>1E0h &middot; type 16</span></h2>
+<div class="by" data-maker="miltec">NJ-1, NJ-2 and DJ-3.</div>
 <p>A jammer fills the radars' receivers with noise, so that an echo has to be stronger to be seen and is measured worse. The noise falls with the square of the distance and the echo with the fourth power, so close in a radar burns through. Models with deception also hear a radar tracking the ship and send its pulses back, stronger than the ship's own echo, and walk the copy away in range, taking the radar's gate with it; then they stop, and the gate is left on nothing.</p>
 <p>The antenna sends all round, or, aimed, puts much more into a beam toward the bearing the program gives (the radar that has the ship locked, from the warning receiver). Sending, the jammer draws from the systems capacitor, and all it draws ends as heat. And it is heard: warning receivers far beyond the range it hides the ship at show it as a J.</p>
 <table class="ref">
@@ -641,6 +737,7 @@ COOL resident.
 <section class="chapter" data-num="6" data-title="Power and Heat" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Power Distributor<span>1B0h &middot; type 15</span></h2>
+<div class="by" data-maker="ofs">PP-20, PP-200 (heavy ships).</div>
 <p>The power plant and its distributor. The distributor shares the plant's power among three capacitors, by the program's setting: systems (the shield and the jammer), engines (the thrusters and the cooling unit's boost) and weapons (the laser). The setting is in twelve half pips, at most eight on one. A capacitor fills at its share of the plant while it has room, and empties as what hangs on it draws: a share too small for what draws on it runs dry, and then the shield builds back slowly, the thrusters push only as hard as the power coming in lets them, and the laser waits. Part of the power drawn ends as heat.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -654,6 +751,7 @@ COOL resident.
 <p>To change the setting, write all three of +2, +3 and +4, the weapons last: writing +4 sets the three. A setting that does not add up to twelve, or puts more than eight on one, is ignored.</p>
 
 <h2 class="cmd">Heat Sink Launcher<span>1D0h &middot; type 14</span></h2>
+<div class="by" data-maker="miltec">Fitted with the ship's radiators.</div>
 <p>The ship's heat, and the launcher of heat sinks. What the systems give, what the power plant wastes and what the weapons and the jammer leave in the ship warms it; the radiators give it off, the more the hotter it is. Past 100% the ship cooks: its hull wears, and the shield does not help. A hot hull shines on heat seekers. A heat sink soaks heat up for a few seconds and is thrown away with it.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -671,6 +769,7 @@ COOL resident.
 <section class="chapter" data-num="7" data-title="Navigation and Trade" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Radio<span>200h &middot; type 18</span></h2>
+<div class="by" data-maker="miltec">SR-1 sensor suite.</div>
 <p>Lists the radios it hears, stations and ships, nearest first; keeps the laws the last station sent it, the dock a station cleared the ship to, and the last four messages it heard. A station sends its laws to every ship that comes into its protected zone, once, as it comes in: a radio that was off then has none, and must ask. The radio ranges the station whose laws it holds, so it knows whether the ship is inside the zone, and inside the nearer radius of the speed limit. It also hears the beacon of the landing pad the ship is cleared to (see below). It keeps the contacts' table up to date only while a program reads it: one that has not read +2, +3 or +7 for a second finds the table as it was left. Version 5.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -737,6 +836,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Cargo Hold<span>210h &middot; type 19</span></h2>
+<div class="by" data-maker="drydock">Fitted by the yard that built the ship.</div>
 <p>The racks fitted in the hull's internal compartments, and what they carry. A compartment takes a rack of its size or smaller; a rack of size n holds 2<sup>n</sup> tonnes. Cargo is bought and sold at a station's market, never through the hold: the hold only tells what is aboard. A tonne of cargo weighs a tonne: a laden ship is slower to push and to turn. Version 3.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -757,6 +857,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Cruise Generator<span>220h &middot; type 20</span></h2>
+<div class="by" data-maker="ofs">G-1, G-1S and G-2S (scouts), G-8 (heavy ships), G-05 (escape pods).</div>
 <p>Thins the veil, so the drag falls and the top speed rises, and pushes the ship in place of the main engine, which rests. The rating plate reads what the ship can do as it is now, so a flight program goes on flying it as ever. The medium is denser near large masses: the veil's drag is the normal one times the density over the generator's thinning, so the ship slows as one nears. Where the density reaches the thinning the generator can do nothing: it drops out, and will not start there. It charges for a few seconds before it starts. Stopped, it lets the veil come back only as fast as the ship can be braked.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -778,6 +879,7 @@ COOL resident.
 <p>The generator burns hydrogen from the tank (the hold's +12) while it is on; with the tank dry it will not start. A generator tuned to an interdictor's beam cancels most of it; off by too much, none. Past what it can bear from a beam it holds on for a few seconds, the strain building, and eases when the medium thins again. A mass gives no such grace, and no tuning helps against one. The beam's frequency is not on the bus: only its wave.</p>
 
 <h2 class="cmd">Interdictor<span>230h &middot; type 21</span></h2>
+<div class="by" data-maker="ofs">I-1.</div>
 <p>A beam that thickens the medium round the ship the radar tracks, the more the nearer it is. A cruising ship caught in it slows and drops out when the density reaches what its generator bears. It does nothing to a ship that is not in cruise, needs the radar's lock, and draws on the systems capacitor.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -788,6 +890,7 @@ COOL resident.
 </table>
 
 <h2 class="cmd">Cargo Scanner<span>240h &middot; type 22</span></h2>
+<div class="by" data-maker="miltec">CS-1 and CS-2.</div>
 <p>Reads the hold of the ship the radar has locked, or what a locked cargo pod holds and whose seal is on it. The lock must stay on it for the scanner's whole reading time (15 seconds on the CS-1, 8 on the CS-2), within its range: a lock lost, or pulled off by a deceiving jammer, starts it over. It draws on the systems capacitor, and with too little power it takes longer. Scanning a ship is no crime.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
@@ -800,6 +903,7 @@ COOL resident.
 <p>The window: +0 the ship's callsign (8 characters), +8 its capacity in tonnes, +10 what it carries, +12 the kinds of good, +14 the stolen tonnes of all goods, +16 up to eight entries laid out as the hold's list, stolen tonnes included, +144 a pod's seal (8 characters, blank for a ship). Stolen goods are those taken out of space that were not the crew's own; a scanner tells them by their pods' seals, so stolen tonnes stay stolen whoever holds them. A pod opened and sealed again carries the seal of whoever opened it, and what is in it is stolen. A pod's callsign and capacity read blank and 0. Version 3.</p>
 
 <h2 class="cmd">Fleet Card<span>250h &middot; type 23</span></h2>
+<div class="by" data-maker="cucsi">Comes with every SC computer.</div>
 <p>Keeps what the pilot's other ships and employees were last heard to be doing, and sends them their orders, through the ship's radio: with the radio off it does nothing. Across a sector the radio is heard at once. Between sectors a message goes from gate to gate: a commercial beacon beside a gate relays it in about a minute; at a gate that has none it waits for a ship that will carry it, about a quarter of an hour. So a ship in another sector is known where it was then, and an order takes as long to get to it, and goes after it if it has moved on. The card asks only when a program tells it to.</p>
 <p>A station's fleet terminal has the same card. There, and only there, people standing at the station can be put aboard ships standing there or taken off them, and the pilot's diskette copied for the crews.</p>
 <table class="ref">
@@ -840,7 +944,8 @@ COOL resident.
 <section class="chapter" data-num="8" data-title="The Display Card" data-part="Part Two: The Devices">
 
 <h2 class="cmd">Display Card<span>150h &middot; type 6</span></h2>
-<p>The cockpit's screens, other than the computer's console, with their memory in segment D000h. Each screen has a name (RADAR, WEAPON, RWR, FLIGHT, COMMS), a size and a mode; a program finds the screen it draws on by its name, in the screen table. A cockpit may have more screens or fewer: a program that finds no screen of its name works the same, unseen. Version 4 is the DC-3, the card most ships come with; version 5, the DC-16, also draws by itself, in sixteen colours, from lists (below). One takes the place of the other in its socket, at a station's fitters: programs written for version 4 work with either.</p>
+<div class="by" data-maker="tritone">DC-3 and DC-16.</div>
+<p>The cockpit's screens, other than the computer's console, with their memory in segment D000h. Each screen has a name (RADAR, WEAPON, RWR, FLIGHT, COMMS), a size and a mode; a program finds the screen it draws on by its name, in the screen table. A cockpit may have more screens or fewer: a program that finds no screen of its name works the same, unseen. Version 4 is the DC-3, the card most ships come with; version 5, the DC-16, adds a drawing processor that rasterizes display lists in sixteen colours (below). One takes the place of the other in its socket, at a station's fitters: programs written for version 4 work with either.</p>
 <table class="ref">
 <tr><th>Register</th><th>Contents</th></tr>
 <tr><td>+2 word</td><td>The segment of the table and the screens' memory</td></tr>
@@ -1122,6 +1227,172 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 </section>
 
 <!-- ================================================================== -->
+<!-- APPENDIX C                                                           -->
+<!-- ================================================================== -->
+
+<section class="chapter appendix" data-num="C" data-title="Models and Makers" data-part="Appendixes">
+
+<h2>Specifications</h2>
+<p>This appendix has the makers' data sheets for the devices they supply. Thrust is at the rating the engine's controller holds. Weights are of the part as fitted and count in the ship's mass, from which the rating plate (Chapter 3) is worked out.</p>
+<p>A program must not assume a model: read the device's version and its registers, and the rating plate for what the ship can do.</p>
+<h3>Models by Device</h3>
+<table class="ref">
+<tr><th>Port</th><th>Device</th><th>Models</th><th>Maker</th></tr>
+<tr><td></td><td>Ship computer</td><td>SC-5, SC-186</td><td>CucsiCorp</td></tr>
+<tr><td>120h</td><td>Thrusters</td><td>T-35, H-20, C-900, P-1</td><td>Halvorsen-Kessler</td></tr>
+<tr><td>130h</td><td>Radar</td><td>SR-1</td><td>Miltec</td></tr>
+<tr><td>140h</td><td>Gimballed turret</td><td>GUN-1</td><td>Miltec</td></tr>
+<tr><td>150h</td><td>Display card</td><td>DC-3, DC-16</td><td>Tritone</td></tr>
+<tr><td>160h</td><td>Missile launcher</td><td>PYL-1</td><td>Miltec</td></tr>
+<tr><td>170h</td><td>Radar warning receiver</td><td>SR-1</td><td>Miltec</td></tr>
+<tr><td>180h</td><td>Countermeasures dispenser</td><td>DSP-1</td><td>Miltec</td></tr>
+<tr><td>190h</td><td>Pulse laser</td><td>LSR-1</td><td>Miltec</td></tr>
+<tr><td>1B0h</td><td>Power distributor</td><td>PP-20, PP-200</td><td>Ostrander</td></tr>
+<tr><td>1C0h</td><td>Shield generator</td><td>SG-150, SG-1200</td><td>Ostrander</td></tr>
+<tr><td>1E0h</td><td>Radar jammer</td><td>NJ-1, NJ-2, DJ-3</td><td>Miltec</td></tr>
+<tr><td>1F0h</td><td>Main engine</td><td>D-50, D-2000, P-6</td><td>Halvorsen-Kessler</td></tr>
+<tr><td>200h</td><td>Radio</td><td>SR-1</td><td>Miltec</td></tr>
+<tr><td>220h</td><td>Cruise generator</td><td>G-1, G-1S, G-2S, G-8, G-05</td><td>Ostrander</td></tr>
+<tr><td>230h</td><td>Interdictor</td><td>I-1</td><td>Ostrander</td></tr>
+<tr><td>240h</td><td>Cargo scanner</td><td>CS-1, CS-2</td><td>Miltec</td></tr>
+</table>
+
+<div class="sheet s-hkp">
+<div class="top"><img src="../../assets/corporations/hkp/logo.svg" alt=""><h2><span class="toc-name">Halvorsen-Kessler Propulsion</span>Engines and thrusters<small>Main engines, 1F0h. Manoeuvring thrusters, 120h.</small></h2></div>
+<div class="lines"><i style="width:100%;height:5px"></i><i style="width:82%;height:4px"></i><i style="width:58%;height:3px"></i><i style="width:30%;height:2px"></i></div>
+<h3>Main engines</h3>
+<table>
+<tr><th>Model</th><th class=n>Rated thrust</th><th class=n>Weight</th><th class=n>Thrust to weight</th><th>Fitted to</th></tr>
+<tr><td>D-50</td><td class=n>1,000 kN</td><td class=n>3 t</td><td class=n>34</td><td>Fighters, scouts, freighters</td></tr>
+<tr><td>D-2000</td><td class=n>20,000 kN</td><td class=n>60 t</td><td class=n>34</td><td>Transports</td></tr>
+<tr><td>P-6</td><td class=n>120 kN</td><td class=n>0.4 t</td><td class=n>31</td><td>Escape pods</td></tr>
+</table>
+<h3>Thrusters: thrust</h3>
+<table>
+<tr><th>Model</th><th class=n>Reverse</th><th class=n>Sides</th><th class=n>Up and down</th><th class=n>Weight</th></tr>
+<tr><td>T-35</td><td class=n>700 kN</td><td class=n>1,000 kN</td><td class=n>2,000 kN</td><td class=n>1.5 t</td></tr>
+<tr><td>H-20</td><td class=n>500 kN</td><td class=n>500 kN</td><td class=n>800 kN</td><td class=n>2.5 t</td></tr>
+<tr><td>C-900</td><td class=n>9,000 kN</td><td class=n>7,000 kN</td><td class=n>9,000 kN</td><td class=n>45 t</td></tr>
+<tr><td>P-1</td><td class=n>90 kN</td><td class=n>60 kN</td><td class=n>90 kN</td><td class=n>0.2 t</td></tr>
+</table>
+<h3>Thrusters: torque</h3>
+<table>
+<tr><th>Model</th><th class=n>Pitch</th><th class=n>Yaw</th><th class=n>Roll</th></tr>
+<tr><td>T-35</td><td class=n>168 kN m</td><td class=n>112 kN m</td><td class=n>168 kN m</td></tr>
+<tr><td>H-20</td><td class=n>1,200 kN m</td><td class=n>1,200 kN m</td><td class=n>1,200 kN m</td></tr>
+<tr><td>C-900</td><td class=n>300,000 kN m</td><td class=n>300,000 kN m</td><td class=n>120,000 kN m</td></tr>
+<tr><td>P-1</td><td class=n>16 kN m</td><td class=n>16 kN m</td><td class=n>12 kN m</td></tr>
+</table>
+<h3>Engine cooling</h3>
+<div style="margin-top:8px"><svg viewBox="0 0 390 104"><rect x="4" y="36" width="72" height="34" fill="#F56F11" stroke="#F56F11" stroke-width="1"/><text x="40.0" y="56.5" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">CORE</text><path d="M76 53L124.0 53.0" stroke="#F56F11" stroke-width="4" fill="none" /><path d="M128.0 53.0L122.6 50.4L122.6 55.6Z" fill="#F56F11"/><text x="101" y="45" font-size="7" fill="#2E2B2C" font-family="sans-serif" text-anchor="middle" >heat</text><rect x="128" y="36" width="72" height="34" fill="none" stroke="#2E2B2C" stroke-width="1"/><text x="164.0" y="56.1" text-anchor="middle" font-size="9" fill="#2E2B2C" font-family="sans-serif">COOLANT</text><path d="M200 53L248.0 53.0" stroke="#F56F11" stroke-width="4" fill="none" /><path d="M252.0 53.0L246.6 50.4L246.6 55.6Z" fill="#F56F11"/><text x="225" y="45" font-size="7" fill="#2E2B2C" font-family="sans-serif" text-anchor="middle" >heat</text><rect x="252" y="36" width="72" height="34" fill="none" stroke="#2E2B2C" stroke-width="1"/><text x="288.0" y="56.1" text-anchor="middle" font-size="9" fill="#2E2B2C" font-family="sans-serif">RADIATORS</text><path d="M324 53L372.0 53.0" stroke="#F56F11" stroke-width="4" fill="none" /><path d="M376.0 53.0L370.6 50.4L370.6 55.6Z" fill="#F56F11"/><rect x="112" y="4" width="104" height="17" fill="#2E2B2C" stroke="#2E2B2C" stroke-width="1"/><text x="164.0" y="15.3" text-anchor="middle" font-size="8" fill="#fff" font-family="sans-serif">CONTROLLER</text><path d="M164 36V21" stroke="#2E2B2C" stroke-dasharray="3 2"/><text x="170" y="31" font-size="7" fill="#2E2B2C" font-family="sans-serif" text-anchor="start" >+4</text><path d="M112 12H40" stroke="#2E2B2C" fill="none"/><path d="M40 12L40.0 32.0" stroke="#2E2B2C" stroke-width="1.2" fill="none" /><path d="M40.0 36.0L42.6 30.6L37.4 30.6Z" fill="#2E2B2C"/><text x="74" y="9" font-size="7" fill="#2E2B2C" font-family="sans-serif" text-anchor="middle" >thrust given, +7</text><text x="288" y="82" font-size="7" fill="#2E2B2C" font-family="sans-serif" text-anchor="middle" >power to engines, +6 bit 0 boost</text></svg></div>
+</div>
+<div class="sheet s-ofs">
+<img class="mark" src="../../assets/corporations/ostrander/logo.svg" alt="">
+<h2><span class="toc-name">Ostrander Field Systems</span>Power and Field Equipment</h2>
+<p>Power plants (1B0h), shield generators (1C0h), cruise generators (220h) and interdictors (230h). The field coils of all of them are wound on veilite cores.</p>
+<div class="two"><div>
+<h3>Power Plants</h3>
+<div class="lead m"><span>PP-20</span><i></i><span>1 t</span></div>
+<div class="lead"><span>Output</span><i></i><span>20 MW</span></div>
+<div class="lead"><span>Each capacitor</span><i></i><span>30 MJ</span></div>
+<div class="lead m"><span>PP-200</span><i></i><span>10 t</span></div>
+<div class="lead"><span>Output</span><i></i><span>200 MW</span></div>
+<div class="lead"><span>Each capacitor</span><i></i><span>300 MJ</span></div>
+</div><div>
+<h3>Shield Generators</h3>
+<div class="lead m"><span>SG-150</span><i></i><span>0.5 t</span></div>
+<div class="lead"><span>Strength</span><i></i><span>150</span></div>
+<div class="lead"><span>Rebuilds, a second</span><i></i><span>8</span></div>
+<div class="lead m"><span>SG-1200</span><i></i><span>4 t</span></div>
+<div class="lead"><span>Strength</span><i></i><span>1,200</span></div>
+<div class="lead"><span>Rebuilds, a second</span><i></i><span>40</span></div>
+</div></div>
+<p>The heat a plant wastes is 35 parts in 100 of what it delivers. A shield takes 0.5 MJ from the systems capacitor for each point it rebuilds, and once collapsed starts again after 8 seconds.</p>
+<div style="margin-top:4px"><svg viewBox="0 0 390 96"><circle cx="38" cy="46" r="27" fill="none" stroke="#12382C" stroke-width="1.4"/><path d="M22 46q8 -17 16 0t16 0" fill="none" stroke="#B4652F" stroke-width="1.6"/><text x="38" y="87" font-size="8" fill="#12382C" font-family="Century Schoolbook, C059, Georgia, serif" text-anchor="middle" >Power plant</text><rect x="110" y="32" width="66" height="28" fill="none" stroke="#12382C" stroke-width="1"/><text x="143.0" y="49.0" text-anchor="middle" font-size="8.5" fill="#12382C" font-family="Century Schoolbook, C059, Georgia, serif">Distributor</text><path d="M65 46L106.0 46.0" stroke="#B4652F" stroke-width="1.2" fill="none" /><path d="M110.0 46.0L104.6 43.4L104.6 48.6Z" fill="#B4652F"/><path d="M176 46L218.7 16.3" stroke="#B4652F" stroke-width="1.2" fill="none" /><path d="M222.0 14.0L216.1 14.9L219.1 19.2Z" fill="#B4652F"/><path d="M224 5V23M229 5V23" stroke="#12382C" stroke-width="1.8"/><text x="238" y="17" font-size="8.5" fill="#12382C" font-family="Century Schoolbook, C059, Georgia, serif" text-anchor="start" >Systems: shield, jammer, scanner</text><path d="M176 46L218.0 46.0" stroke="#B4652F" stroke-width="1.2" fill="none" /><path d="M222.0 46.0L216.6 43.4L216.6 48.6Z" fill="#B4652F"/><path d="M224 37V55M229 37V55" stroke="#12382C" stroke-width="1.8"/><text x="238" y="49" font-size="8.5" fill="#12382C" font-family="Century Schoolbook, C059, Georgia, serif" text-anchor="start" >Engines: cooling, cruise generator</text><path d="M176 46L218.7 75.7" stroke="#B4652F" stroke-width="1.2" fill="none" /><path d="M222.0 78.0L219.1 72.8L216.1 77.1Z" fill="#B4652F"/><path d="M224 69V87M229 69V87" stroke="#12382C" stroke-width="1.8"/><text x="238" y="81" font-size="8.5" fill="#12382C" font-family="Century Schoolbook, C059, Georgia, serif" text-anchor="start" >Weapons: laser</text></svg></div>
+<div class="plate">Plate I. Distribution of power among the three capacitors.</div>
+<h3>Cruise Generators</h3>
+<table>
+<tr><th>Model</th><th>Thins the veil</th><th>Push</th><th>Power</th><th>Hydrogen</th><th>Spool-up</th><th>Weight</th></tr>
+<tr><td>G-1</td><td>33 times</td><td>3 MN</td><td>6 MW</td><td>8 t/h</td><td>4 s</td><td>1 t</td></tr>
+<tr><td>G-1S</td><td>33 times</td><td>1.5 MN</td><td>3.5 MW</td><td>5 t/h</td><td>4 s</td><td>0.7 t</td></tr>
+<tr><td>G-2S</td><td>33 times</td><td>1.5 MN</td><td>3.5 MW</td><td>5 t/h</td><td>2.5 s</td><td>0.7 t</td></tr>
+<tr><td>G-8</td><td>33 times</td><td>60 MN</td><td>6 MW</td><td>8 t/h</td><td>8 s</td><td>40 t</td></tr>
+<tr><td>G-05</td><td>12 times</td><td>0.15 MN</td><td>1.2 MW</td><td>none</td><td>6 s</td><td>0.15 t</td></tr>
+</table>
+<h3>Interdictor</h3>
+<div class="lead"><span>I-1, drawn from the systems capacitor</span><i></i><span>8 MW; 0.8 t</span></div>
+</div>
+<div class="sheet s-miltec">
+<div class="block"><div><img src="../../assets/corporations/miltec/logo.svg" alt=""></div><div><small>TITLE</small><h2><span class="toc-name">Miltec Industries</span>Sensors, electronic defence and weapons</h2></div><div><small>DOCUMENT</small>EQUIPMENT SPECIFICATION<small style="margin-top:5px">SHEET</small>1 OF 1</div></div>
+<div class="text">
+<h3>1. Scope</h3>
+<p>1.1 This specification covers the sensor suite, scanners, jammers, dispenser and hardpoint weapons fitted to ships.</p>
+<h3>2. Sensors and electronics</h3>
+<p>2.1 The SR-1 is one unit. It shall appear on the bus as three devices: radar (130h), warning receiver (170h) and radio (200h).</p>
+<table>
+<tr><th>Model</th><th>Port</th><th>Item</th><th>Performance</th><th>Weight</th></tr>
+<tr><td>SR-1</td><td>130h</td><td>Radar</td><td>Sweep 0.5 s; beam 2.5 deg; cell 15 m, 8 m/s</td><td>300 kg</td></tr>
+<tr><td></td><td>170h</td><td>Warning receiver</td><td>Bearing error 6 deg; motor plumes to 5 km</td><td></td></tr>
+<tr><td></td><td>200h</td><td>Radio</td><td>Transmits to 20 km</td><td></td></tr>
+<tr><td>CS-1</td><td>240h</td><td>Cargo scanner</td><td>Reads in 15 s, to 8 km; 0.3 MW</td><td>60 kg</td></tr>
+<tr><td>CS-2</td><td>240h</td><td>Cargo scanner</td><td>Reads in 8 s, to 15 km; 0.5 MW</td><td>80 kg</td></tr>
+<tr><td>NJ-1</td><td>1E0h</td><td>Jammer</td><td>Noise, all round; 0.6 MW</td><td>100 kg</td></tr>
+<tr><td>NJ-2</td><td>1E0h</td><td>Jammer</td><td>Noise, all round or 60 deg beam; 1.0 MW</td><td>150 kg</td></tr>
+<tr><td>DJ-3</td><td>1E0h</td><td>Jammer</td><td>As NJ-2, and deception; 1.5 MW</td><td>180 kg</td></tr>
+<tr><td>DSP-1</td><td>180h</td><td>Dispenser</td><td>Chaff and flares; one of a kind each 0.25 s</td><td>100 kg</td></tr>
+</table>
+<h3>3. Weapons</h3>
+<div class="duo"><div>
+<p>3.1 Weapons mount on hardpoints and may be changed at a station. Programs shall look for them again after a refit.</p>
+<p>3.2 Characteristics shall be as tabulated.</p>
+<table>
+<tr><th>Item</th><th>LSR-1</th><th>GUN-1</th></tr>
+<tr><td>Port</td><td>190h</td><td>140h</td></tr>
+<tr><td>Type</td><td>Pulse laser</td><td>Cannon</td></tr>
+<tr><td>Mount</td><td>Fixed</td><td>Gimbal</td></tr>
+<tr><td>Rate</td><td>5 /s</td><td>10 /s</td></tr>
+<tr><td>Velocity</td><td>5,000 m/s</td><td>1,200 m/s</td></tr>
+<tr><td>Dispersion</td><td>0.2 mrad</td><td>0.8 mrad</td></tr>
+<tr><td>Supply</td><td>0.7 MJ/pulse</td><td>500 rounds</td></tr>
+<tr><td>Servo rate</td><td>---</td><td>150 deg/s</td></tr>
+<tr><td>Weight</td><td>500 kg</td><td>1,500 kg</td></tr>
+</table>
+<p style="margin-top:6px">3.3 The PYL-1 pylon (250 kg) carries missiles for the launcher (160h).</p>
+</div><div><svg viewBox="0 0 108 172"><g fill="#e3e6ef" stroke="#0D2261" stroke-width=".8"><path d="M50 52L56.6 89.4A38 38 0 1 0 43.4 89.4Z"/><path d="M26 140L71.8 144.0A46 46 0 0 0 30.0 94.2Z"/></g><text x="54" y="8" font-size="6.5" fill="#0D2261" font-family="Courier New, monospace" text-anchor="middle" >AZIMUTH</text><text x="31" y="46" font-size="8" fill="#DA0511" font-family="Courier New, monospace" text-anchor="middle" >&#177;170</text><text x="80" y="98" font-size="6.5" fill="#0D2261" font-family="Courier New, monospace" text-anchor="middle" >ELEVATION</text><text x="42" y="128" font-size="6.5" fill="#DA0511" font-family="Courier New, monospace" text-anchor="middle" >+85 -5</text><path d="M50 52V9" stroke="#DA0511" stroke-width=".8"/><path d="M26 140H78" stroke="#DA0511" stroke-width=".8" stroke-dasharray="3 2"/><text x="54" y="164" font-size="6" fill="#0D2261" font-family="Courier New, monospace" text-anchor="middle" >GUN-1, DEGREES</text></svg></div></div>
+</div></div>
+<div class="sheet s-tritone">
+<div class="top"><img src="../../assets/corporations/tritone/logo.svg" alt=""><h2><span class="toc-name">Tritone Microsystems</span>display cards<br>150h</h2></div>
+<div class="bars"><i style="background:#D8203C"></i><i style="background:#F2A900"></i><i style="background:#0091B3"></i></div>
+<div class="models"><div><b style="color:#D8203C">DC-3</b>Text and graphics modes, two bits a pixel. The processor writes every pixel.</div><div><b style="color:#0091B3">DC-16</b>The DC-3's modes and a drawing processor, which rasterizes display lists in 16 colours. DC-3 programs run on it unchanged.</div></div>
+<h3>side by side</h3>
+<table>
+<tr><th></th><th>DC-3</th><th>DC-16</th></tr>
+<tr><td>Version (150h+1)</td><td>4</td><td>5</td></tr>
+<tr><td>Largest screen</td><td>320 x 200</td><td>640 x 480</td></tr>
+<tr><td>Colours</td><td>3 and the ground</td><td>16</td></tr>
+<tr><td>Mode 0, text</td><td>yes</td><td>yes</td></tr>
+<tr><td>Mode 1, graphics</td><td>yes</td><td>yes</td></tr>
+<tr><td>Mode 2, display list</td><td>no</td><td>yes</td></tr>
+<tr><td>Weight</td><td>12 kg</td><td>15 kg</td></tr>
+</table>
+<h3>how a list reaches the screen</h3>
+<svg viewBox="0 0 390 84"><rect x="2" y="22" width="74" height="36" fill="#D8203C" stroke="#D8203C" stroke-width="1"/><text x="39.0" y="38.0" text-anchor="middle" font-size="8" fill="#fff" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">Processor</text><text x="39.0" y="47.6" text-anchor="middle" font-size="8" fill="#fff" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">writes the list</text><path d="M76 40L100.0 40.0" stroke="#20201E" stroke-width="1.2" fill="none" /><path d="M104.0 40.0L98.6 37.4L98.6 42.6Z" fill="#20201E"/><rect x="104" y="22" width="82" height="36" fill="#F2A900" stroke="#F2A900" stroke-width="1"/><text x="145.0" y="38.0" text-anchor="middle" font-size="8" fill="#20201E" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">Screen memory</text><text x="145.0" y="47.6" text-anchor="middle" font-size="8" fill="#20201E" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">D000h</text><path d="M186 40L210.0 40.0" stroke="#20201E" stroke-width="1.2" fill="none" /><path d="M214.0 40.0L208.6 37.4L208.6 42.6Z" fill="#20201E"/><rect x="214" y="22" width="88" height="36" fill="#0091B3" stroke="#0091B3" stroke-width="1"/><text x="258.0" y="38.0" text-anchor="middle" font-size="8" fill="#fff" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">Drawing processor</text><text x="258.0" y="47.6" text-anchor="middle" font-size="8" fill="#fff" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif">reads the list</text><path d="M302 40L326.0 40.0" stroke="#20201E" stroke-width="1.2" fill="none" /><path d="M330.0 40.0L324.6 37.4L324.6 42.6Z" fill="#20201E"/><rect x="330" y="20" width="56" height="40" rx="7" fill="none" stroke="#20201E" stroke-width="1.4"/><text x="358" y="43" font-size="8" fill="#20201E" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif" text-anchor="middle" >Screen</text><path d="M145 58V74H358V60" fill="none" stroke="#20201E" stroke-width=".8" stroke-dasharray="3 2"/><text x="252" y="71" font-size="7" fill="#20201E" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif" text-anchor="middle" >modes 0 and 1: text, pixels</text></svg><div class="split"><div><h3>a list</h3>The first word of the screen's memory holds where the list starts; 0 leaves the screen dark. Write a new list beside the one on show, then change the word: the card never shows a half-built picture. Chapter 8 has all twelve commands.</div>
+<div><h3>&nbsp;</h3><pre>db 1, 10
+db 2
+dw 0, 0, 100, 50
+db 0</pre>Colour 10, a line, end.</div></div>
+</div>
+<h2>CucsiCorp</h2>
+<p>Ship computers. Both models have the same memory map, ports and interrupts, and run COS and its programs unchanged. The SC-186 also executes the 80186's additional instructions (Chapter 1).</p>
+<h3>Ship computers</h3>
+<table class="ref">
+<tr><th>Model</th><th>Processor</th><th>Clock</th><th>Instructions a second</th></tr>
+<tr><td>SC-5</td><td>8086</td><td>4.77 MHz</td><td>400,000</td></tr>
+<tr><td>SC-186</td><td>80186</td><td>10 MHz</td><td>1,600,000</td></tr>
+</table>
+</section>
+
+<!-- ================================================================== -->
 <!-- QUICK REFERENCE                                                      -->
 <!-- ================================================================== -->
 
@@ -1161,6 +1432,26 @@ msg_no_device   db 'COOL: no heat sink launcher on the bus.', 13, 10, '$'</pre>
 // Pagination: flows the sections of #source into 7 x 9 inch pages, with
 // chapter-page numbers, running heads, tabs and a table of contents.
 // ---------------------------------------------------------------------
+// Who makes the ship's devices: their logo (or their name set in type) and their colour
+const MAKERS = {
+  hkp:     { name: "Halvorsen-Kessler Propulsion", logo: "../../assets/corporations/hkp/logo.svg", colour: "#F56F11" },
+  miltec:  { name: "Miltec Industries", logo: "../../assets/corporations/miltec/logo.svg", colour: "#0D2261" },
+  ofs:     { name: "Ostrander Field Systems", logo: "../../assets/corporations/ostrander/logo.svg", colour: "#B4652F" },
+  tritone: { name: "Tritone Microsystems", logo: "../../assets/corporations/tritone/logo.svg", colour: "#0091B3" },
+  cucsi:   { name: "CucsiCorp", colour: "#0B1B2B" },
+  drydock: { name: "Drydock Yards", colour: "#161616" },
+};
+const signature = m => m.logo ? '<img alt="' + m.name + '" src="' + m.logo + '">' : '<span class="wordmark">' + m.name + "</span>";
+for (const by of document.querySelectorAll(".by")) {
+  const m = MAKERS[by.dataset.maker];
+  by.style.borderColor = m.colour;
+  by.innerHTML = '<span class="logo">' + signature(m) + "</span><span>" + by.innerHTML + "</span>";
+}
+for (const head of document.querySelectorAll(".maker-head")) {
+  head.innerHTML = signature(MAKERS[head.dataset.maker]);
+  head.style.borderColor = MAKERS[head.dataset.maker].colour;
+}
+
 const book = document.getElementById("book");
 const src = document.getElementById("source");
 const pages = [];
@@ -1187,7 +1478,7 @@ function blankPage(chap) {
 }
 const bodyOf = p => p.querySelector(".body");
 const fits = b => b.scrollHeight <= b.clientHeight + 1;
-const isHead = el => /^(H[1-4]|DT)$/.test(el.tagName) || el.classList.contains("fnhead");
+const isHead = el => /^(H[1-4]|DT)$/.test(el.tagName) || ["fnhead", "by", "maker-head"].some(c => el.classList.contains(c));
 
 let cur = null;
 function startPage(opts) { cur = newPage(opts); return cur; }
@@ -1304,7 +1595,8 @@ const frontOf = kind => front.find(s => s.dataset.kind === kind);
 const cover = startPage({ kind: "cover" });
 cover.classList.add("cover", "plain");
 bodyOf(cover).innerHTML =
-  '<div class="maker">STUBCORP</div><div class="titles"><div class="t1">Ship Systems</div><div class="t2">Technical Reference</div></div>';
+  '<div class="maker">DRYDOCK YARDS</div><div class="titles"><div class="t1">Ship Systems</div><div class="t2">Technical Reference</div></div>' +
+  '<div class="makers">' + ["hkp", "miltec", "ofs", "tritone"].map(m => "<div>" + signature(MAKERS[m]) + "</div>").join("") + "</div>";
 flowSection(frontOf("notice"), { kind: "notice" });
 
 // ---------- the chapters: their page numbers do not depend on the front matter ----------
@@ -1375,7 +1667,7 @@ for (const p of moved) book.insertBefore(p, anchor);
 pages.splice(frontStart, 0, ...moved);
 
 // ---------- sides, heads, feet, tabs ----------
-const tabOrder = ["1", "2", "3", "4", "5", "6", "7", "A", "B", "C"];
+const tabOrder = ["1", "2", "3", "4", "5", "6", "7", "8", "A", "B", "C"];
 pages.forEach((p, i) => {
   p.classList.remove("odd", "even");
   p.classList.add(i % 2 === 0 ? "odd" : "even");

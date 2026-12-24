@@ -133,6 +133,8 @@ public sealed class CargoShipRecord : ICrewed
     }
     /// <summary>Where it is going, and the universe times it left and gets there.</summary>
     public string Going { get; set; } = "";
+    /// <summary>Which way it takes there, where there is more than one ("": the shortest; see <see cref="StationBook.Way(string, string, string)"/>).</summary>
+    public string Via { get; set; } = "";
     public double Left { get; set; }
     public double Arrives { get; set; }
     /// <summary>The ship it goes with (an escort).</summary>
@@ -237,7 +239,16 @@ public sealed class ShipOrderRecord
     public Dictionary<string, string> Fittings { get; set; } = new();
     /// <summary>A pilot ordered it for themselves: it comes with nobody aboard, and waits for them at the yard.</summary>
     public bool Private { get; set; }
-    /// <summary>The universe time it will be ready (0: not started: waiting for materials or money).</summary>
+    /// <summary>What the yard has put aside for it so far: tonnes of each good, and pieces of each part by its id.</summary>
+    public Dictionary<string, double> Laid { get; set; } = new();
+    public Dictionary<string, int> Got { get; set; } = new();
+    /// <summary>What that cost the yard (parts) or was worth in its market (goods).</summary>
+    public double Cost { get; set; }
+    /// <summary>The universe time the last part bought for it gets to the yard.</summary>
+    public double PartsDue { get; set; }
+    /// <summary>What it is short of, for whoever ordered it ("": nothing).</summary>
+    public string Lacks { get; set; } = "";
+    /// <summary>The universe time it will be ready (0: not started: waiting for materials, parts or money).</summary>
     public double Ready { get; set; }
 }
 

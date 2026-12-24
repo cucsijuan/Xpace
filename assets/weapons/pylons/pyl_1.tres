@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1_spec")
+Mass = 250.0
 Model = "PYL-1"
 Price = 600
 Scene = ExtResource("2_scene")

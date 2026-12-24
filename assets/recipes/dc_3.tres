@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://scripts/World/Recipe.cs" id="1_recipe"]
 [ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="2_part"]
-[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="3_output"]
-[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="in_0"]
-[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="in_1"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="output"]
+[ext_resource type="Resource" path="res://assets/goods/chips.tres" id="chips"]
+[ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="electronics"]
 
-[sub_resource type="Resource" id="Part_0"]
+[sub_resource type="Resource" id="part_chips"]
 script = ExtResource("2_part")
-Item = ExtResource("in_0")
-Amount = 0.2
+Item = ExtResource("chips")
+Amount = 0.005
 
-[sub_resource type="Resource" id="Part_1"]
+[sub_resource type="Resource" id="part_electronics"]
 script = ExtResource("2_part")
-Item = ExtResource("in_1")
-Amount = 0.2
+Item = ExtResource("electronics")
+Amount = 0.007
 
 [resource]
 script = ExtResource("1_recipe")
-Output = ExtResource("3_output")
-Inputs = [SubResource("Part_0"), SubResource("Part_1")]
+Output = ExtResource("output")
+Inputs = Array[ExtResource("2_part")]([SubResource("part_chips"), SubResource("part_electronics")])

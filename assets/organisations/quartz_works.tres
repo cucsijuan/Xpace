@@ -11,5 +11,5 @@ Name = "Quartz Works"
 Kind = "Electronics company"
 About = ""
 Personality = ExtResource("2_p")
-StartingCredits = 500000
+StartingCredits = 900000
 Livery = ExtResource("livery")

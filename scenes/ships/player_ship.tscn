@@ -56,6 +56,9 @@
 [ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="scanner_cs1"]
 [ext_resource type="Script" path="res://scripts/Cockpit/ComputerSpeaker.cs" id="speaker"]
 [ext_resource type="PackedScene" path="res://scenes/cockpits/pilot.tscn" id="pilot_scene"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="spec_pp20"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="spec_sg150"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="spec_sr1"]
 
 [sub_resource type="SphereMesh" id="ShieldSphere"]
 radius = 1.0
@@ -109,6 +112,7 @@ Screens = Array[ExtResource("19_screen")]([ExtResource("20_radar"), ExtResource(
 [node name="Radar" type="Node3D" parent="Sensors" unique_id=720871894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -5)
 script = ExtResource("13_radar")
+Spec = ExtResource("spec_sr1")
 TrackOriginPath = NodePath("../../Exterior/Spine")
 EmitterPath = NodePath("Emitter")
 
@@ -161,6 +165,7 @@ Spec = ExtResource("68_dj3")
 
 [node name="Rwr" type="Node3D" parent="Sensors" unique_id=1738774826]
 script = ExtResource("28_rwr")
+Spec = ExtResource("spec_sr1")
 
 [node name="RwrTone" type="AudioStreamPlayer" parent="Sensors/Rwr" unique_id=727146807]
 script = ExtResource("31_rwr_tone")
@@ -168,6 +173,7 @@ script = ExtResource("31_rwr_tone")
 [node name="Radio" type="Node3D" parent="Sensors" unique_id=586291882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1)
 script = ExtResource("80_radio")
+Spec = ExtResource("spec_sr1")
 PilotsName = true
 
 [node name="RadioVoice" type="AudioStreamPlayer" parent="Sensors/Radio" unique_id=152962600]
@@ -188,9 +194,11 @@ script = ExtResource("pilot_place")
 
 [node name="Power" type="Node" parent="Systems" unique_id=1962482993]
 script = ExtResource("60_power")
+Spec = ExtResource("spec_pp20")
 
 [node name="Shield" type="Node" parent="Systems" unique_id=449058895]
 script = ExtResource("61_shield")
+Spec = ExtResource("spec_sg150")
 Bubble = NodePath("../../Effects/ShieldBubble")
 
 [node name="ShieldBubble" type="MeshInstance3D" parent="Effects" unique_id=153458227]

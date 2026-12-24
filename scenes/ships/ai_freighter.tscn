@@ -41,6 +41,9 @@
 [ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="scanner_cs1"]
 [ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="spec_dispenser"]
 [ext_resource type="Script" path="res://scripts/OnFoot/WalkSurface.cs" id="walk_surface"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="spec_pp20"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="spec_sg150"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="spec_sr1"]
 
 [sub_resource type="SphereMesh" id="ShieldSphere"]
 radius = 1.0
@@ -77,9 +80,11 @@ Spec = ExtResource("47_d50")
 
 [node name="Power" type="Node" parent="Systems" unique_id=200629888]
 script = ExtResource("40_power")
+Spec = ExtResource("spec_pp20")
 
 [node name="Shield" type="Node" parent="Systems" unique_id=31140278]
 script = ExtResource("41_shield")
+Spec = ExtResource("spec_sg150")
 Bubble = NodePath("../../Effects/ShieldBubble")
 
 [node name="Heat" type="Node" parent="Systems" unique_id=219661277]
@@ -90,6 +95,7 @@ script = ExtResource("42_heat")
 [node name="Radar" type="Node3D" parent="Sensors" unique_id=1791964588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -5.8)
 script = ExtResource("15_radar")
+Spec = ExtResource("spec_sr1")
 TrackOriginPath = NodePath("../../Weapons/Laser")
 EmitterPath = NodePath("Emitter")
 
@@ -109,10 +115,12 @@ Spec = ExtResource("45_nj2")
 
 [node name="Rwr" type="Node3D" parent="Sensors" unique_id=757701966]
 script = ExtResource("21_rwr")
+Spec = ExtResource("spec_sr1")
 
 [node name="Radio" type="Node3D" parent="Sensors" unique_id=1935433609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1)
 script = ExtResource("49_radio")
+Spec = ExtResource("spec_sr1")
 
 [node name="Weapons" type="Node3D" parent="." unique_id=1345852230]
 

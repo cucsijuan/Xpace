@@ -63,6 +63,7 @@ public partial class SuppliesTest : Node
         ship.Home = alpha.Id;
         ship.Dock = ship.Pad = 0;
         ship.Arrives = state.Clock;
+        CargoShips.Bring(state, quartz, universe.Account);
         long money = universe.Account(owner).Credits;
         stock = stores.Stock[spec.Id];
         double metals = stores.Stock["metals"];
@@ -173,8 +174,11 @@ public partial class SuppliesTest : Node
         Hours(nature.GrowAfterHours * 5, true, true);
         Check($"up to its limit ({record.ExtraShips} of {nature.MostExtraShips})", record.ExtraShips == nature.MostExtraShips);
         record.ExtraShips = 0;
-        ((OrganisationRecord)Account(owner)).Credits = 1000;
-        Hours(nature.GrowAfterHours * 2, true, true);
+        for (int hour = 0; hour < nature.GrowAfterHours * 2; hour++)
+        {
+            ((OrganisationRecord)Account(owner)).Credits = 1000;
+            Hours(1, true, true);
+        }
         Check("without money to spare it doesn't", record.ExtraShips == 0);
     }
 

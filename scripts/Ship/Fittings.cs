@@ -40,6 +40,13 @@ public static class Fittings
     /// <summary>A model that goes on a hardpoint (a laser, a turret, a pylon) or in a socket (a computer, a display card), not into a rack.</summary>
     public static bool IsPiece(Resource model) => model is LaserSpec or TurretSpec or PylonSpec or Xpace.Computer.ComputerSpec or DisplayCardSpec;
 
+    /// <summary>
+    /// A part a yard builds into a ship (an engine, a power plant, a radar), sold by its maker to yards: nobody buys one
+    /// over a counter and carries it off. Fitting another afterwards is a yard's work too.
+    /// </summary>
+    public static bool IsBuiltIn(Resource model) => model is EngineSpec or ThrusterSpec or GeneratorSpec or PowerPlantSpec or ShieldSpec
+        or SensorSpec or JammerSpec or ScannerSpec or InterdictorSpec or DispenserSpec;
+
     /// <summary>The hardpoints of <paramref name="hull"/>, read from its exterior scene (<see cref="ShipSpec.Exterior"/>; none without one).</summary>
     public static HardpointPlace[] Places(ShipSpec hull)
     {

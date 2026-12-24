@@ -6,10 +6,12 @@ namespace Xpace.Ship;
 /// A model of countermeasure dispenser (a .tres per model, in assets/weapons/decoys): how much it holds and how it throws. What it throws is the chaff and flare scenes it is given.
 /// </summary>
 [GlobalClass]
-public partial class DispenserSpec : Resource
+public partial class DispenserSpec : Xpace.Space.Outfit
 {
-    /// <summary>The model's name, as a program or a fittings list shows it.</summary>
-    [Export] public string Model = "DSP";
+    public DispenserSpec() => Model = "DSP";
+
+    public override string About => "Countermeasures dispenser";
+    public override string Details => $"{Chaff} chaff, {Flares} flares";
 
     [ExportGroup("Magazine")]
     /// <summary>Bundles it holds.</summary>

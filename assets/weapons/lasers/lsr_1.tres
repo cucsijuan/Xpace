@@ -5,5 +5,6 @@
 
 [resource]
 script = ExtResource("1_spec")
+Mass = 500.0
 Scene = ExtResource("2_scene")
 Model = "LSR-1"

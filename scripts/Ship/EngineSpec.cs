@@ -15,9 +15,12 @@ namespace Xpace.Ship;
 /// sink + f heat (1 / radiators + 1 / core).
 /// </summary>
 [GlobalClass]
-public partial class EngineSpec : Resource
+public partial class EngineSpec : Xpace.Space.Outfit
 {
-    [Export] public string Model = "D-50";
+    public EngineSpec() => Model = "D-50";
+
+    public override string About => "Main engine";
+    public override string Details => $"{RatedThrust / 1000:N0} kN";
 
     /// <summary>The controller's firmware.</summary>
     [Export(PropertyHint.File, "*.bin")] public string FirmwarePath = "res://disks/engine.bin";

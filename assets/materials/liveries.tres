@@ -13,8 +13,12 @@
 [ext_resource type="Material" path="res://assets/materials/paint_free_3.tres" id="paint_free_3"]
 [ext_resource type="Material" path="res://assets/materials/paint_free_4.tres" id="paint_free_4"]
 [ext_resource type="Material" path="res://assets/materials/paint_free_5.tres" id="paint_free_5"]
+[ext_resource type="Material" path="res://assets/materials/paint_cucsicorp.tres" id="paint_cucsicorp"]
+[ext_resource type="Material" path="res://assets/materials/paint_tritone.tres" id="paint_tritone"]
+[ext_resource type="Material" path="res://assets/materials/paint_ostrander.tres" id="paint_ostrander"]
+[ext_resource type="Material" path="res://assets/materials/paint_stillwater.tres" id="paint_stillwater"]
 
 [resource]
 script = ExtResource("1_catalog")
-Paints = Array[Material]([ExtResource("paint_miltec"), ExtResource("paint_quartz"), ExtResource("paint_drydock"), ExtResource("paint_gates"), ExtResource("paint_hkp"), ExtResource("paint_miner"), ExtResource("paint_raider"), ExtResource("paint_free_1"), ExtResource("paint_free_2"), ExtResource("paint_free_3"), ExtResource("paint_free_4"), ExtResource("paint_free_5")])
+Paints = Array[Material]([ExtResource("paint_miltec"), ExtResource("paint_quartz"), ExtResource("paint_drydock"), ExtResource("paint_gates"), ExtResource("paint_hkp"), ExtResource("paint_miner"), ExtResource("paint_raider"), ExtResource("paint_free_1"), ExtResource("paint_free_2"), ExtResource("paint_free_3"), ExtResource("paint_free_4"), ExtResource("paint_free_5"), ExtResource("paint_cucsicorp"), ExtResource("paint_tritone"), ExtResource("paint_ostrander"), ExtResource("paint_stillwater")])
 Free = Array[Material]([ExtResource("paint_free_1"), ExtResource("paint_free_2"), ExtResource("paint_free_3"), ExtResource("paint_free_4"), ExtResource("paint_free_5")])

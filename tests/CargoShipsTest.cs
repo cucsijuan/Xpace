@@ -33,7 +33,7 @@ public partial class CargoShipsTest : Node
     {
         var map = GD.Load<SectorMap>("res://assets/sectors/map.tres");
         StationBook book = StationBook.Read(map);
-        Check($"the book has the stations and the gates ({string.Join(", ", book.Stations.Select(s => s.Id))})", book.Stations.Count == 5 && book.Gates.Count == 4);
+        Check($"the book has the stations and the gates ({string.Join(", ", book.Stations.Select(s => s.Id))})", book.Stations.Count == 10 && book.Gates.Count == 8);
         StationBook.Station first = book.Find("ALPHA"), kestrel = book.Find("DRYDOCK"), quartz = book.Find("QUARTZ");
         Check("there is a way across the gate, and none is needed inside a sector",
               book.Way(first.Sector, kestrel.Sector)?.Count == 1 && book.Way(first.Sector, quartz.Sector)?.Count == 0);
@@ -67,7 +67,7 @@ public partial class CargoShipsTest : Node
         }
         Check("all the owners gain, or at least hold, with their ships at work", owners.Values.All(o => o.Credits >= OrganisationCatalog.Find(o.Id).StartingCredits));
         List<CargoShipRecord> haulers = state.CargoShips.Values.Where(s => !Xpace.World.ResourceCache.Load<ShipModel>(s.Model).Scout).ToList();
-        Check($"the fleets are mustered ({haulers.Count} ships and {state.CargoShips.Count - haulers.Count} scouts, owned as their stations)", haulers.Count == 9 && state.CargoShips.Count == 13 && state.CargoShips.Values.All(s => s.Owner == book.Find(s.Home).Owner));
+        Check($"the fleets are mustered ({haulers.Count} ships and {state.CargoShips.Count - haulers.Count} scouts, owned as their stations)", haulers.Count == book.Stations.Sum(s => s.Fleet.Where(f => !f.Model.Scout && !f.WhenThreatened).Sum(f => f.Count)) && state.CargoShips.Values.All(s => s.Owner == book.Find(s.Home).Owner));
         Check("all the cargo ships have worked", haulers.All(s => s.Delivered > 0));
         Check("the gates took their tolls", owners["gate_authority"].Credits > OrganisationCatalog.Find("gate_authority").StartingCredits);
         Check("nobody is ruined", owners.Values.All(o => o.Credits > 0));
@@ -92,7 +92,8 @@ public partial class CargoShipsTest : Node
         Check($"its owner orders another from the yard ({order?.Id} at {order?.Yard}, ready in {(order?.Ready - state.Clock) / 3600:0.0} h)", order is { Yard: "DRYDOCK" } && order.Ready > state.Clock);
         Check($"what the buyer fits is bought from who makes it ({order?.Fittings.Count} pieces, the factory there at work)", order?.Fittings.Count > 0);
         string replacement = order?.Id;
-        double hours = model.BuildHours;
+        // The parts take a while to come in
+        double hours = model.BuildHours + 2;
         for (; state.Clock < started + (hours + 2) * 3600; state.Clock += StepSeconds)
             CargoShips.Tick(state, book, id => Account(state, owners, id));
         Check($"built, it is there ({state.CargoShips.Count} ships)", replacement != null && state.CargoShips.ContainsKey(replacement) && state.ShipOrders.Count == 0);

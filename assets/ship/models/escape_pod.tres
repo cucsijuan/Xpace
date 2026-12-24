@@ -5,6 +5,11 @@
 [ext_resource type="Resource" path="res://assets/ship/engines/engine_p6.tres" id="3_engine"]
 [ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="4_generator"]
 [ext_resource type="PackedScene" path="res://scenes/ships/escape_pod.tscn" id="5_scene"]
+[ext_resource type="Script" path="res://scripts/Space/Outfit.cs" id="outfit"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="sr1"]
+[ext_resource type="Resource" path="res://assets/ship/computers/computer_sc5.tres" id="sc5"]
+[ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc3.tres" id="dc3"]
+[ext_resource type="Resource" path="res://assets/recipes/escape_pod.tres" id="6_recipe"]
 
 [resource]
 script = ExtResource("1_model")
@@ -15,3 +20,6 @@ Generator = ExtResource("4_generator")
 Scene = ExtResource("5_scene")
 Pod = true
 HandlingSeconds = 60.0
+Recipe = ExtResource("6_recipe")
+BuildFee = 4000
+Equipment = Array[ExtResource("outfit")]([ExtResource("sr1"), ExtResource("sc5"), ExtResource("dc3")])

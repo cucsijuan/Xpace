@@ -73,46 +73,22 @@
 [ext_resource type="Resource" path="res://assets/recipes/dc_3.tres" id="recipe_dc_3"]
 [ext_resource type="Resource" path="res://assets/ship/displays/cards/card_dc16.tres" id="33_dc_16"]
 [ext_resource type="Resource" path="res://assets/recipes/dc_16.tres" id="recipe_dc_16"]
-
-[sub_resource type="Resource" id="Works_sc_5"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_sc_5")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="Arms_sc_5"]
-script = ExtResource("33_outfit")
-Item = ExtResource("33_sc_5")
-Stock = 1
-
-[sub_resource type="Resource" id="Works_sc_186"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_sc_186")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="Arms_sc_186"]
-script = ExtResource("33_outfit")
-Item = ExtResource("33_sc_186")
-Stock = 1
-
-[sub_resource type="Resource" id="Works_dc_3"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_dc_3")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="Arms_dc_3"]
-script = ExtResource("33_outfit")
-Item = ExtResource("33_dc_3")
-Stock = 1
-
-[sub_resource type="Resource" id="Works_dc_16"]
-script = ExtResource("factory_line")
-Recipe = ExtResource("recipe_dc_16")
-PerHour = 0.25
-
-[sub_resource type="Resource" id="Arms_dc_16"]
-script = ExtResource("33_outfit")
-Item = ExtResource("33_dc_16")
-Stock = 1
+[ext_resource type="Resource" path="res://assets/recipes/sensors_sr1.tres" id="x_recipe_sensors_sr1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/jammer_nj1.tres" id="x_recipe_jammer_nj1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/jammer_nj2.tres" id="x_recipe_jammer_nj2_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/jammer_dj3.tres" id="x_recipe_jammer_dj3_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/scanner_cs1.tres" id="x_recipe_scanner_cs1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/scanner_cs2.tres" id="x_recipe_scanner_cs2_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/dispenser_1.tres" id="x_recipe_dispenser_1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="x_sensors_sr1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_nj1.tres" id="x_jammer_nj1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_nj2.tres" id="x_jammer_nj2_tres"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_dj3.tres" id="x_jammer_dj3_tres"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="x_scanner_cs1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs2.tres" id="x_scanner_cs2_tres"]
+[ext_resource type="Resource" path="res://assets/weapons/decoys/dispenser_1.tres" id="x_dispenser_1_tres"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
 
 [sub_resource type="Resource" id="Works_hydrogen"]
 script = ExtResource("factory_line")
@@ -122,12 +98,12 @@ PerHour = 110.0
 [sub_resource type="Resource" id="Works_machinery"]
 script = ExtResource("factory_line")
 Recipe = ExtResource("recipe_machinery")
-PerHour = 15.0
+PerHour = 8.0
 
 [sub_resource type="Resource" id="Works_electronics"]
 script = ExtResource("factory_line")
 Recipe = ExtResource("recipe_electronics")
-PerHour = 10.0
+PerHour = 6.0
 
 [sub_resource type="Resource" id="Works_msl_1"]
 script = ExtResource("factory_line")
@@ -288,11 +264,94 @@ Stock = 150
 script = ExtResource("31_market_good")
 Good = ExtResource("32_electronics")
 Stock = 80
+Uses = 2.0
 
 [sub_resource type="Resource" id="Market_hydrogen"]
 script = ExtResource("31_market_good")
 Good = ExtResource("32_hydrogen")
 Stock = 400
+
+[sub_resource type="Resource" id="Alpha_works_sensors_sr1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_sensors_sr1_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Alpha_works_jammer_nj1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_jammer_nj1_tres")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="Alpha_works_jammer_nj2"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_jammer_nj2_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Alpha_works_jammer_dj3"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_jammer_dj3_tres")
+PerHour = 0.2
+
+[sub_resource type="Resource" id="Alpha_works_scanner_cs1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_scanner_cs1_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Alpha_works_scanner_cs2"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_scanner_cs2_tres")
+PerHour = 0.2
+
+[sub_resource type="Resource" id="Alpha_works_dispenser_1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_dispenser_1_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Alpha_sells_sensors_sr1"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_sensors_sr1_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Alpha_sells_jammer_nj1"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_jammer_nj1_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Alpha_sells_jammer_nj2"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_jammer_nj2_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Alpha_sells_jammer_dj3"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_jammer_dj3_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Alpha_sells_scanner_cs1"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_scanner_cs1_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Alpha_sells_scanner_cs2"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_scanner_cs2_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Alpha_sells_dispenser_1"]
+script = ExtResource("33_outfit")
+Item = ExtResource("x_dispenser_1_tres")
+Stock = 4
+
+[sub_resource type="Resource" id="Alpha_coils"]
+script = ExtResource("31_market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 12
+Uses = 0.6
+
+[sub_resource type="Resource" id="Alpha_optics"]
+script = ExtResource("31_market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 20
+Uses = 0.5
 
 [node name="SyntyStation" type="Node3D"]
 
@@ -376,9 +435,9 @@ Voices = Array[ExtResource("20_voice_pack")]([ExtResource("16_voice_f1"), ExtRes
 
 [node name="Market" type="Node" parent="."]
 script = ExtResource("30_market")
-Goods = Array[ExtResource("31_market_good")]([SubResource("Market_energy"), SubResource("Market_water"), SubResource("Market_food"), SubResource("Market_iron"), SubResource("Market_medicines"), SubResource("Market_metals"), SubResource("Market_machinery"), SubResource("Market_chips"), SubResource("Market_copper"), SubResource("Market_electronics"), SubResource("Market_hydrogen")])
-Outfits = Array[ExtResource("33_outfit")]([SubResource("Arms_msl"), SubResource("Arms_ir"), SubResource("Arms_ir2"), SubResource("Arms_ir3"), SubResource("Arms_chaff"), SubResource("Arms_flare"), SubResource("Arms_rounds"), SubResource("Arms_lsr"), SubResource("Arms_gun"), SubResource("Arms_pyl"), SubResource("Arms_sc_5"), SubResource("Arms_sc_186"), SubResource("Arms_dc_3"), SubResource("Arms_dc_16")])
-Factories = Array[ExtResource("factory_line")]([SubResource("Market_works_solar"), SubResource("Works_hydrogen"), SubResource("Works_machinery"), SubResource("Works_electronics"), SubResource("Works_msl_1"), SubResource("Works_ir_1"), SubResource("Works_ir_2"), SubResource("Works_ir_3"), SubResource("Works_chaff_1"), SubResource("Works_flare_1"), SubResource("Works_lsr_1"), SubResource("Works_gun_1"), SubResource("Works_pyl_1"), SubResource("Works_rounds_1"), SubResource("Works_sc_5"), SubResource("Works_sc_186"), SubResource("Works_dc_3"), SubResource("Works_dc_16")])
+Goods = Array[ExtResource("31_market_good")]([SubResource("Market_energy"), SubResource("Alpha_coils"), SubResource("Alpha_optics"), SubResource("Market_water"), SubResource("Market_food"), SubResource("Market_iron"), SubResource("Market_medicines"), SubResource("Market_metals"), SubResource("Market_machinery"), SubResource("Market_chips"), SubResource("Market_copper"), SubResource("Market_electronics"), SubResource("Market_hydrogen")])
+Outfits = Array[ExtResource("33_outfit")]([SubResource("Arms_msl"), SubResource("Arms_ir"), SubResource("Arms_ir2"), SubResource("Arms_ir3"), SubResource("Arms_chaff"), SubResource("Arms_flare"), SubResource("Arms_rounds"), SubResource("Arms_lsr"), SubResource("Arms_gun"), SubResource("Alpha_sells_sensors_sr1"), SubResource("Alpha_sells_jammer_nj1"), SubResource("Alpha_sells_jammer_nj2"), SubResource("Alpha_sells_jammer_dj3"), SubResource("Alpha_sells_scanner_cs1"), SubResource("Alpha_sells_scanner_cs2"), SubResource("Alpha_sells_dispenser_1"), SubResource("Arms_pyl")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Market_works_solar"), SubResource("Works_hydrogen"), SubResource("Works_machinery"), SubResource("Works_electronics"), SubResource("Works_msl_1"), SubResource("Works_ir_1"), SubResource("Works_ir_2"), SubResource("Works_ir_3"), SubResource("Works_chaff_1"), SubResource("Works_flare_1"), SubResource("Works_lsr_1"), SubResource("Works_gun_1"), SubResource("Alpha_works_sensors_sr1"), SubResource("Alpha_works_jammer_nj1"), SubResource("Alpha_works_jammer_nj2"), SubResource("Alpha_works_jammer_dj3"), SubResource("Alpha_works_scanner_cs1"), SubResource("Alpha_works_scanner_cs2"), SubResource("Alpha_works_dispenser_1"), SubResource("Works_pyl_1"), SubResource("Works_rounds_1")])
 
 [node name="Lockers" type="Node" parent="."]
 script = ExtResource("40_lockers")

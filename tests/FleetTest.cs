@@ -75,7 +75,7 @@ public partial class FleetTest : Node
         Run(2);
         FleetView view = Ask();
         Check($"a ship in the sector is heard at once ({string.Join(", ", view.Ships.Select(s => s.Id))})", view.Ships.Count == 1 && view.Ships[0].Id == "N-1" && view.Ships[0].Age < 2 && view.Ships[0].Report.Pilot == "Hand N-1");
-        Check($"the map has the stations, gates and beacons ({view.Places.Count})", view.Places.Count == _book.Stations.Count + _book.Gates.Count + _book.Beacons.Count && view.Sectors.Count == 3);
+        Check($"the map has the stations, gates and beacons ({view.Places.Count})", view.Places.Count == _book.Stations.Count + _book.Gates.Count + _book.Beacons.Count && view.Sectors.Count == 4);
         Run(relay);
         view = Ask();
         FleetShip there = view.Ships.FirstOrDefault(s => s.Id == "F-1");

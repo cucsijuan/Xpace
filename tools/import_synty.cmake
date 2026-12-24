@@ -103,6 +103,11 @@ set(TEXTURES
   Alts/PolygonSciFiSpace_Texture_01_B
   Alts/PolygonSciFiSpace_Texture_03_B
   Alts/PolygonSciFiSpace_Texture_02_C
+  Alts/PolygonSciFiSpace_Texture_01_E
+  Alts/PolygonSciFiSpace_Texture_04_F
+  Alts/PolygonSciFiSpace_Texture_03_C
+  Alts/PolygonSciFiSpace_Texture_03_E
+  Alts/PolygonSciFiSpace_Texture_04_D
   PolygonSciFiSpace_Ship_Mask_Station_01
   PolygonSciFiSpace_Signs_Texture_01_A
   FX_Textures/Gradient_Boost

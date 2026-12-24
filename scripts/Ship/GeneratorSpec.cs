@@ -7,9 +7,12 @@ namespace Xpace.Ship;
 /// anywhere: it is where its push meets the veil it has thinned.
 /// </summary>
 [GlobalClass]
-public partial class GeneratorSpec : Resource
+public partial class GeneratorSpec : Xpace.Space.Outfit
 {
-    [Export] public string Model = "G-1";
+    public GeneratorSpec() => Model = "G-1";
+
+    public override string About => "Cruise generator: it thins the veil";
+    public override string Details => $"{Push / 1000:N0} kN, thins the veil {Thinning:0} times, {SpoolSeconds:0.#} s to start";
 
     /// <summary>
     /// How thin it can make the veil: the drag falls to 1 over this at best, in a medium of density 1. Where the

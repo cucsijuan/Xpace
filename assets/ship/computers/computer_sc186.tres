@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1_spec")
-Model = "SC-186"
 Price = 12000
+Mass = 30.0
+Model = "SC-186"
 Processor = 1
 Megahertz = 10.0
 InstructionsPerSecond = 1600000

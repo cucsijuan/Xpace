@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Organisation" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
+[ext_resource type="Resource" path="res://assets/personalities/steady.tres" id="2_p"]
+[ext_resource type="Material" path="res://assets/materials/paint_ostrander.tres" id="livery"]
+
+[resource]
+script = ExtResource("1_o")
+Name = "Ostrander Field Systems"
+Kind = "Corporation"
+About = "Power plants, shields and cruise generators."
+Personality = ExtResource("2_p")
+StartingCredits = 8000000
+Livery = ExtResource("livery")

@@ -85,6 +85,53 @@
 [ext_resource type="Resource" path="res://assets/ship/models/scout_s3.tres" id="scout_s3_model"]
 [ext_resource type="Resource" path="res://assets/ship/models/scout_s4.tres" id="scout_s4_model"]
 [ext_resource type="Resource" path="res://assets/ship/models/free_fighter.tres" id="free_fighter_model"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/machinery.tres" id="x_recipe_machinery_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/engine_d50.tres" id="x_recipe_engine_d50_tres"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_d50.tres" id="x_engine_d50_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_t35.tres" id="x_recipe_thrusters_t35_tres"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_t35.tres" id="x_thrusters_t35_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_h20.tres" id="x_recipe_thrusters_h20_tres"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_h20.tres" id="x_thrusters_h20_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/engine_p6.tres" id="x_recipe_engine_p6_tres"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_p6.tres" id="x_engine_p6_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_p1.tres" id="x_recipe_thrusters_p1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_p1.tres" id="x_thrusters_p1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/engine_d2000.tres" id="x_recipe_engine_d2000_tres"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_d2000.tres" id="x_engine_d2000_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/thrusters_c900.tres" id="x_recipe_thrusters_c900_tres"]
+[ext_resource type="Resource" path="res://assets/ship/thrusters/thrusters_c900.tres" id="x_thrusters_c900_tres"]
+[ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="x_keel_station_tscn"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_hkp.tres" id="x_synty_station_hkp_tres"]
+[ext_resource type="Resource" path="res://assets/organisations/hkp.tres" id="x_hkp_tres"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/coils.tres" id="x_recipe_coils_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g1.tres" id="x_recipe_generator_g1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g1.tres" id="x_generator_g1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g1s.tres" id="x_recipe_generator_g1s_tres"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g1s.tres" id="x_generator_g1s_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g2s.tres" id="x_recipe_generator_g2s_tres"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g2s.tres" id="x_generator_g2s_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_p1.tres" id="x_recipe_generator_p1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_p1.tres" id="x_generator_p1_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/generator_g8.tres" id="x_recipe_generator_g8_tres"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g8.tres" id="x_generator_g8_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/plant_pp20.tres" id="x_recipe_plant_pp20_tres"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="x_plant_pp20_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/shield_sg150.tres" id="x_recipe_shield_sg150_tres"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="x_shield_sg150_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/interdictor_i1.tres" id="x_recipe_interdictor_i1_tres"]
+[ext_resource type="Resource" path="res://assets/ship/interdictors/interdictor_i1.tres" id="x_interdictor_i1_tres"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_ostrander.tres" id="x_synty_station_ostrander_tres"]
+[ext_resource type="Resource" path="res://assets/organisations/ostrander.tres" id="x_ostrander_tres"]
+[ext_resource type="Resource" path="res://assets/stations/laws/laws_gate_far.tres" id="x_laws_gate_far_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/hydrogen.tres" id="x_recipe_hydrogen"]
+[ext_resource type="Resource" path="res://assets/recipes/plant_pp200.tres" id="x_recipes_plant_pp200_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/shield_sg1200.tres" id="x_recipes_shield_sg1200_tres"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp200.tres" id="x_plants_plant_pp200_tres"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg1200.tres" id="x_shields_shield_sg1200_tres"]
 
 [sub_resource type="Resource" id="Region_belt"]
 script = ExtResource("8_region")
@@ -105,12 +152,12 @@ PerHour = 40.0
 [sub_resource type="Resource" id="Drydock_works_food"]
 script = ExtResource("factory_line")
 Recipe = ExtResource("recipe_food")
-PerHour = 65.0
+PerHour = 85.0
 
 [sub_resource type="Resource" id="Drydock_works_medicines"]
 script = ExtResource("factory_line")
 Recipe = ExtResource("recipe_medicines")
-PerHour = 10.0
+PerHour = 14.0
 
 [sub_resource type="Resource" id="Drydock_water"]
 script = ExtResource("drydock_market_good")
@@ -236,12 +283,12 @@ Uses = 1.0
 [sub_resource type="Resource" id="Kestrel_works_water"]
 script = ExtResource("factory_line")
 Recipe = ExtResource("recipe_water")
-PerHour = 150.0
+PerHour = 240.0
 
 [sub_resource type="Resource" id="Kestrel_hydrogen"]
 script = ExtResource("drydock_market_good")
 Good = ExtResource("good_hydrogen")
-Stock = 60
+Stock = 200
 Uses = 1.0
 
 [sub_resource type="Resource" id="Kestrel_energy"]
@@ -295,6 +342,368 @@ script = ExtResource("fleet_line")
 Model = ExtResource("freighter_model")
 Count = 2
 
+[sub_resource type="Resource" id="Hkp_water"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_water")
+Stock = 40
+Uses = 6.0
+
+[sub_resource type="Resource" id="Hkp_food"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_food")
+Stock = 30
+Uses = 4.0
+
+[sub_resource type="Resource" id="Hkp_medicines"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_medicines")
+Stock = 10
+Uses = 0.5
+
+[sub_resource type="Resource" id="Hkp_hydrogen"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_hydrogen")
+Stock = 60
+Uses = 1.0
+
+[sub_resource type="Resource" id="Hkp_energy"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_energy")
+Stock = 50
+Uses = 10.0
+
+[sub_resource type="Resource" id="Hkp_metals"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_metals")
+Stock = 120
+
+[sub_resource type="Resource" id="Hkp_electronics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_electronics")
+Stock = 20
+
+[sub_resource type="Resource" id="Hkp_machinery"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_machinery")
+Stock = 80
+
+[sub_resource type="Resource" id="Hkp_coils"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 6
+Uses = 0.15
+
+[sub_resource type="Resource" id="Hkp_optics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 6
+Uses = 0.1
+
+[sub_resource type="Resource" id="Hkp_works_solar"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_solar")
+PerHour = 15.0
+
+[sub_resource type="Resource" id="Hkp_works_machinery"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_machinery_tres")
+PerHour = 10.0
+
+[sub_resource type="Resource" id="Hkp_works_engine_d50"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_engine_d50_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Hkp_sells_engine_d50"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_engine_d50_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Hkp_works_thrusters_t35"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_thrusters_t35_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Hkp_sells_thrusters_t35"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_thrusters_t35_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Hkp_works_thrusters_h20"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_thrusters_h20_tres")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="Hkp_sells_thrusters_h20"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_thrusters_h20_tres")
+Stock = 2
+
+[sub_resource type="Resource" id="Hkp_works_engine_p6"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_engine_p6_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Hkp_sells_engine_p6"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_engine_p6_tres")
+Stock = 4
+
+[sub_resource type="Resource" id="Hkp_works_thrusters_p1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_thrusters_p1_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Hkp_sells_thrusters_p1"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_thrusters_p1_tres")
+Stock = 4
+
+[sub_resource type="Resource" id="Hkp_works_engine_d2000"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_engine_d2000_tres")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="Hkp_sells_engine_d2000"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_engine_d2000_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Hkp_works_thrusters_c900"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_thrusters_c900_tres")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="Hkp_sells_thrusters_c900"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_thrusters_c900_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="fleet_Hkp_freighter"]
+script = ExtResource("fleet_line")
+Model = ExtResource("freighter_model")
+Count = 1
+
+[sub_resource type="Resource" id="fleet_Hkp_escort"]
+script = ExtResource("fleet_line")
+Model = ExtResource("escort_model")
+WhenThreatened = true
+
+[sub_resource type="Resource" id="Ostrander_water"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_water")
+Stock = 40
+Uses = 6.0
+
+[sub_resource type="Resource" id="Ostrander_food"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_food")
+Stock = 30
+Uses = 4.0
+
+[sub_resource type="Resource" id="Ostrander_medicines"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_medicines")
+Stock = 10
+Uses = 0.5
+
+[sub_resource type="Resource" id="Ostrander_hydrogen"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_hydrogen")
+Stock = 60
+Uses = 1.0
+
+[sub_resource type="Resource" id="Ostrander_energy"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_energy")
+Stock = 50
+Uses = 10.0
+
+[sub_resource type="Resource" id="Ostrander_veilite"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_veilite_tres")
+Stock = 20
+
+[sub_resource type="Resource" id="Ostrander_copper"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_copper")
+Stock = 30
+
+[sub_resource type="Resource" id="Ostrander_metals"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_metals")
+Stock = 30
+
+[sub_resource type="Resource" id="Ostrander_electronics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_electronics")
+Stock = 20
+
+[sub_resource type="Resource" id="Ostrander_machinery"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("good_machinery")
+Stock = 20
+
+[sub_resource type="Resource" id="Ostrander_coils"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 40
+
+[sub_resource type="Resource" id="Ostrander_optics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 6
+Uses = 0.1
+
+[sub_resource type="Resource" id="Ostrander_works_solar"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_solar")
+PerHour = 15.0
+
+[sub_resource type="Resource" id="Ostrander_works_coils"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_coils_tres")
+PerHour = 4.6
+
+[sub_resource type="Resource" id="Ostrander_works_generator_g1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_generator_g1_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Ostrander_sells_generator_g1"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_generator_g1_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Ostrander_works_generator_g1s"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_generator_g1s_tres")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="Ostrander_sells_generator_g1s"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_generator_g1s_tres")
+Stock = 2
+
+[sub_resource type="Resource" id="Ostrander_works_generator_g2s"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_generator_g2s_tres")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="Ostrander_sells_generator_g2s"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_generator_g2s_tres")
+Stock = 2
+
+[sub_resource type="Resource" id="Ostrander_works_generator_p1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_generator_p1_tres")
+PerHour = 0.5
+
+[sub_resource type="Resource" id="Ostrander_sells_generator_p1"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_generator_p1_tres")
+Stock = 4
+
+[sub_resource type="Resource" id="Ostrander_works_generator_g8"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_generator_g8_tres")
+PerHour = 0.03
+
+[sub_resource type="Resource" id="Ostrander_sells_generator_g8"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_generator_g8_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Ostrander_works_plant_pp20"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_plant_pp20_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Ostrander_sells_plant_pp20"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_plant_pp20_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Ostrander_works_shield_sg150"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_shield_sg150_tres")
+PerHour = 0.4
+
+[sub_resource type="Resource" id="Ostrander_sells_shield_sg150"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_shield_sg150_tres")
+Stock = 3
+
+[sub_resource type="Resource" id="Ostrander_works_interdictor_i1"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_interdictor_i1_tres")
+PerHour = 0.3
+
+[sub_resource type="Resource" id="Ostrander_sells_interdictor_i1"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_interdictor_i1_tres")
+Stock = 2
+
+[sub_resource type="Resource" id="fleet_Ostrander_freighter"]
+script = ExtResource("fleet_line")
+Model = ExtResource("freighter_model")
+Count = 1
+
+[sub_resource type="Resource" id="fleet_Ostrander_escort"]
+script = ExtResource("fleet_line")
+Model = ExtResource("escort_model")
+WhenThreatened = true
+
+[sub_resource type="Resource" id="Drydock_coils"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 12
+Uses = 0.8
+
+[sub_resource type="Resource" id="Drydock_optics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 10
+Uses = 0.5
+
+[sub_resource type="Resource" id="Kestrel_coils"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 12
+Uses = 0.5
+
+[sub_resource type="Resource" id="Kestrel_optics"]
+script = ExtResource("drydock_market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 10
+Uses = 0.2
+
+[sub_resource type="Resource" id="Kestrel_works_hydrogen"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_hydrogen")
+PerHour = 60.0
+
+[sub_resource type="Resource" id="Ostrander_works_plant_pp200"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipes_plant_pp200_tres")
+PerHour = 0.05
+
+[sub_resource type="Resource" id="Ostrander_works_shield_sg1200"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipes_shield_sg1200_tres")
+PerHour = 0.05
+
+[sub_resource type="Resource" id="Ostrander_sells_plant_pp200"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_plants_plant_pp200_tres")
+Stock = 1
+
+[sub_resource type="Resource" id="Ostrander_sells_shield_sg1200"]
+script = ExtResource("drydock_outfit")
+Item = ExtResource("x_shields_shield_sg1200_tres")
+Stock = 1
+
 [node name="Sector" type="Node3D"]
 script = ExtResource("18_origin")
 
@@ -328,7 +737,7 @@ OwnedBy = ExtResource("owner_drydock")
 Shipyard = Array[ExtResource("ship_model_script")]([ExtResource("freighter_model"), ExtResource("escort_model"), ExtResource("free_fighter_model"), ExtResource("scout_s3_model"), ExtResource("scout_s4_model")])
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Drydock"), SubResource("fleet_Drydock_escort"), SubResource("fleet_Drydock_scout")])
 UpkeepPerHour = 12000.0
-Goods = Array[ExtResource("drydock_market_good")]([SubResource("Drydock_energy"), SubResource("Drydock_water"), SubResource("Drydock_food"), SubResource("Drydock_medicines"), SubResource("Drydock_metals"), SubResource("Drydock_machinery"), SubResource("Drydock_electronics"), SubResource("Drydock_hydrogen")])
+Goods = Array[ExtResource("drydock_market_good")]([SubResource("Drydock_energy"), SubResource("Drydock_coils"), SubResource("Drydock_optics"), SubResource("Drydock_water"), SubResource("Drydock_food"), SubResource("Drydock_medicines"), SubResource("Drydock_metals"), SubResource("Drydock_machinery"), SubResource("Drydock_electronics"), SubResource("Drydock_hydrogen")])
 Outfits = Array[ExtResource("drydock_outfit")]([])
 Factories = Array[ExtResource("factory_line")]([SubResource("Drydock_works_solar"), SubResource("Drydock_works_food"), SubResource("Drydock_works_medicines")])
 
@@ -342,8 +751,8 @@ OwnedBy = ExtResource("owner_kestrel")
 [node name="Market" parent="Kestrel"]
 Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Kestrel"), SubResource("fleet_Kestrel_escort"), SubResource("fleet_Kestrel_scout")])
 UpkeepPerHour = 6000.0
-Goods = Array[ExtResource("drydock_market_good")]([SubResource("Kestrel_ore"), SubResource("Kestrel_iron"), SubResource("Kestrel_metals"), SubResource("Kestrel_silicon"), SubResource("Kestrel_copper"), SubResource("Kestrel_water"), SubResource("Kestrel_food"), SubResource("Kestrel_medicines"), SubResource("Kestrel_energy"), SubResource("Kestrel_hydrogen")])
-Factories = Array[ExtResource("factory_line")]([SubResource("Kestrel_works_solar"), SubResource("Kestrel_works_water"), SubResource("Kestrel_works_ore"), SubResource("Kestrel_works_iron"), SubResource("Kestrel_works_metals"), SubResource("Kestrel_works_silicon"), SubResource("Kestrel_works_copper")])
+Goods = Array[ExtResource("drydock_market_good")]([SubResource("Kestrel_ore"), SubResource("Kestrel_iron"), SubResource("Kestrel_metals"), SubResource("Kestrel_silicon"), SubResource("Kestrel_copper"), SubResource("Kestrel_water"), SubResource("Kestrel_food"), SubResource("Kestrel_medicines"), SubResource("Kestrel_energy"), SubResource("Kestrel_coils"), SubResource("Kestrel_optics"), SubResource("Kestrel_hydrogen")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Kestrel_works_solar"), SubResource("Kestrel_works_water"), SubResource("Kestrel_works_hydrogen"), SubResource("Kestrel_works_ore"), SubResource("Kestrel_works_iron"), SubResource("Kestrel_works_metals"), SubResource("Kestrel_works_silicon"), SubResource("Kestrel_works_copper")])
 
 [node name="Projectiles" type="MultiMeshInstance3D" parent="." unique_id=1887929994]
 script = ExtResource("15_rounds")
@@ -391,3 +800,56 @@ Count = 2
 FirstSeconds = 3.0
 IntervalSeconds = 60.0
 Radius = 300.0
+
+[node name="Hkp" parent="." instance=ExtResource("x_keel_station_tscn")]
+transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, -52000, 4000, 24000)
+
+[node name="Theme" parent="Hkp"]
+Swaps = Dictionary[Material, Material]({
+ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_hkp_tres")
+})
+
+[node name="Radio" parent="Hkp"]
+StationId = "HKP"
+Callsign = "HKP"
+Title = "Halvorsen-Kessler Works"
+OwnedBy = ExtResource("x_hkp_tres")
+
+[node name="Market" parent="Hkp"]
+Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Hkp_freighter"), SubResource("fleet_Hkp_escort")])
+UpkeepPerHour = 1500.0
+Worth = 4000000
+Goods = Array[ExtResource("drydock_market_good")]([SubResource("Hkp_water"), SubResource("Hkp_food"), SubResource("Hkp_medicines"), SubResource("Hkp_hydrogen"), SubResource("Hkp_energy"), SubResource("Hkp_metals"), SubResource("Hkp_electronics"), SubResource("Hkp_machinery"), SubResource("Hkp_coils"), SubResource("Hkp_optics")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Hkp_works_solar"), SubResource("Hkp_works_machinery"), SubResource("Hkp_works_engine_d50"), SubResource("Hkp_works_thrusters_t35"), SubResource("Hkp_works_thrusters_h20"), SubResource("Hkp_works_engine_p6"), SubResource("Hkp_works_thrusters_p1"), SubResource("Hkp_works_engine_d2000"), SubResource("Hkp_works_thrusters_c900")])
+Outfits = Array[ExtResource("drydock_outfit")]([SubResource("Hkp_sells_engine_d50"), SubResource("Hkp_sells_thrusters_t35"), SubResource("Hkp_sells_thrusters_h20"), SubResource("Hkp_sells_engine_p6"), SubResource("Hkp_sells_thrusters_p1"), SubResource("Hkp_sells_engine_d2000"), SubResource("Hkp_sells_thrusters_c900")])
+
+[node name="Ostrander" parent="." instance=ExtResource("x_keel_station_tscn")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, 84000, 2000, -62000)
+
+[node name="Theme" parent="Ostrander"]
+Swaps = Dictionary[Material, Material]({
+ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_ostrander_tres")
+})
+
+[node name="Radio" parent="Ostrander"]
+StationId = "OFS"
+Callsign = "OFS"
+Title = "Ostrander Field Works"
+OwnedBy = ExtResource("x_ostrander_tres")
+
+[node name="Market" parent="Ostrander"]
+Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Ostrander_freighter"), SubResource("fleet_Ostrander_escort")])
+UpkeepPerHour = 1200.0
+Worth = 3500000
+Goods = Array[ExtResource("drydock_market_good")]([SubResource("Ostrander_water"), SubResource("Ostrander_food"), SubResource("Ostrander_medicines"), SubResource("Ostrander_hydrogen"), SubResource("Ostrander_energy"), SubResource("Ostrander_veilite"), SubResource("Ostrander_copper"), SubResource("Ostrander_metals"), SubResource("Ostrander_electronics"), SubResource("Ostrander_machinery"), SubResource("Ostrander_coils"), SubResource("Ostrander_optics")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Ostrander_works_solar"), SubResource("Ostrander_works_coils"), SubResource("Ostrander_works_generator_g1"), SubResource("Ostrander_works_generator_g1s"), SubResource("Ostrander_works_generator_g2s"), SubResource("Ostrander_works_generator_p1"), SubResource("Ostrander_works_generator_g8"), SubResource("Ostrander_works_plant_pp20"), SubResource("Ostrander_works_plant_pp200"), SubResource("Ostrander_works_shield_sg1200"), SubResource("Ostrander_works_shield_sg150"), SubResource("Ostrander_works_interdictor_i1")])
+Outfits = Array[ExtResource("drydock_outfit")]([SubResource("Ostrander_sells_generator_g1"), SubResource("Ostrander_sells_generator_g1s"), SubResource("Ostrander_sells_generator_g2s"), SubResource("Ostrander_sells_generator_p1"), SubResource("Ostrander_sells_generator_g8"), SubResource("Ostrander_sells_plant_pp20"), SubResource("Ostrander_sells_plant_pp200"), SubResource("Ostrander_sells_shield_sg1200"), SubResource("Ostrander_sells_shield_sg150"), SubResource("Ostrander_sells_interdictor_i1")])
+
+[node name="Gate5" parent="." instance=ExtResource("gate_scene")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -330000, 10000, 220000)
+Destination = "sector_04"
+ExitGate = "Gate6"
+
+[node name="Radio" parent="Gate5"]
+StationId = "GATE5"
+Laws = ExtResource("x_laws_gate_far_tres")

@@ -41,7 +41,7 @@ public static class Solvency
     public const string Abandoned = "abandoned";
 
     /// <summary>The value of a ship of that model: what it would fetch used.</summary>
-    public static long Value(ShipModel model) => (long)(model.BuildFee * model.Resale);
+    public static long Value(ShipModel model) => (long)(model.Worth * model.Resale);
 
     public static void Work(UniverseState state, StationBook book, Func<string, IAccount> account)
     {
@@ -194,7 +194,7 @@ public static class Solvency
     {
         StationRecord record = state.Station(station);
         foreach (ShipOrderRecord order in state.ShipOrders.Values.Where(o => o.Home == station && o.Owner == record.Owner && o.Ready == 0).ToList())
-            state.ShipOrders.Remove(order.Id);
+            CargoShips.CallOff(state, order);
         record.Owner = owner;
         record.Abandoned = false;
     }

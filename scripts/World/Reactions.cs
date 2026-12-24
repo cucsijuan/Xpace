@@ -39,7 +39,7 @@ public static class Reactions
             return;
         Memories.Note(owner, by, lost ? Memories.KilledMine : Memories.HitMine, lost ? -3 : -0.5, clock, sector, personality.MemoryHours);
         double share = lost ? personality.BountyShare : personality.HitBountyShare;
-        long amount = (long)(share * personality.Aggression * model.BuildFee);
+        long amount = (long)(share * personality.Aggression * model.Worth);
         long free = owner.Credits - owner.Bounties.Values.Sum();
         if (Math.Min(amount, free) > 0)
             owner.Bounties[by] = owner.Bounties.GetValueOrDefault(by) + Math.Min(amount, free);

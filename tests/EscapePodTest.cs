@@ -148,7 +148,7 @@ public partial class EscapePodTest : Node
         await Seconds(0.2);
         Check("in it, the player is out of the ship and at its controls", ShipInterior.Shown == null && _main.Vessel == _own && await Until(() => seat.Taken, 1) && Walker.Local == null);
         Check($"their ship is the pod: {_own.Mass:0} kg, {_own.Bounds.Size} m, hull {_own.Find<ShipHull>().Left}, engine {_own.Device<EngineDevice>().Spec.Model}, no weapons",
-              _own.Mass == 6000 && _own.Bounds.Size.Z < 4 && _own.Find<ShipHull>().Left == 100 && _own.Device<EngineDevice>().Spec.Model == "P-6" && _own.Device<CruiseDevice>().Spec.Model == "P-1" && _own.Fitted == "");
+              _own.Mass == 6000 && _own.Bounds.Size.Z < 4 && _own.Find<ShipHull>().Left == 100 && _own.Device<EngineDevice>().Spec.Model == "P-6" && _own.Device<CruiseDevice>().Spec.Model == "G-05" && _own.Fitted == "");
         float off = _own.GlobalPosition.DistanceTo(big.GlobalPosition);
         Check($"clear of the hull ({off:0} m from its middle), going as it goes ({(_own.LinearVelocity - big.LinearVelocity).Length():0} m/s from it)", !_own.Held && off is > 25 and < 80 && (_own.LinearVelocity - big.LinearVelocity).Length() < 25);
         _own.ControlsSource = () => new PilotControls { Throttle = 1 };

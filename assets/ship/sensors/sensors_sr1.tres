@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SensorSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/SensorSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Price = 12000
+Mass = 300.0
+Model = "SR-1"

@@ -38,7 +38,7 @@ public partial class NewsTest : Node
     private void Records()
     {
         StationBook book = StationBook.Read(GD.Load<SectorMap>("res://assets/sectors/map.tres"));
-        Check($"the book has the beacons ({string.Join(", ", book.Beacons.Select(b => b.Id))})", book.Beacons.Count == 2);
+        Check($"the book has the beacons ({string.Join(", ", book.Beacons.Select(b => b.Id))})", book.Beacons.Count == 3);
         StationBook.Beacon first = book.Beacons.First(b => b.Id == "BEACON1");
         Check("a beacon reports its own sector", book.ReportedBy(first).All(s => s.Sector == first.Sector) && book.ReportedBy(first).Any(s => s.Id == "ALPHA"));
         var wide = new StationBook.Beacon { Id = "WIDE", Sector = first.Sector, At = first.At, Reach = 1, Heard = first.Heard };

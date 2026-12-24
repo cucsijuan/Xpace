@@ -267,8 +267,9 @@ public partial class PeopleTest : Node
         chaser.Left = state.Clock - line.Sum(l => l.Seconds) * 0.5;
         chaser.Arrives = chaser.Left + line.Sum(l => l.Seconds + l.Transit);
         chaser.WorkedTo = state.Clock;
-        await Until(() => view.Shown.ContainsKey(chaser.Id), 5);
-        Check("the hunter's ship is shown here", view.Shown.ContainsKey(chaser.Id));
+        bool Here() => view.Shown.TryGetValue(chaser.Id, out ShipBody s) && IsInstanceValid(s);
+        await Until(Here, 5);
+        Check("the hunter's ship is shown here", Here());
 
         attacker.Phase = CargoShipRecord.Flying;
         attacker.Going = quartz.Id;

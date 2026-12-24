@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ShipModel" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/ShipModel.cs" id="1_model"]
+[ext_resource type="Resource" path="res://assets/ship/hulls/hull_transport.tres" id="2_hull"]
+[ext_resource type="Resource" path="res://assets/ship/engines/engine_d2000.tres" id="3_engine"]
+[ext_resource type="Resource" path="res://assets/ship/generators/generator_g8.tres" id="4_generator"]
+[ext_resource type="PackedScene" path="res://scenes/ships/transport_01.tscn" id="5_scene"]
+[ext_resource type="Resource" path="res://assets/recipes/transport.tres" id="6_recipe"]
+[ext_resource type="Script" path="res://scripts/Space/Outfit.cs" id="outfit"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp200.tres" id="pp200"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg1200.tres" id="sg1200"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="sr1"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_nj2.tres" id="nj2"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="cs1"]
+
+[resource]
+script = ExtResource("1_model")
+Name = "Transport"
+Hull = ExtResource("2_hull")
+Engine = ExtResource("3_engine")
+Generator = ExtResource("4_generator")
+Scene = ExtResource("5_scene")
+Recipe = ExtResource("6_recipe")
+BuildFee = 600000
+BuildHours = 48.0
+Equipment = Array[ExtResource("outfit")]([ExtResource("pp200"), ExtResource("sg1200"), ExtResource("sr1"), ExtResource("nj2"), ExtResource("cs1")])

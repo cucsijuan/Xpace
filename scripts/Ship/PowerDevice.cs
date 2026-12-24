@@ -29,6 +29,25 @@ public partial class PowerDevice : Node, IShipDevice, IRearmable
     public const byte Type = 15;
     public const int HalfPips = 12, MostHalfPips = 8;
 
+    /// <summary>The plant fitted (none: the numbers as written here).</summary>
+    [Export]
+    public PowerPlantSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (value == null)
+                return;
+            PlantMegawatts = value.Megawatts;
+            SystemsMegajoules = value.SystemsMegajoules;
+            EnginesMegajoules = value.EnginesMegajoules;
+            WeaponsMegajoules = value.WeaponsMegajoules;
+            WasteHeat = value.WasteHeat;
+        }
+    }
+    private PowerPlantSpec _spec;
+
     [Export] public float PlantMegawatts = 20f;
     [Export] public float SystemsMegajoules = 30f;
     [Export] public float EnginesMegajoules = 30f;

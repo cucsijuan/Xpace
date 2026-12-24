@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using Godot;
@@ -26,21 +27,43 @@ public static class Voyage
         public List<(Vector3 At, InterdictorSpec Spec)> Beams = new();
     }
 
-    /// <summary>Where a ship on that way is so many seconds out, and how fast it goes there.</summary>
-    public static (Vector3 At, float Speed) Along(Space space, Vector3 a, Vector3 b, ShipSpec hull, float mass, GeneratorSpec generator, float engineThrust, double after, float cap = 0)
+    /// <summary>
+    /// A straight way reckoned once, step by step, to be asked over and over where a ship on it is
+    /// (<see cref="Along"/>): the time each step begins and how fast it goes in it.
+    /// </summary>
+    public sealed class Chart
     {
-        float length = a.DistanceTo(b);
-        float top = 0;
-        for (float d = 0; d < length; d += Step)
+        public readonly float Mass;
+        private readonly Vector3 _a, _b;
+        private readonly float _length;
+        private readonly double[] _begins;
+        private readonly float[] _tops;
+
+        public Chart(Space space, Vector3 a, Vector3 b, ShipSpec hull, float mass, GeneratorSpec generator, float engineThrust, float cap = 0)
         {
-            top = Top(space, a.Lerp(b, d / length), hull, mass, generator, engineThrust, cap);
-            float stretch = Mathf.Min(Step, length - d);
-            double leg = stretch / top;
-            if (after < leg)
-                return (a.Lerp(b, Mathf.Min(1, (d + stretch * (float)(after / leg)) / length)), top);
-            after -= leg;
+            (Mass, _a, _b, _length) = (mass, a, b, a.DistanceTo(b));
+            int steps = Mathf.CeilToInt(_length / Step);
+            _begins = new double[steps + 1];
+            _tops = new float[steps];
+            for (int i = 0; i < steps; i++)
+            {
+                float d = i * Step;
+                _tops[i] = Top(space, a.Lerp(b, d / _length), hull, mass, generator, engineThrust, cap);
+                _begins[i + 1] = _begins[i] + Mathf.Min(Step, _length - d) / _tops[i];
+            }
         }
-        return (b, top);
+
+        /// <summary>Where a ship on that way is so many seconds out, and how fast it goes there.</summary>
+        public (Vector3 At, float Speed) Along(double after)
+        {
+            if (after >= _begins[^1])
+                return (_b, _tops.Length > 0 ? _tops[^1] : 0);
+            int i = Array.BinarySearch(_begins, after);
+            i = i < 0 ? ~i - 1 : i;
+            float d = i * Step, stretch = Mathf.Min(Step, _length - d);
+            double share = (after - _begins[i]) / (_begins[i + 1] - _begins[i]);
+            return (_a.Lerp(_b, Mathf.Min(1, (d + stretch * (float)share) / _length)), _tops[i]);
+        }
     }
 
     public static double Seconds(Space space, Vector3 a, Vector3 b, ShipSpec hull, float mass, GeneratorSpec generator, float engineThrust, float cap = 0)

@@ -66,6 +66,23 @@ public partial class RwrDevice : Node3D, IShipDevice
     /// <summary>The power switch (a cockpit switch can work it): off, it hears nothing.</summary>
     [Export] public bool Powered { get; set; } = true;
 
+    /// <summary>The sensor set fitted, of which this is the warning receiver (none: the numbers as written here).</summary>
+    [Export]
+    public SensorSpec Spec
+    {
+        get => _spec;
+        set
+        {
+            _spec = value;
+            if (value == null)
+                return;
+            Sensitivity = value.WarnerSensitivity;
+            BearingErrorDegrees = value.BearingErrorDegrees;
+            PlumeRange = value.PlumeRange;
+        }
+    }
+    private SensorSpec _spec;
+
     [ExportGroup("Quality")]
     [Export] public float Sensitivity = 1f;
     [Export] public float DetectSnr = 10f;

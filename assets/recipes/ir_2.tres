@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://assets/goods/iron.tres" id="in_0"]
 [ext_resource type="Resource" path="res://assets/goods/electronics.tres" id="in_1"]
 [ext_resource type="Resource" path="res://assets/goods/chips.tres" id="in_2"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="optics"]
 
 [sub_resource type="Resource" id="Part_0"]
 script = ExtResource("2_part")
@@ -22,7 +23,12 @@ script = ExtResource("2_part")
 Item = ExtResource("in_2")
 Amount = 0.02
 
+[sub_resource type="Resource" id="Part_optics"]
+script = ExtResource("2_part")
+Item = ExtResource("optics")
+Amount = 0.03
+
 [resource]
 script = ExtResource("1_recipe")
 Output = ExtResource("3_output")
-Inputs = [SubResource("Part_0"), SubResource("Part_1"), SubResource("Part_2")]
+Inputs = [SubResource("Part_0"), SubResource("Part_1"), SubResource("Part_2"), SubResource("Part_optics")]

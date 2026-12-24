@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ShieldSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/ShieldSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Price = 16000
+Mass = 500.0
+Model = "SG-150"

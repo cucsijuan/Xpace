@@ -13,10 +13,12 @@ namespace Xpace.Ship;
 /// fourth power: close in, the echo wins (burn-through).
 /// </summary>
 [GlobalClass]
-public partial class JammerSpec : Resource
+public partial class JammerSpec : Xpace.Space.Outfit
 {
-    /// <summary>The model's name, as a program or a fittings list shows it.</summary>
-    [Export] public string Model = "JAM";
+    public JammerSpec() => Model = "JAM";
+
+    public override string About => "Radar jammer";
+    public override string Details => $"{Megawatts:0.0} MW{(BeamGain > 1 ? ", aimed" : "")}{(Deception ? ", deception" : "")}";
 
     [ExportGroup("Heat")]
     /// <summary>

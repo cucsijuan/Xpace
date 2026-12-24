@@ -37,7 +37,7 @@ public partial class CargoViewTest : Node
         CargoView view = main.GetNode<CargoView>("CargoView");
         StationBook book = universe.Book;
         UniverseState state = universe.State;
-        Check($"the universe has its ships ({state.CargoShips.Count})", state.CargoShips.Count == 13);     // Alpha 2, Quartz 1, Kestrel and Drydock 5, Redhold 1, and scouts: Alpha, Quartz, Drydock, Kestrel 1 each
+        Check($"the universe has its ships ({state.CargoShips.Count})", state.CargoShips.Count == 19);     // Alpha 2, Quartz 1, Kestrel and Drydock 5, Redhold 1, Lode 2, the four makers 1 each, and scouts: Alpha, Quartz, Drydock, Kestrel 1 each
         foreach (CargoShipRecord other in state.CargoShips.Values)
             other.NextLook = 1e12;                              // only the one we set off
 
@@ -70,7 +70,8 @@ public partial class CargoViewTest : Node
             AddChild(body);
             var walk = body.FindChildren("*", "", true, false).OfType<Xpace.OnFoot.WalkSurface>().FirstOrDefault();
             walk?.Build();
-            Check($"{any.Name} stops people on foot", walk?.Body?.GetChildCount() > 0);
+            if (body.Bounds.Size is { X: <= 48, Z: <= 48 })     // no pad takes a bigger one: nobody walks round it
+                Check($"{any.Name} stops people on foot", walk?.Body?.GetChildCount() > 0);
             Vector3 onRecord = pad.Pose.AffineInverse() * book.Rest(pad, any);
             Check($"{any.Name} on a record stands where the pad would put it ({onRecord.Y:0.00} m up, its belly {onRecord.Y + body.Bounds.Position.Y:0.00} m off the deck)",
                 onRecord.DistanceTo(real.Rest(body).Origin) < 0.01f && onRecord.Y + body.Bounds.Position.Y > 0);

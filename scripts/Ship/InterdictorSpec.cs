@@ -8,9 +8,13 @@ namespace Xpace.Ship;
 /// a sector. It thickens the medium round a ship by (Reach / distance)², on a frequency that wanders by its own program.
 /// </summary>
 [GlobalClass]
-public partial class InterdictorSpec : Resource
+public partial class InterdictorSpec : Xpace.Space.Outfit
 {
-    [Export] public string Model = "";
+    public InterdictorSpec() => Model = "";
+
+    public override string About => "Interdictor: it thickens the veil round a ship";
+    public override string Details => $"{Megawatts:0.#} MW";
+
     /// <summary>Where the density it adds is 1 (m).</summary>
     [Export] public float Reach = 46000f;
     /// <summary>Beyond this it doesn't reach a ship (m; 0: as far as its target can be held).</summary>

@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1_spec")
+Mass = 1500.0
 Scene = ExtResource("2_model")
 Ammunition = ExtResource("3_ammo")
 Model = "GUN-1"

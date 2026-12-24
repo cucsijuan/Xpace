@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Organisation" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
+[ext_resource type="Resource" path="res://assets/personalities/mediator.tres" id="2_p"]
+[ext_resource type="Material" path="res://assets/materials/paint_tritone.tres" id="livery"]
+
+[resource]
+script = ExtResource("1_o")
+Name = "Tritone Microsystems"
+Kind = "Electronics company"
+About = "Display cards, picture tubes and optics."
+Personality = ExtResource("2_p")
+StartingCredits = 4000000
+Livery = ExtResource("livery")

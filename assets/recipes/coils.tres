@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Recipe.cs" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/World/RecipePart.cs" id="2_part"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="output"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="copper"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="veilite"]
+[ext_resource type="Resource" path="res://assets/goods/metals.tres" id="metals"]
+
+[sub_resource type="Resource" id="part_copper"]
+script = ExtResource("2_part")
+Item = ExtResource("copper")
+Amount = 0.5
+
+[sub_resource type="Resource" id="part_veilite"]
+script = ExtResource("2_part")
+Item = ExtResource("veilite")
+Amount = 0.25
+
+[sub_resource type="Resource" id="part_metals"]
+script = ExtResource("2_part")
+Item = ExtResource("metals")
+Amount = 0.25
+
+[resource]
+script = ExtResource("1_recipe")
+Output = ExtResource("output")
+Inputs = Array[ExtResource("2_part")]([SubResource("part_copper"), SubResource("part_veilite"), SubResource("part_metals")])

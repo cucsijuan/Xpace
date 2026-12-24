@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Xpace.Ship;
 
@@ -19,14 +21,46 @@ public partial class ShipModel : Resource
     [Export] public PackedScene Scene;
 
     [ExportGroup("Building")]
-    /// <summary>What a shipyard builds it of.</summary>
+    /// <summary>What a shipyard builds the hull of: its structure, plating and wiring. The rest is <see cref="Parts"/>.</summary>
     [Export] public Recipe Recipe;
-    /// <summary>What the yard asks for its work, on top of the materials and the pieces fitted.</summary>
-    [Export] public long BuildFee = 250_000;
+    /// <summary>
+    /// What else is aboard, as its scene has it: the power plant, the shield, the sensors, a jammer... The main engine, the
+    /// generator and what the hull itself names (its thrusters, its dispenser, its computer) are not repeated here.
+    /// </summary>
+    [Export] public Xpace.Space.Outfit[] Equipment = System.Array.Empty<Xpace.Space.Outfit>();
+    /// <summary>What the yard asks for its work, on top of the materials and the parts.</summary>
+    [Export] public long BuildFee = 110_000;
     /// <summary>How long it takes on the slip, hours of universe time.</summary>
     [Export] public double BuildHours = 6;
-    /// <summary>What one fetches used, of its fee.</summary>
+    /// <summary>What one fetches used, of what a new one is worth.</summary>
     [Export(PropertyHint.Range, "0,1,0.05")] public double Resale = 0.7;
+
+    /// <summary>
+    /// The parts a yard buys from their makers to build one, those of its escape pods too. What goes on its hardpoints is
+    /// the buyer's choice, and comes with the order.
+    /// </summary>
+    public System.Collections.Generic.IEnumerable<Xpace.Space.Outfit> Parts =>
+        new Xpace.Space.Outfit[] { Engine, Generator, Hull?.Thrusters, Hull?.Dispenser, Hull?.Computer, Hull?.DisplayCard }.Concat(Equipment).Where(p => p != null)
+            .Concat((Hull?.Pods ?? System.Array.Empty<Xpace.Ship.PodBay>()).Where(b => b?.Pod != null && b.Pod != this).SelectMany(b => b.Pod.Parts));
+
+    /// <summary>The tonnes of each good a yard puts into one, its escape pods' too.</summary>
+    public System.Collections.Generic.Dictionary<string, double> Materials
+    {
+        get
+        {
+            var all = new System.Collections.Generic.Dictionary<string, double>();
+            foreach (Recipe recipe in (Hull?.Pods ?? System.Array.Empty<Xpace.Ship.PodBay>()).Select(b => b?.Pod?.Recipe).Prepend(Recipe).Where(r => r != null))
+                foreach (RecipePart part in recipe.Inputs)
+                    if (Recipe.IdOf(part?.Item) is string good)
+                        all[good] = all.GetValueOrDefault(good) + part.Amount;
+            return all;
+        }
+    }
+
+    /// <summary>About what a new one is worth: the yard's work, its parts and its factory fitting at their makers' prices, and its materials at theirs.</summary>
+    public long Worth => _worth ??= BuildFee + Parts.Sum(p => p.Price) + (Hull?.Fitting.Values.OfType<Xpace.Space.Outfit>().Sum(o => o.Price) ?? 0)
+        + (long)Materials.Sum(m => m.Value * (GoodsCatalog.Find(m.Key)?.BasePrice ?? 0));
+    private long? _worth;
 
     [ExportGroup("Crew")]
     /// <summary>The most of its owner's money a crew spends on fuel at a time: it needs the rest for what it came to do.</summary>

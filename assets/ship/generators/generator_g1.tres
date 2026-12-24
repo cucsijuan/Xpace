@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_spec")
+Price = 26000
+Mass = 1000.0
 Model = "G-1"
 Thinning = 33.0
 Push = 3000000.0

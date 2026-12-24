@@ -142,7 +142,7 @@ public static class StaffDesk
             Id = id, Model = path, Owner = owner, Home = yard.Id, Yard = yard.Id, Private = true,
             Fittings = model.Hull.Fitting.Where(f => f.Value != null).ToDictionary(f => f.Key, f => f.Value.ResourcePath),
         };
-        return "Ordered. You pay when the yard has the materials and starts on it.";
+        return "Ordered. You pay when the yard has the materials and the parts, and starts on it.";
     }
 
     private static string Cancel(string owner, string id, UniverseState state)
@@ -151,7 +151,7 @@ public static class StaffDesk
             return NotYours;
         if (order.Ready > 0)
             return "It is paid and on the slip.";
-        state.ShipOrders.Remove(id);
+        CargoShips.CallOff(state, order);
         return "Order cancelled.";
     }
 
@@ -183,7 +183,7 @@ public static class StaffDesk
             view.Yard.Add(new YardLine
             {
                 Id = m.ResourcePath, Kind = YardLine.New, Name = m.Name, Price = price, Can = present,
-                About = $"holds {m.Hull.CargoCapacity} t, {m.BuildHours:0} h to build once the materials are in",
+                About = $"holds {m.Hull.CargoCapacity} t, {m.BuildHours:0} h to build once the parts are in",
             });
         }
         foreach (SaleRecord sale in state.Sales.Values.Where(x => x.Kind == SaleRecord.Ship && x.Seller != owner).OrderBy(x => x.Id, StringComparer.Ordinal))
@@ -197,7 +197,7 @@ public static class StaffDesk
             view.Yard.Add(new YardLine
             {
                 Id = order.Id, Kind = YardLine.OnOrder, Name = $"{(ResourceLoader.Exists(order.Model) ? Xpace.World.ResourceCache.Load<ShipModel>(order.Model)?.Name : "Ship")}, on order",
-                About = order.Ready == 0 ? $"{nameOf(order.Yard)}: waiting for materials or your money"
+                About = order.Ready == 0 ? $"{nameOf(order.Yard)}: waiting for {(order.Lacks == "" ? "your money" : order.Lacks)}"
                     : order.Ready > state.Clock ? $"{nameOf(order.Yard)}: ready in {(order.Ready - state.Clock) / 3600:0.0} h" : $"{nameOf(order.Yard)}: ready, waiting for a pad",
                 Can = order.Ready == 0,
             });

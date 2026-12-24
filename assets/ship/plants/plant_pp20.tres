@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PowerPlantSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/Ship/PowerPlantSpec.cs" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+Price = 15000
+Mass = 1000.0
+Model = "PP-20"

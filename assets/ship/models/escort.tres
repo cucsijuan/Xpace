@@ -6,6 +6,13 @@
 [ext_resource type="Resource" path="res://assets/ship/generators/generator_g1.tres" id="4_generator"]
 [ext_resource type="PackedScene" path="res://scenes/ships/escort_fighter.tscn" id="5_scene"]
 [ext_resource type="Resource" path="res://assets/recipes/escort.tres" id="6_recipe"]
+[ext_resource type="Script" path="res://scripts/Space/Outfit.cs" id="outfit"]
+[ext_resource type="Resource" path="res://assets/ship/plants/plant_pp20.tres" id="pp20"]
+[ext_resource type="Resource" path="res://assets/ship/shields/shield_sg150.tres" id="sg150"]
+[ext_resource type="Resource" path="res://assets/ship/sensors/sensors_sr1.tres" id="sr1"]
+[ext_resource type="Resource" path="res://assets/ship/jammers/jammer_nj2.tres" id="nj2"]
+[ext_resource type="Resource" path="res://assets/ship/scanners/scanner_cs1.tres" id="cs1"]
+[ext_resource type="Resource" path="res://assets/ship/interdictors/interdictor_i1.tres" id="i1"]
 
 [resource]
 script = ExtResource("1_model")
@@ -16,4 +23,5 @@ Generator = ExtResource("4_generator")
 Scene = ExtResource("5_scene")
 Recipe = ExtResource("6_recipe")
 Escort = true
-BuildFee = 120000
+BuildFee = 20000
+Equipment = Array[ExtResource("outfit")]([ExtResource("pp20"), ExtResource("sg150"), ExtResource("sr1"), ExtResource("nj2"), ExtResource("cs1"), ExtResource("i1")])

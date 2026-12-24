@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_spec")
+Model = "T-35"
+Price = 14000
+Mass = 1500.0

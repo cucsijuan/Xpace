@@ -30,5 +30,8 @@ public partial class Good : Resource
     /// </summary>
     [Export] public bool Illegal;
 
-    public string Id => ResourcePath.GetFile().GetBaseName();
+    public string Id => _id ?? (string.IsNullOrEmpty(ResourcePath) ? "" : _id = ResourcePath.GetFile().GetBaseName());
+
+    // Asked for thousands of times a second: the engine's own string is only read once
+    private string _id;
 }

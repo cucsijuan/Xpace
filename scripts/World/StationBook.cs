@@ -205,28 +205,58 @@ public sealed class StationBook
         return t;
     }
 
-    /// <summary>The gates a ship goes through between two sectors, in order (none: the same sector; null: no way).</summary>
-    public List<Gate> Way(string from, string to)
+    /// <summary>
+    /// The gates a ship goes through between two sectors, in order (none: the same sector; null: no way): the shortest way
+    /// across the sectors between, or with <paramref name="via"/> the shortest that goes through that sector ("!" before it: that doesn't).
+    /// </summary>
+    public List<Gate> Way(string from, string to, string via = "") =>
+        string.IsNullOrEmpty(via) ? Ways(from, to).FirstOrDefault()
+            : Ways(from, to).FirstOrDefault(w => via[0] == '!' ? w.All(g => g.Leads != via[1..]) : w.Any(g => g.Leads == via));
+
+    /// <summary>Every way between two sectors that goes through none twice, the shortest across space first.</summary>
+    public List<List<Gate>> Ways(string from, string to)
     {
-        var came = new Dictionary<string, Gate> { [from] = null };
-        var open = new Queue<string>();
-        open.Enqueue(from);
-        while (open.Count > 0 && !came.ContainsKey(to))
+        if (_gateWays.TryGetValue((from, to), out List<List<Gate>> known))
+            return known;
+        var found = new List<(List<Gate> Way, float Length)>();
+        void Go(string here, Vector3? at, List<Gate> way, float length)
         {
-            string here = open.Dequeue();
-            foreach (Gate gate in Gates.Where(g => g.Sector == here && !came.ContainsKey(g.Leads)))
+            if (here == to)
             {
-                came[gate.Leads] = gate;
-                open.Enqueue(gate.Leads);
+                found.Add((way, length));
+                return;
             }
+            foreach (Gate gate in Gates.Where(g => g.Sector == here && g.Leads != from && way.All(w => w.Leads != g.Leads)))
+                Go(gate.Leads, Gates.FirstOrDefault(g => g.Sector == gate.Leads && g.Name == gate.Exit)?.At, way.Append(gate).ToList(), length + (at?.DistanceTo(gate.At) ?? 0));
         }
-        if (!came.ContainsKey(to))
-            return null;
-        var way = new List<Gate>();
-        for (string at = to; came[at] != null; at = came[at].Sector)
-            way.Insert(0, came[at]);
-        return way;
+        Go(from ?? "", null, new List<Gate>(), 0);
+        return _gateWays[(from, to)] = found.OrderBy(f => f.Length).ThenBy(f => f.Way.Count).Select(f => f.Way).ToList();
     }
+
+    private readonly Dictionary<(string, string), List<List<Gate>>> _gateWays = new();
+
+    /// <summary>
+    /// The ways between two stations for a ship, the quickest first, by what <see cref="Way(string, string, string)"/> calls
+    /// them: which gate is nearer to where it is and to where it goes counts, not only what lies between the gates.
+    /// </summary>
+    public IReadOnlyList<string> Choices(Station from, Station to, ShipModel model)
+    {
+        if (_choices.TryGetValue((from.Id, to.Id, model), out string[] known))
+            return known;
+        var named = new List<string>();
+        var past = new HashSet<string>();
+        foreach (List<Gate> way in Ways(from.Sector, to.Sector))
+        {
+            // One that only leaves sectors out has no sector to call it by: it is the one that goes round one of them
+            named.Add(named.Count == 0 ? "" : way.Select(g => g.Leads).FirstOrDefault(s => !past.Contains(s)) ?? $"!{past.First(s => way.All(g => g.Leads != s))}");
+            past.UnionWith(way.Select(g => g.Leads));
+        }
+        if (named.Count == 0)
+            named.Add("");
+        return _choices[(from.Id, to.Id, model)] = named.Count < 2 ? named.ToArray() : named.OrderBy(v => Seconds(from, to, model, 0, v)).ToArray();
+    }
+
+    private readonly Dictionary<(string, string, ShipModel), string[]> _choices = new();
 
     /// <summary>How long a message takes through a gate no beacon stands by (<see cref="SectorMap.CourierSeconds"/>).</summary>
     public double CourierSeconds { get; private set; }
@@ -238,7 +268,7 @@ public sealed class StationBook
             return 0;
         if (_mail.TryGetValue((from, to), out double known))
             return known;
-        return _mail[(from, to)] = Way(from, to)?.Sum(g => Relays(g).Select(b => b.Relay).DefaultIfEmpty(CourierSeconds).Min()) ?? -1;
+        return _mail[(from, to)] = Ways(from, to).Select(w => (double?)w.Sum(g => Relays(g).Select(b => b.Relay).DefaultIfEmpty(CourierSeconds).Min())).Min() ?? -1;
     }
 
     private readonly Dictionary<(string, string), double> _mail = new();
@@ -253,7 +283,7 @@ public sealed class StationBook
         b.Spec.Density(Geometry3D.GetClosestPointToSegment(b.At, l.From, l.To).DistanceSquaredTo(b.At)) > 0));
 
     /// <summary>The stations a beacon reports.</summary>
-    public IEnumerable<Station> ReportedBy(Beacon beacon) => Stations.Where(s => Way(beacon.Sector, s.Sector)?.Count <= beacon.Reach);
+    public IEnumerable<Station> ReportedBy(Beacon beacon) => Stations.Where(s => Ways(beacon.Sector, s.Sector).Any(w => w.Count <= beacon.Reach));
 
     /// <summary>The beacons a ship on those legs flies past.</summary>
     public IEnumerable<Beacon> BeaconsOn(List<Leg> legs) =>
@@ -273,6 +303,11 @@ public sealed class StationBook
         /// <summary>Out in the open: it keeps clear of any station but this one.</summary>
         public bool Open;
         public string Own;
+
+        private Voyage.Chart _chart;
+
+        /// <summary>The leg reckoned step by step, once for as long as the ship weighs the same.</summary>
+        internal Voyage.Chart ChartFor(float mass, Func<Voyage.Chart> make) => _chart?.Mass == mass ? _chart : _chart = make();
     }
 
     /// <summary>The pad of that dock and number, or null.</summary>
@@ -328,11 +363,11 @@ public sealed class StationBook
     /// From a pad to where it asks the next station for one: it waits for the door, lifts off, goes out of the hangar and
     /// across the gates on the way. With no pad (none was free where it started) it sets out from the station.
     /// </summary>
-    public List<Leg> Departure(Station from, Pad pad, Station to, ShipModel model, int tonnes, out Vector3 contact, bool slipOut = false, int slipIn = 0)
+    public List<Leg> Departure(Station from, Pad pad, Station to, ShipModel model, int tonnes, out Vector3 contact, bool slipOut = false, int slipIn = 0, string via = "")
     {
         var legs = new List<Leg>();
         Vector3 at = from.At;
-        List<Gate> gates = Way(from.Sector, to.Sector) ?? new List<Gate>();
+        List<Gate> gates = Way(from.Sector, to.Sector, via) ?? new List<Gate>();
         if (pad != null)
         {
             Vector3 rest = Rest(pad, model), hover = rest + pad.Pose.Basis.Y.Normalized() * pad.Lift;
@@ -471,11 +506,22 @@ public sealed class StationBook
         };
     }
 
-    /// <summary>How long a voyage between two stations takes this ship with so many tonnes aboard, pad to pad, with the crew's handling.</summary>
-    public double Seconds(Station from, Station to, ShipModel model, int tonnes)
+    /// <summary>
+    /// How long a voyage between two stations takes this ship with so many tonnes aboard, pad to pad, with the crew's
+    /// handling: by the quickest way, or by the one asked for (<see cref="Choices"/>).
+    /// </summary>
+    public double Seconds(Station from, Station to, ShipModel model, int tonnes, string via = null) => Took(from, to, model, tonnes, via ?? Choices(from, to, model)[0]);
+
+    private double Took(Station from, Station to, ShipModel model, int tonnes, string via) =>
+        _seconds.TryGetValue((from.Id, to.Id, model, tonnes, via), out double known) ? known : _seconds[(from.Id, to.Id, model, tonnes, via)] = Reckon(from, to, model, tonnes, via);
+
+    // The map doesn't move: owners and pilots ask for the same voyages again and again as they plan
+    private readonly Dictionary<(string, string, ShipModel, int, string), double> _seconds = new();
+
+    private double Reckon(Station from, Station to, ShipModel model, int tonnes, string via)
     {
         Pad start = from.Pads.FirstOrDefault(), end = to.Pads.FirstOrDefault();
-        double seconds = model.HandlingSeconds + Departure(from, start, to, model, tonnes, out Vector3 contact).Sum(l => l.Seconds + l.Transit);
+        double seconds = model.HandlingSeconds + Departure(from, start, to, model, tonnes, out Vector3 contact, via: via).Sum(l => l.Seconds + l.Transit);
         return end != null ? seconds + Landing(to, end, contact, model, tonnes).Sum(l => l.Seconds) : seconds;
     }
 
@@ -493,7 +539,7 @@ public sealed class StationBook
             if (t < leg.Seconds)
             {
                 Vector3 way = leg.To == leg.From ? leg.Facing : (leg.To - leg.From).Normalized();
-                (Vector3 at, float speed) = leg.To == leg.From ? (leg.To, 0f) : Voyage.Along(Space[leg.Sector], leg.From, leg.To, model.Hull, mass, model.Generator, thrust, Math.Max(0, t), leg.Cap);
+                (Vector3 at, float speed) = leg.To == leg.From ? (leg.To, 0f) : leg.ChartFor(mass, () => new Voyage.Chart(Space[leg.Sector], leg.From, leg.To, model.Hull, mass, model.Generator, thrust, leg.Cap)).Along(Math.Max(0, t));
                 return new Fix(leg.Sector, leg.Open ? Clear(leg, at) : at, leg.Facing != default ? leg.Facing : way, speed);
             }
             t -= leg.Seconds;
@@ -528,7 +574,7 @@ public sealed class StationBook
     public List<Leg> Way(CargoShipRecord ship, ShipModel model, out Vector3 contact)
     {
         (ShipModel pace, int tonnes) = Pace(ship, model);
-        var key = new WayKey(ship.From, ship.FromSector, ship.FromX, ship.FromY, ship.FromZ, ship.Going, ship.LeftDock, ship.LeftPad, pace, tonnes, ship.SlipOut, ship.SlipDock);
+        var key = new WayKey(ship.From, ship.FromSector, ship.FromX, ship.FromY, ship.FromZ, ship.Going, ship.LeftDock, ship.LeftPad, pace, tonnes, ship.SlipOut, ship.SlipDock, ship.Via);
         if (_ways.TryGetValue(ship, out WayKnown known) && known.Key == key)
         {
             contact = known.Contact;
@@ -536,12 +582,12 @@ public sealed class StationBook
         }
         contact = default;
         List<Leg> legs = Origin(ship) is Station from && Find(ship.Going) is Station to
-            ? Departure(from, PadOf(from, ship.LeftDock, ship.LeftPad), to, pace, tonnes, out contact, ship.SlipOut, ship.SlipDock) : null;
+            ? Departure(from, PadOf(from, ship.LeftDock, ship.LeftPad), to, pace, tonnes, out contact, ship.SlipOut, ship.SlipDock, ship.Via) : null;
         _ways.AddOrUpdate(ship, new WayKnown { Key = key, Legs = legs, Contact = contact });
         return legs;
     }
 
-    private readonly record struct WayKey(string From, string FromSector, double FromX, double FromY, double FromZ, string Going, int LeftDock, int LeftPad, ShipModel Pace, int Tonnes, bool SlipOut, int SlipDock);
+    private readonly record struct WayKey(string From, string FromSector, double FromX, double FromY, double FromZ, string Going, int LeftDock, int LeftPad, ShipModel Pace, int Tonnes, bool SlipOut, int SlipDock, string Via);
 
     private sealed class WayKnown
     {

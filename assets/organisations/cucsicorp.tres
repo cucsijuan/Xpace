@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Organisation" format=3]
+
+[ext_resource type="Script" path="res://scripts/World/Organisation.cs" id="1_o"]
+[ext_resource type="Resource" path="res://assets/personalities/steady.tres" id="2_p"]
+[ext_resource type="Material" path="res://assets/materials/paint_cucsicorp.tres" id="livery"]
+
+[resource]
+script = ExtResource("1_o")
+Name = "CucsiCorp"
+Kind = "Corporation"
+About = "Computers, and the operating system everyone runs."
+Personality = ExtResource("2_p")
+StartingCredits = 30000000
+Permanent = true
+Livery = ExtResource("livery")

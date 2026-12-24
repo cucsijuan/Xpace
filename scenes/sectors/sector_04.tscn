@@ -1,0 +1,277 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Space/FloatingOrigin.cs" id="origin"]
+[ext_resource type="Script" path="res://scripts/Space/Projectiles.cs" id="rounds"]
+[ext_resource type="Script" path="res://scripts/Space/RoundLook.cs" id="look"]
+[ext_resource type="Resource" path="res://assets/weapons/round_cannon.tres" id="cannon_look"]
+[ext_resource type="Resource" path="res://assets/weapons/round_laser.tres" id="laser_look"]
+[ext_resource type="Script" path="res://scripts/Space/HeatSun.cs" id="heat"]
+[ext_resource type="Script" path="res://scripts/Space/SunShadows.cs" id="sun_shadows"]
+[ext_resource type="Resource" path="res://assets/lighting/shadows_flying.tres" id="shadows_flying"]
+[ext_resource type="Resource" path="res://assets/lighting/shadows_on_foot.tres" id="shadows_on_foot"]
+[ext_resource type="Material" path="res://assets/materials/synty_skybox_04.tres" id="skybox"]
+[ext_resource type="Script" path="res://scripts/Menu/QualityEnvironment.cs" id="q_env"]
+[ext_resource type="Resource" path="res://assets/organisations/red_maw.tres" id="owner_red_maw"]
+[ext_resource type="PackedScene" path="res://scenes/gates/jump_gate.tscn" id="gate_scene"]
+[ext_resource type="Script" path="res://scripts/World/MarketGood.cs" id="market_good"]
+[ext_resource type="Script" path="res://scripts/World/FactoryLine.cs" id="factory_line"]
+[ext_resource type="Script" path="res://scripts/World/FleetLine.cs" id="fleet_line"]
+[ext_resource type="Resource" path="res://assets/ship/models/freighter.tres" id="freighter_model"]
+[ext_resource type="Resource" path="res://assets/recipes/solar.tres" id="recipe_solar"]
+[ext_resource type="Resource" path="res://assets/goods/energy.tres" id="good_energy"]
+[ext_resource type="Resource" path="res://assets/goods/food.tres" id="good_food"]
+[ext_resource type="Resource" path="res://assets/goods/water.tres" id="good_water"]
+[ext_resource type="Resource" path="res://assets/goods/hydrogen.tres" id="good_hydrogen"]
+[ext_resource type="Resource" path="res://assets/goods/silicon.tres" id="good_silicon"]
+[ext_resource type="Resource" path="res://assets/goods/copper.tres" id="good_copper"]
+[ext_resource type="Resource" path="res://assets/goods/medicines.tres" id="good_medicines"]
+[ext_resource type="Resource" path="res://assets/goods/coils.tres" id="x_good_coils_tres"]
+[ext_resource type="Resource" path="res://assets/goods/optics.tres" id="x_good_optics_tres"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="x_good_veilite_tres"]
+[ext_resource type="Resource" path="res://assets/stations/laws/laws_gate_far.tres" id="x_laws_gate_far_tres"]
+[ext_resource type="Script" path="res://scripts/Space/RockBox.cs" id="x_RockBox_cs"]
+[ext_resource type="Resource" path="res://assets/recipes/veilite.tres" id="x_recipe_veilite_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/copper.tres" id="x_recipe_copper_tres"]
+[ext_resource type="Resource" path="res://assets/recipes/silicon.tres" id="x_recipe_silicon_tres"]
+[ext_resource type="Resource" path="res://assets/ship/models/escort.tres" id="x_escort_tres"]
+[ext_resource type="PackedScene" path="res://scenes/stations/keel_station.tscn" id="x_keel_station_tscn"]
+[ext_resource type="Material" path="res://assets/materials/synty_station.tres" id="x_synty_station_tres"]
+[ext_resource type="Material" path="res://assets/materials/synty_station_stillwater.tres" id="x_synty_station_stillwater_tres"]
+[ext_resource type="Resource" path="res://assets/organisations/stillwater_mining.tres" id="x_stillwater_mining_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_01.tres" id="x_rock_01_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_03.tres" id="x_rock_03_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_04.tres" id="x_rock_04_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_05.tres" id="x_rock_05_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_holes_03.tres" id="x_rock_holes_03_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_large_01.tres" id="x_rock_large_01_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_large_02.tres" id="x_rock_large_02_tres"]
+[ext_resource type="Resource" path="res://assets/space/rocks/rock_large_holes_02.tres" id="x_rock_large_holes_02_tres"]
+[ext_resource type="Script" path="res://scripts/Space/RockField.cs" id="x_RockField_cs"]
+[ext_resource type="Script" path="res://scripts/Space/RockKind.cs" id="x_RockKind_cs"]
+[ext_resource type="Script" path="res://scripts/Space/MediumMass.cs" id="x_MediumMass_cs"]
+[ext_resource type="Script" path="res://scripts/Space/ShipSpawner.cs" id="x_ShipSpawner_cs"]
+[ext_resource type="PackedScene" path="res://scenes/ships/ai_miner_veilite.tscn" id="x_ai_miner_veilite_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/beacons/commercial_beacon.tscn" id="x_commercial_beacon_tscn"]
+[ext_resource type="Resource" path="res://assets/recipes/water.tres" id="x_recipe_water"]
+[ext_resource type="Resource" path="res://assets/recipes/hydrogen.tres" id="x_recipe_hydrogen"]
+
+[sub_resource type="Sky" id="Sky_space"]
+sky_material = ExtResource("skybox")
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 2
+background_color = Color(0, 0, 0.01, 1)
+sky = SubResource("Sky_space")
+ambient_light_source = 2
+ambient_light_color = Color(0.2, 0.3, 0.32, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 3.0
+ssao_intensity = 3.0
+ssao_power = 1.5
+ssao_light_affect = 0.3
+ssil_enabled = true
+ssil_radius = 8.0
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.1, 0.2, 0.22, 1)
+fog_density = 0.00002
+fog_sky_affect = 0.3
+
+[sub_resource type="Resource" id="Region_belt"]
+script = ExtResource("x_RockBox_cs")
+Size = Vector3(7000, 1800, 7000)
+Falloff = 900.0
+
+[sub_resource type="Resource" id="Lode_water"]
+script = ExtResource("market_good")
+Good = ExtResource("good_water")
+Stock = 120
+Uses = 6.0
+
+[sub_resource type="Resource" id="Lode_food"]
+script = ExtResource("market_good")
+Good = ExtResource("good_food")
+Stock = 90
+Uses = 4.0
+
+[sub_resource type="Resource" id="Lode_medicines"]
+script = ExtResource("market_good")
+Good = ExtResource("good_medicines")
+Stock = 20
+Uses = 0.5
+
+[sub_resource type="Resource" id="Lode_hydrogen"]
+script = ExtResource("market_good")
+Good = ExtResource("good_hydrogen")
+Stock = 120
+Uses = 1.0
+
+[sub_resource type="Resource" id="Lode_energy"]
+script = ExtResource("market_good")
+Good = ExtResource("good_energy")
+Stock = 50
+Uses = 10.0
+
+[sub_resource type="Resource" id="Lode_veilite"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_veilite_tres")
+Stock = 40
+
+[sub_resource type="Resource" id="Lode_copper"]
+script = ExtResource("market_good")
+Good = ExtResource("good_copper")
+Stock = 80
+
+[sub_resource type="Resource" id="Lode_silicon"]
+script = ExtResource("market_good")
+Good = ExtResource("good_silicon")
+Stock = 60
+
+[sub_resource type="Resource" id="Lode_coils"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_coils_tres")
+Stock = 6
+Uses = 0.15
+
+[sub_resource type="Resource" id="Lode_optics"]
+script = ExtResource("market_good")
+Good = ExtResource("x_good_optics_tres")
+Stock = 6
+Uses = 0.1
+
+[sub_resource type="Resource" id="Lode_works_solar"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("recipe_solar")
+PerHour = 15.0
+
+[sub_resource type="Resource" id="Lode_works_veilite"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_veilite_tres")
+PerHour = 3.0
+
+[sub_resource type="Resource" id="Lode_works_copper"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_copper_tres")
+PerHour = 8.0
+
+[sub_resource type="Resource" id="Lode_works_silicon"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_silicon_tres")
+PerHour = 5.0
+
+[sub_resource type="Resource" id="fleet_Lode_freighter"]
+script = ExtResource("fleet_line")
+Model = ExtResource("freighter_model")
+Count = 2
+
+[sub_resource type="Resource" id="fleet_Lode_escort"]
+script = ExtResource("fleet_line")
+Model = ExtResource("x_escort_tres")
+WhenThreatened = true
+
+[sub_resource type="Resource" id="Lode_works_water"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_water")
+PerHour = 40.0
+
+[sub_resource type="Resource" id="Lode_works_hydrogen"]
+script = ExtResource("factory_line")
+Recipe = ExtResource("x_recipe_hydrogen")
+PerHour = 40.0
+
+[node name="Sector" type="Node3D"]
+script = ExtResource("origin")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 400)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+script = ExtResource("q_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5, 0.433013, -0.75, 0, 0.866025, 0.5, 0.866025, 0.25, -0.433013, 0, 0, 0)
+light_color = Color(0.86, 0.95, 1, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_blend_splits = true
+script = ExtResource("heat")
+
+[node name="Shadows" type="Node" parent="Sun"]
+script = ExtResource("sun_shadows")
+Flying = ExtResource("shadows_flying")
+OnFoot = ExtResource("shadows_on_foot")
+
+[node name="Projectiles" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("rounds")
+Looks = Array[ExtResource("look")]([ExtResource("cannon_look"), ExtResource("laser_look")])
+
+[node name="Lode" parent="." instance=ExtResource("x_keel_station_tscn")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 30000, 1000, -45000)
+
+[node name="Theme" parent="Lode"]
+Swaps = Dictionary[Material, Material]({
+ExtResource("x_synty_station_tres"): ExtResource("x_synty_station_stillwater_tres")
+})
+
+[node name="Radio" parent="Lode"]
+StationId = "LODE"
+Callsign = "LODE"
+Title = "Stillwater Lode"
+OwnedBy = ExtResource("x_stillwater_mining_tres")
+
+[node name="Market" parent="Lode"]
+Fleet = Array[ExtResource("fleet_line")]([SubResource("fleet_Lode_freighter"), SubResource("fleet_Lode_escort")])
+UpkeepPerHour = 1000.0
+Worth = 2500000
+Goods = Array[ExtResource("market_good")]([SubResource("Lode_water"), SubResource("Lode_food"), SubResource("Lode_medicines"), SubResource("Lode_hydrogen"), SubResource("Lode_energy"), SubResource("Lode_veilite"), SubResource("Lode_copper"), SubResource("Lode_silicon"), SubResource("Lode_coils"), SubResource("Lode_optics")])
+Factories = Array[ExtResource("factory_line")]([SubResource("Lode_works_solar"), SubResource("Lode_works_hydrogen"), SubResource("Lode_works_water"), SubResource("Lode_works_veilite"), SubResource("Lode_works_copper"), SubResource("Lode_works_silicon")])
+
+[node name="Belt" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38000, 1000, -53500)
+script = ExtResource("x_RockField_cs")
+Region = SubResource("Region_belt")
+Kinds = Array[ExtResource("x_RockKind_cs")]([ExtResource("x_rock_01_tres"), ExtResource("x_rock_03_tres"), ExtResource("x_rock_04_tres"), ExtResource("x_rock_05_tres"), ExtResource("x_rock_holes_03_tres"), ExtResource("x_rock_large_01_tres"), ExtResource("x_rock_large_02_tres"), ExtResource("x_rock_large_holes_02_tres")])
+CellSize = 400.0
+RocksPerCell = 8
+
+[node name="Still" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34000, 1000, -49000)
+script = ExtResource("x_MediumMass_cs")
+Reach = 90000.0
+
+[node name="Miners" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34800, 1000, -49800)
+script = ExtResource("x_ShipSpawner_cs")
+Scene = ExtResource("x_ai_miner_veilite_tscn")
+Count = 2
+FirstSeconds = 3.0
+IntervalSeconds = 60.0
+Radius = 300.0
+
+[node name="Beacon" parent="." instance=ExtResource("x_commercial_beacon_tscn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142000, 5000, 118000)
+
+[node name="Radio" parent="Beacon"]
+StationId = "BEACON3"
+Callsign = "BEACON3"
+
+[node name="Gate6" parent="." instance=ExtResource("gate_scene")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -150000, 4000, 125000)
+Destination = "sector_02"
+ExitGate = "Gate5"
+
+[node name="Radio" parent="Gate6"]
+StationId = "GATE6"
+Laws = ExtResource("x_laws_gate_far_tres")
+
+[node name="Gate8" parent="." instance=ExtResource("gate_scene")]
+Destination = "sector_03"
+ExitGate = "Gate7"
+
+[node name="Radio" parent="Gate8"]
+StationId = "GATE8"
+OwnedBy = ExtResource("owner_red_maw")

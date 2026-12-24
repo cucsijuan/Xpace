@@ -61,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ships/transport_01.tscn" id="93_transport"]
 [ext_resource type="Script" path="res://scripts/Space/StorySites.cs" id="93_sites"]
 [ext_resource type="PackedScene" path="res://scenes/ships/escape_pod.tscn" id="94_escape_pod"]
+[ext_resource type="PackedScene" path="res://scenes/ships/ai_miner_veilite.tscn" id="95_miner_veilite"]
 
 
 [node name="Main" type="Node"]
@@ -73,7 +74,7 @@ ShipScene = ExtResource("3_ship")
 script = ExtResource("33_session")
 RemoteShipScene = ExtResource("38_remote_fighter")
 KeepSceneShips = false
-Spawnables = Array[PackedScene]([ExtResource("23_missile"), ExtResource("24_ir_missile"), ExtResource("35_chaff"), ExtResource("36_flare"), ExtResource("41_ai_fighter"), ExtResource("83_police"), ExtResource("84_miner"), ExtResource("85_freighter"), ExtResource("86_escort"), ExtResource("87_pod"), ExtResource("88_maw_guard"), ExtResource("90_scout_s3"), ExtResource("91_scout_s4"), ExtResource("92_wreck"), ExtResource("93_transport"), ExtResource("94_escape_pod")])
+Spawnables = Array[PackedScene]([ExtResource("23_missile"), ExtResource("24_ir_missile"), ExtResource("35_chaff"), ExtResource("36_flare"), ExtResource("41_ai_fighter"), ExtResource("83_police"), ExtResource("84_miner"), ExtResource("85_freighter"), ExtResource("86_escort"), ExtResource("87_pod"), ExtResource("88_maw_guard"), ExtResource("90_scout_s3"), ExtResource("91_scout_s4"), ExtResource("92_wreck"), ExtResource("93_transport"), ExtResource("94_escape_pod"), ExtResource("95_miner_veilite")])
 Jammers = Array[ExtResource("69_jammer_spec")]([ExtResource("66_nj1"), ExtResource("67_nj2"), ExtResource("68_dj3")])
 
 

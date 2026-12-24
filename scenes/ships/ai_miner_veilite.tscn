@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ships/ai_miner.tscn" id="1_miner"]
+[ext_resource type="Material" path="res://assets/materials/paint_stillwater.tres" id="2_paint"]
+[ext_resource type="Resource" path="res://assets/goods/veilite.tres" id="3_ore"]
+
+[node name="AiMinerVeilite" instance=ExtResource("1_miner")]
+
+[node name="Paint" parent="Exterior/Model"]
+Material = ExtResource("2_paint")
+
+[node name="Job" parent="."]
+Ore = ExtResource("3_ore")
