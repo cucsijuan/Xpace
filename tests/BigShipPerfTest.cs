@@ -72,9 +72,17 @@ public partial class BigShipPerfTest : Node
         var frames = new System.Collections.Generic.List<double>();
         double all = 0;
         ulong last = Time.GetTicksUsec();
+        // What the frame goes on: the game's steps and scripts, preparing the drawing, and the card's drawing it
+        var views = GetTree().Root.FindChildren("*", nameof(SubViewport), true, false).OfType<Viewport>().Append(GetViewport()).Select(v => v.GetViewportRid()).ToList();
+        views.ForEach(v => RenderingServer.ViewportSetMeasureRenderTime(v, true));
+        double physics = 0, scripts = 0, prepare = 0, card = 0;
         while (all < 3000)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            physics += Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000;
+            scripts += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000;
+            prepare += RenderingServer.GetFrameSetupTimeCpu() + views.Sum(v => RenderingServer.ViewportGetMeasuredRenderTimeCpu(v));
+            card += views.Sum(v => RenderingServer.ViewportGetMeasuredRenderTimeGpu(v));
             ulong now = Time.GetTicksUsec();
             frames.Add((now - last) / 1000.0);
             all += frames[^1];
@@ -89,6 +97,7 @@ public partial class BigShipPerfTest : Node
             return;
         }
         Check(what, mean < 16.67);
+        GD.Print($"       a step {physics / frames.Count:0.0}, scripts {scripts / frames.Count:0.0}, preparing the drawing {prepare / frames.Count:0.0}, the card {card / frames.Count:0.0} ms");
         if (System.Environment.GetEnvironmentVariable("XPACE_BIGSHIP_SHOTS") is { Length: > 0 } dir)
             GetViewport().GetTexture().GetImage().SavePng($"{dir}/perf_{where.Split(',')[0].Replace(' ', '_')}{(where.Contains("outside") ? "_outside" : where.Contains("fighter") ? "_hangar" : "")}.png");
     }

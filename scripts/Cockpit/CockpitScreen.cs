@@ -157,10 +157,25 @@ public partial class CockpitScreen : MeshInstance3D, IInteractive
     public void Drag(Vector2 pixels) { }
     public void Wheel(int notches) { }
 
+    /// <summary>From further away nobody can tell what is on it: the picture is left as it was, and costs nothing.</summary>
+    [Export] public float SeenWithin = 25;
+
+    private const double LookEverySeconds = 0.1;
+    private double _look;
+    private bool _watching;
+
     public override void _Process(double delta)
     {
-        if (_bound || Engine.IsEditorHint())
+        if (Engine.IsEditorHint())
             return;
+        if (_bound)
+        {
+            if ((_look -= delta) > 0)
+                return;
+            _look = LookEverySeconds;
+            Watch(IsVisibleInTree() && GetViewport().GetCamera3D() is Camera3D eye && eye.GlobalPosition.DistanceSquaredTo(GlobalPosition) < SeenWithin * SeenWithin);
+            return;
+        }
         // The ship sets up its computer and devices in its own _Ready, after ours.
         IComputerHost host = FindHost();
         if (host?.Computer == null)
@@ -173,14 +188,26 @@ public partial class CockpitScreen : MeshInstance3D, IInteractive
             return;
         _material.SetShaderParameter("picture", picture);
         _bound = true;
-        Computer.Watch();
+        Watch(true);                            // a first picture, whoever is there
+        _look = LookEverySeconds;
+    }
+
+    private void Watch(bool on)
+    {
+        if (on == _watching || !IsInstanceValid(Computer))
+            return;
+        _watching = on;
+        if (on)
+            Computer.Watch();
+        else
+            Computer.Unwatch();
     }
 
     // Freed with the ship's tree, not on leaving it: a ship moved to another sector leaves and enters again
     public override void _Notification(int what)
     {
-        if (what == NotificationPredelete && _bound && Computer != null && IsInstanceValid(Computer))
-            Computer.Unwatch();
+        if (what == NotificationPredelete && _bound && Computer != null)
+            Watch(false);
     }
 
     // The ship (or terminal) whose computer it shows: the nearest above it

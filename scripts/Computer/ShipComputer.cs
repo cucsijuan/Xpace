@@ -103,7 +103,7 @@ public partial class ShipComputer : Node, IRearmable
     private byte[] _kept = Array.Empty<byte>();
     private string _factory = "";
     private bool _driveWas;
-    private byte[] _pixels;
+    private byte[] _pixels, _sent;
     private Image _image;
     private Image.Format _format;
 
@@ -151,6 +151,7 @@ public partial class ShipComputer : Node, IRearmable
         int channels = Pc86.monitor_channels(_monitor);
         _format = channels == 3 ? Image.Format.Rgb8 : Image.Format.L8;
         _pixels = new byte[Pc86.ScreenWidth * Pc86.ScreenHeight * channels];
+        _sent = new byte[_pixels.Length];
         _image = Image.CreateFromData(Pc86.ScreenWidth, Pc86.ScreenHeight, false, _format, _pixels);
         Screen = ImageTexture.CreateFromImage(_image);
 
@@ -186,8 +187,13 @@ public partial class ShipComputer : Node, IRearmable
         {
             fixed (byte* p = _pixels)
                 Pc86.pc_vga_card_display(_vga, (float)delta, p);
-            _image.SetData(Pc86.ScreenWidth, Pc86.ScreenHeight, false, _format, _pixels);
-            Screen.Update(_image);
+            // Sending a picture to the graphics card costs far more than seeing that it is the one it has
+            if (!_pixels.AsSpan().SequenceEqual(_sent))
+            {
+                _pixels.CopyTo(_sent, 0);
+                _image.SetData(Pc86.ScreenWidth, Pc86.ScreenHeight, false, _format, _pixels);
+                Screen.Update(_image);
+            }
         }
 
         // The drive stopped: whatever it wrote is kept
